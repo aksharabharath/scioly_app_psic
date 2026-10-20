@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171725">
+  <title>Science Olympiad Lab · Jr. Explorer</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header class="masthead"><strong>JR. EXPLORER</strong><div><span>SCIENCE OLYMPIAD PRACTICE</span><button id="account-open" type="button">Sign in</button></div></header>
+  <h1>Science Olympiad Lab</h1>
+  <div id="dashboard" hidden></div>
+  <section id="lab" class="lab" aria-label="Science Olympiad Lab" hidden>
+    <header class="lab-bar">
+      <div><span class="dot" aria-hidden="true"></span><button id="all-lessons" type="button">← All lessons</button><strong id="lesson-event-title"></strong></div>
+      <button type="button" id="session" class="primary">Start session</button>
+    </header>
+    <div class="workspace">
+      <section class="panel experiment" aria-labelledby="scene-title">
+        <div id="explore" hidden></div>
+        <div id="lesson-view">
+        <h2 id="scene-title">Where is the current higher?</h2>
+        <p id="scene-detail" class="muted">Compare A before the 20 Ω resistor with B just after it.</p>
+        <div id="diagram-frame">
+          <div id="diagram"></div>
+          <div id="pip-cue" hidden aria-hidden="true">Pip</div>
+        </div>
+        <div id="tutorial" hidden></div>
+        <div id="help-actions" class="actions" hidden></div>
+        <p id="description" class="description muted" hidden></p>
+        <div id="controls" class="actions"></div>
+        <div id="review" hidden></div>
+        <a id="lesson-resource" class="lesson-resource" target="_blank" rel="noreferrer" hidden>Official event resources ↗</a>
+        </div>
+      </section>
+      <aside class="panel tutor" aria-label="Pip, virtual tutor">
+        <div class="portrait"><div id="character"></div>
+          <button type="button" id="audio" aria-label="Silence Pip" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="sound" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="tutor-line"><div><strong>Pip</strong> <small>Tutor</small></div><span id="status" class="badge">Ready</span></div>
+        <div id="caption-box">
+          <div class="caption-label" id="caption-label">TUTOR CAPTION</div>
+          <p id="caption" role="status">Start a session, then speak when Pip finishes.</p>
+        </div>
+        <div id="input-level" hidden><span id="device"></span><meter id="level" aria-label="Mic level" min="0" max="1" value="0"></meter></div>
+        <p id="last-heard" class="muted" role="status"></p>
+        <p id="feedback" class="muted" role="status"></p>
+      </aside>
+    </div>
+    <form id="turn" class="turn">
+      <div class="voice-controls">
+        <button type="button" id="mic" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/><path class="slash" d="M2 2l20 20"/></svg>
+          <span id="mic-label">Mute</span>
+        </button>
+        <button type="button" id="replay" disabled>Replay</button>
+      </div>
+      <input id="answer" aria-label="Ask Pip" name="answer" maxlength="500" autocomplete="off" placeholder="Answer or ask Pip to draw something" disabled>
+      <button type="button" id="captions" aria-pressed="true">Captions</button>
+      <button type="submit" id="send" class="primary" disabled>Send</button>
+    </form>
+  </section>
+  <template id="welcome">
+    <section class="welcome">
+      <div>
+        <strong>2027 DIVISION B &nbsp; / &nbsp; 23 EVENTS</strong>
+        <h2>What do you predict?</h2>
+        <p>Trace a raindrop, investigate an outbreak or change a circuit. Tell Pip what you think will happen, explore the evidence together, then try a new case on your own.</p>
+        <nav aria-label="Lesson categories"></nav>
+      </div>
+      <div class="pip-portrait" aria-hidden="true"><img src="/pip-character.png" alt=""></div>
+    </section>
+  </template>
+  <footer id="lab-footer" hidden>
+    <span id="ai-notice" hidden>Deepgram handles voice. Fireworks processes lesson answers.</span>
+    <a href="https://www.soinc.org/events/2027-division-b-events" target="_blank" rel="noreferrer">Division B event resources ↗</a>
+  </footer>
+</main>
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <form id="account-form">
+    <div class="account-heading"><h2 id="account-title">Sign in</h2><button type="button" id="account-close">Close</button></div>
+    <div id="lesson-preview" hidden></div>
+    <div id="account-fields">
+      <p id="account-help">Sign in to practice and save your progress.</p>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_\-]+">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+    </div>
+    <p id="account-status" role="status"></p>
+    <div class="actions">
+      <button id="account-submit" class="primary" type="submit">Sign in</button>
+      <button id="account-mode" hidden type="button">Create account</button>
+      <button id="account-signout" type="button" hidden>Sign out</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
