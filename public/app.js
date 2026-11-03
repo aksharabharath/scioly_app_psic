@@ -1,0 +1,1153 @@
+import {showExploration} from './explore.js';
+import {lost, asking, anatomyId, gasExchange, basicSteps} from './teaching.js';
+import {showSteps} from './tutorial.js';
+import {createRecorder} from './recorder.js';
+import { mountCharacter } from './character.js';
+import { calculateCurrent, renderDiagram } from './diagram.js';
+import { createVoice } from './voice.js';
+import { setupAccount } from './account.js';
+import { createHostedVoice } from './hosted-voice.js';
+import { pickAnswer, practiceLessons } from './olympiad.js';
+import { drawDashboard } from './dashboard.js';
+import { drawEvidence } from './lesson-evidence.js';
+
+const $ = id => document.getElementById(id);
+const answer = $('answer');
+const pip = mountCharacter($('character'));
+const hostedVoice = createHostedVoice({
+  onMouth: pip.setMouth,
+  onUnavailable(message) { $('feedback').textContent = message; },
+});
+const predictions = {
+  predict: 'In this circuit, where is the current higher: A, B, or the same at both? Tell me why.',
+  transfer: 'Here is a fresh circuit. Compare the current at A and B, and tell me what makes you think so.',
+  open: 'What happens to the current at A and B when the switch opens? Tell me why.',
+};
+const examples = {
+  predict: 'Compare A before the 20 Ω resistor with B just after it.',
+  transfer: 'A and B have moved. Predict what the meters would say.',
+  open: 'Imagine opening the switch in this single-path circuit.',
+};
+const titles = {
+  predict: 'Where is the current higher?',
+  compare: 'Compare both sides',
+  transfer: 'What do you predict here?',
+  open: 'What if the switch opens?',
+  switch: 'Open and close the loop',
+  recap: 'Your Circuit Lab recap',
+};
+const seriesId = 'series';
+const switchesId = 'switches';
+let lessonId = seriesId;
+let practicePhase = 'first';
+let branchOpen = false;
+let stage = 'predict';
+let active = false;
+let signedInUser = null;
+let accountGeneration = 0;
+let requestingMic = false;
+let aiAvailable = false;
+let started = false;
+let audio = true;
+let mic = false;
+let status = 'idle';
+let turn;
+let caption = '';
+let animationTimer;
+let first = 10;
+let second = 20;
+let voltage = 6;
+let swapped = false;
+let probeB;
+let switchOpen = false;
+let applied = false;
+let switchApplied = false;
+let transferAttempted = false;
+let switchAttempted = false;
+let seriesFollowup = false;
+let showingDescription = false;
+let savedProgress = null;
+let cuePart;
+let cueHideTimer;
+let recorderState = 'off';
+let recorderAvailable = false;
+let hostedSpeechAvailable = false;
+let muted = false;
+let resumeTimer;
+let configReady;
+function pauseInput() {
+  clearTimeout(resumeTimer);
+  recorder.pause();
+  if (mic) voice.stop();
+}
+function resumeInput() {
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(() => {
+    if (!active || muted || turn || document.hidden || status !== 'idle') return;
+    if (recorderAvailable) recorder.listen();
+    else if (voice.supported) voice.start();
+  }, 220);
+}
+let presentation;
+
+const voice = createVoice({
+  onMouth: pip.setMouth,
+  onPartial(text) {
+    if (active && text) setCaption(text, 'YOU · LIVE');
+  },
+  onAnswer(text) {
+    if (active) {
+      $('last-heard').textContent = `You said: ${text}`;
+      $('feedback').textContent = '';
+      handleAnswer(text, true).finally(resumeInput);
+    }
+  },
+  onInterrupt() {
+    if (active) interrupt();
+  },
+  onState(state) {
+    mic = state === 'listening';
+    paintVoice();
+    if (active && status === 'idle') paintStatus('idle');
+  },
+  onError(message) {
+    $('feedback').textContent = message?.message || String(message || 'Microphone unavailable. You can still type.');
+  },
+});
+
+const recorderOptions = {
+  onLevel(level, device) {
+    $('level').value = level;
+    if ($('device').textContent !== device) $('device').textContent = device;
+  },
+  onState(state) {
+    recorderState = state;
+    $('input-level').hidden = !['listening','recording'].includes(state);
+    paintVoice();
+    if (!active) return;
+    if (state === 'listening' || state === 'recording') paintStatus('listening');
+    if (state === 'transcribing') paintStatus('thinking');
+    if (state === 'off' && !turn && ['listening', 'thinking'].includes(status)) paintStatus('idle');
+  },
+  onAnswer(text) {
+    if (active && text) {
+      $('last-heard').textContent = `You said: ${text}`;
+      $('feedback').textContent = '';
+      handleAnswer(text, true).finally(resumeInput);
+    }
+  },
+  onError(message) {
+    $('feedback').textContent = message?.message || String(message || 'Could not transcribe that recording.');
+  },
+};
+
+const recorder = createRecorder(recorderOptions);
+
+function paintVoice() {
+  const micButton = $('mic');
+  micButton.disabled = !active || (!recorderAvailable && !voice.supported);
+  micButton.setAttribute('aria-pressed', String(muted));
+  $('mic-label').textContent = muted ? 'Unmute' : 'Mute';
+  micButton.title = muted ? 'Unmute microphone' : 'Mute microphone';
+  const speechSupported = (hostedSpeechAvailable && hostedVoice.supported) || voice.speechSupported;
+  $('audio').disabled = !speechSupported;
+  $('replay').textContent = started ? 'Replay' : 'Test speaker';
+  $('replay').disabled = (started && !caption) || !audio || !speechSupported || Boolean(turn) || recorderState === 'transcribing';
+  $('audio').title = audio ? 'Silence Pip' : 'Turn on Pip’s voice';
+  $('audio').setAttribute('aria-label', $('audio').title);
+  $('audio').setAttribute('aria-pressed', String(audio && speechSupported));
+}
+
+function paintStatus(state) {
+  status = state;
+  const animation = state === 'idle' && active && mic ? 'listening' : state;
+  pip.setState(animation);
+  $('status').textContent = {
+    idle: stage === 'recap' ? 'Complete' : active && muted ? 'Mic muted' : 'Ready',
+    listening: recorderState === 'recording' ? 'Hearing you' : 'Listening', thinking: recorderState === 'transcribing' ? 'Transcribing' : 'Thinking', speaking: 'Speaking', pointing: 'Speaking',
+  }[animation];
+}
+
+function setCaption(text, label = 'TUTOR CAPTION') {
+  $('caption-label').textContent = label;
+  $('caption').textContent = text;
+}
+
+function interrupt() {
+  if ($('feedback').textContent === 'Drawing…') $('feedback').textContent = '';
+  turn?.abort();
+  turn = undefined;
+  clearTimeout(animationTimer);
+  voice.cancelSpeech();
+  hostedVoice.cancel();
+  if (active) pauseInput();
+  else recorder.close();
+  clearTimeout(cueHideTimer);
+  cueHideTimer = setTimeout(() => moveCue(), 180);
+  paintStatus('idle');
+}
+
+function moveCue(part) {
+  const cue = $('pip-cue');
+  cuePart = part;
+  const target = part && $('diagram').querySelector(`[data-part="${part}"]`);
+  if (!target || $('diagram-frame').hidden) {
+    cue.hidden = true;
+    return;
+  }
+  const frame = $('diagram-frame').getBoundingClientRect();
+  const marker = target.getBoundingClientRect();
+  cue.hidden = false;
+  const x = Math.max(2, Math.min(frame.width - cue.offsetWidth, marker.left + marker.width / 2 - frame.left - 16));
+  const y = Math.max(0, marker.top - frame.top - cue.offsetHeight - 7);
+  cue.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+function say(text, gesture = false, part) {
+  if (active) pauseInput();
+  else recorder.close();
+  caption = text;
+  paintVoice();
+  voice.cancelSpeech();
+  hostedVoice.cancel();
+  clearTimeout(animationTimer);
+  clearTimeout(cueHideTimer);
+  setCaption(text);
+  paintStatus(gesture ? 'pointing' : 'speaking');
+  moveCue(gesture ? part || ({compare:'second', open:'switch', switch:'switch'})[stage] || 'a' : undefined);
+  const finish = () => { paintStatus('idle'); resumeInput(); };
+  if (!audio) { finish(); return; }
+  const browserSpeech = (error) => {
+    if (error) $('feedback').textContent = 'Trying the browser voice…';
+    if (!(audio && voice.speechSupported && voice.speak(text, finish))) {
+      if (audio) $('feedback').textContent = 'Playback failed. Check site audio permissions and try Replay.';
+      animationTimer = setTimeout(finish, 900);
+    }
+  };
+  if (audio && hostedSpeechAvailable && hostedVoice.supported) {
+    hostedVoice.speak(text, finish, browserSpeech);
+    return;
+  }
+  browserSpeech();
+}
+
+function button(text, action, {pressed, primary} = {}) {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.textContent = text;
+  if (pressed !== undefined) {
+    control.className = 'selected';
+    control.setAttribute('aria-pressed', pressed);
+  }
+  if (primary) control.classList.add('primary');
+  control.addEventListener('click', action);
+  return control;
+}
+
+const explorations = [];
+let lessonCaption = '';
+function hideExploration() {
+  explorations.length = 0;
+  $('explore').replaceChildren();
+  $('explore').hidden = true;
+  $('lesson-view').hidden = false;
+}
+function resumeLesson() {
+  interrupt();
+  hideExploration();
+  say(lessonCaption || currentChallenge()?.question || $('scene-detail').textContent);
+}
+function renderExploration() {
+  const entry = explorations.at(-1);
+  $('lesson-view').hidden = true;
+  $('explore').hidden = false;
+  showExploration($('explore'),entry,{
+    ask:explore, resume:resumeLesson,
+    back:explorations.length > 1 ? previousVisual : null,
+    read:text => { interrupt(); say(text); },
+  });
+  say(entry.visual.answer);
+}
+function previousVisual() {
+  interrupt();
+  if (explorations.length < 2) return resumeLesson();
+  explorations.pop();
+  renderExploration();
+}
+async function explore(text) {
+  if (!active || !signedInUser) return;
+  interrupt();
+  if (!explorations.length) lessonCaption = caption;
+  const controller = new AbortController();
+  turn = controller;
+  paintStatus('thinking');
+  paintVoice();
+  $('feedback').textContent = 'Drawing…';
+  const current = explorations.at(-1);
+  const selected = current?.visual.nodes[current.selected ?? 0]?.label;
+  const view = [current?.visual.title, selected, caption, !current && steps?.[stepIndex]?.text,
+    !practiceLessons.has(lessonId) ? describe(scene()) : ''].filter(Boolean).join(' · ');
+  try {
+    const response = await fetch('/api/coach',{
+      method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
+      body:JSON.stringify({
+        mode:'explore', lessonId, round:practicePhase === 'transfer' ? 'transfer' : 'first',
+        view:view.slice(0,480), answer:text,
+        history:explorations.slice(-4).map(({student,visual})=>({student:student.slice(0,260),pip:visual.answer.slice(0,380)})),
+      }),
+    });
+    if (response.status === 401) return location.reload();
+    const result = await response.json();
+    if (controller.signal.aborted || !active) return;
+    if (!response.ok || !result.visual) throw new Error('No visual');
+    explorations.push({student:text,visual:result.visual});
+    if (explorations.length > 8) explorations.shift();
+    $('feedback').textContent = '';
+    renderExploration();
+  } catch {
+    if (controller.signal.aborted) return;
+    $('feedback').replaceChildren(button('Retry diagram',()=>explore(text)));
+    say('I couldn’t load that diagram. You can try again or ask another question.');
+  } finally {
+    if (turn === controller) { turn = undefined; paintVoice(); }
+  }
+}
+
+let offering = false;
+let steps;
+let stepIndex = 0;
+let misses = 0;
+let previousHelp = '';
+
+function resetHelp() {
+  hideExploration();
+  offering = false;
+  steps = null;
+  misses = 0;
+  previousHelp = '';
+  $('tutorial').hidden = true;
+}
+
+function helpButtons() {
+  const actions = $('help-actions');
+  actions.hidden = !active;
+  actions.replaceChildren();
+  if (!active) return;
+  if (offering) {
+    actions.append(button('Yes, show me', beginTutorial, {primary:true}), button('Keep trying', returnToQuestion));
+  } else if (steps) {
+    actions.append(button('Close tutorial', returnToQuestion));
+  } else {
+    actions.append(button('I don’t know this at all', () => offerTutorial()));
+  }
+  if (aiAvailable && !offering) {
+    actions.append(button('Draw this for me', () => explore('Draw a diagram explaining the current idea, focusing on the most recent explanation.')));
+  }
+}
+
+function offerTutorial(intro = '') {
+  interrupt();
+  offering = true;
+  steps = null;
+  $('tutorial').hidden = true;
+  helpButtons();
+  say((intro ? intro + ' ' : '') + 'Want a quick tutorial?');
+}
+
+function currentChallenge() {
+  const lesson = practiceLessons.get(lessonId);
+  return practicePhase === 'transfer' ? lesson?.transfer : lesson;
+}
+
+function returnToQuestion() {
+  interrupt();
+  resetHelp();
+  draw();
+  say(currentChallenge()?.question || predictions[stage] || $('scene-detail').textContent);
+}
+
+function showStep(index, speech) {
+  interrupt();
+  stepIndex = index;
+  offering = false;
+  helpButtons();
+  showSteps($('tutorial'), steps, index, lessonId === anatomyId && practicePhase !== 'transfer',
+    i => showStep(i), returnToQuestion);
+  previousHelp = speech || steps[index].text;
+  say(previousHelp);
+}
+
+function beginTutorial() {
+  const lesson = practiceLessons.get(lessonId);
+  if (lessonId === anatomyId && practicePhase !== 'transfer') {
+    steps = gasExchange;
+  } else if (lesson) {
+    return coachPracticeTurn(lesson, 'Teach me the basics.', 'tutorial');
+  } else {
+    steps = [
+      {label:'Battery',text:'The battery supplies voltage. It pushes electric charges around a complete loop.'},
+      {label:'Path',text:'Follow one wire from the battery, through both resistors, and back to the battery. There is no branch where current can split.'},
+      lessonId === switchesId
+        ? {label:'Switch',text:'Opening the switch breaks the path. Current stops everywhere in the loop, even on the battery side of the break.'}
+        : {label:'Current',text:'Current is the amount of charge passing a point each second. The same amount passes A and B. Resistance changes the rate throughout the whole loop.'},
+    ];
+  }
+  showStep(0);
+}
+
+function handleHelp(text) {
+  const command = text.toLowerCase().replace(/[.,!?]/g,'').trim();
+  const forward = /^(?:(?:okay|ok|please|hey|pip|can (?:you|we)|could (?:you|we)|let['’]s) )*(?:(?:move|go|take me|skip)(?: on| ahead)?(?: to)?(?: the)? |show me (?:the )?)?(?:next(?: (?:step|one|part|thing|slide|topic|question|example))?|go on|keep going|move on|continue|go ahead|try a new case)(?: please)?$/.test(command);
+  const back = /^(?:go |move )?(?:back|previous)(?: step| one)?$/.test(command);
+  if (explorations.length) {
+    if (/^(?:(?:go )?back to (?:the )?(?:lesson|question|tutorial|quiz)|return to (?:the )?lesson|resume(?: lesson)?|close diagram|done)$/.test(command)) resumeLesson();
+    else if (back) previousVisual();
+    else if (forward) {
+      const followup = explorations.at(-1).visual.followups[0];
+      void explore(followup || 'Show another example of that idea.');
+    } else if (command === 'repeat') say(caption);
+    else void explore(text);
+    return true;
+  }
+  if (forward && !steps && practicePhase === 'bridge') {
+    startPracticeTransfer(practiceLessons.get(lessonId));
+    return true;
+  }
+  if (forward && !steps && stage === 'compare' && !practiceLessons.has(lessonId)) {
+    startTransfer();
+    return true;
+  }
+  if (forward && !steps && !offering && active && aiAvailable) {
+    void explore('Show me a new example related to this topic.');
+    return true;
+  }
+  if (offering && /^(yes|yeah|okay|sure|yep|ok|please|go ahead|show me|start|let’s do it)\b/.test(command)) {
+    beginTutorial();
+    return true;
+  }
+  if ((offering || steps) && /^(no|no thanks|keep trying|back to the question|close tutorial|done|skip)$/.test(command)) {
+    returnToQuestion();
+    return true;
+  }
+  if (steps && (forward || back || command === 'repeat')) {
+    const next = stepIndex + (command === 'repeat' ? 0 : /back|previous/.test(command) ? -1 : 1);
+    if (next >= steps.length) returnToQuestion();
+    else showStep(Math.max(0, next));
+    return true;
+  }
+  if (/\b(?:quick tutorial|show me a tutorial|start the tutorial)\b/.test(command)) {
+    beginTutorial();
+    return true;
+  }
+  if (lost.test(text) && !asking.test(text) && !/^(?:teach me about|help me (?:understand|draw|compare)) /i.test(text)) {
+    offerTutorial();
+    return true;
+  }
+  return false;
+}
+
+function selectLesson(id, lesson, illustration) {
+  if (!signedInUser) return account.showAccount(lesson, illustration);
+  if (active || requestingMic) return;
+  interrupt();
+  started = false;
+  lessonId = id;
+  $('dashboard').hidden = true;
+  $('lab').hidden = $('lab-footer').hidden = false;
+  stage = id === switchesId ? 'open' : 'predict';
+  presentation = undefined;
+  practicePhase = 'first';
+  branchOpen = false;
+  answer.value = '';
+  $('last-heard').textContent = '';
+  $('feedback').textContent = '';
+  caption = '';
+  setCaption('I’ll read the question, then listen for your answer.');
+  draw();
+  $('session').focus();
+}
+
+function practicePrompt(lesson) {
+  return `${lesson.setup} ${lesson.question}`;
+}
+
+function drawPractice(lesson) {
+  const secondRound = practicePhase === 'transfer' || practicePhase === 'complete';
+  const challenge = secondRound ? lesson.transfer || lesson : lesson;
+  $('scene-title').textContent = secondRound ? 'Apply it to a new case' : lesson.title;
+  $('scene-detail').textContent = challenge.setup;
+  $('diagram-frame').hidden = secondRound || !drawEvidence($('diagram'), lesson.id, branchOpen);
+  const parallel = !secondRound && lesson.id === 'circuit-lab-b';
+  const controls = $('controls');
+  controls.dataset.layout = 'practice';
+  controls.replaceChildren();
+  const review = $('review');
+  review.replaceChildren();
+  review.hidden = true;
+  const question = $('description');
+  question.hidden = !started || practicePhase === 'bridge' || practicePhase === 'complete';
+  question.textContent = challenge.question;
+  if (active && (practicePhase === 'first' || practicePhase === 'transfer')) {
+    controls.append(...challenge.choices.map((choice, index) =>
+      button(`${'ABC'[index]}. ${choice}`, () => submitPractice(lesson, index))));
+    if (aiAvailable) controls.append(button('Ask for a hint', () => coachPracticeTurn(lesson, 'Give me a hint.')));
+  } else if (practicePhase === 'bridge' || practicePhase === 'complete') {
+    review.hidden = false;
+    const heading = document.createElement('strong');
+    heading.textContent = practicePhase === 'complete' ? 'Lesson complete' : 'Explanation';
+    const explanation = document.createElement('p');
+    explanation.textContent = challenge.explanation;
+    review.append(heading, explanation);
+    if (parallel) {
+      const readings = document.createElement('p');
+      readings.setAttribute('role', 'status');
+      readings.textContent = `Branch A: 0.50 A · Branch B: ${branchOpen ? '0.00' : '0.50'} A · Battery: ${branchOpen ? '0.50' : '1.00'} A`;
+      review.append(readings);
+      controls.append(button(branchOpen ? 'Reconnect branch B' : 'Disconnect branch B', () => {
+        branchOpen = !branchOpen;
+        draw();
+      }));
+    }
+    if (practicePhase === 'bridge') {
+      controls.append(button('Try a new case', () => startPracticeTransfer(lesson), {primary:true}));
+    }
+  }
+  paintVoice();
+}
+
+function startPracticeTransfer(lesson) {
+  if (!active || practicePhase !== 'bridge') return;
+  interrupt();
+  practicePhase = 'transfer';
+  draw();
+  say(practicePrompt(lesson.transfer));
+}
+
+function submitPractice(lesson, choice) {
+  if (!signedInUser || !active || !['first', 'transfer'].includes(practicePhase)) return;
+  hostedVoice.wake();
+  interrupt();
+  const challenge = practicePhase === 'transfer' ? lesson.transfer : lesson;
+  if (choice !== challenge.correct) {
+    if (++misses >= 2) return offerTutorial();
+    say(choice < 0
+      ? 'Say A, B, or C, or choose an answer on screen.'
+      : 'Try again. What does the information in the setup tell you?');
+    return;
+  }
+
+  if (practicePhase === 'first' && lesson.transfer) {
+    practicePhase = 'bridge';
+  } else {
+    practicePhase = 'complete';
+    active = false;
+    voice.stop();
+    account.saveProgress({lessonId:lesson.id});
+  }
+  draw();
+  say(challenge.explanation + (practicePhase === 'bridge' ? ' Say “next” to try a new case.' : ''));
+}
+
+async function coachPracticeTurn(lesson, text, mode = 'answer') {
+  const challenge = currentChallenge();
+  interrupt();
+  paintStatus('thinking');
+  const controller = new AbortController();
+  turn = controller;
+  paintVoice();
+  try {
+    const response = await fetch('/api/coach', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lessonId:lesson.id, round:practicePhase === "transfer" ? "transfer" : "first", answer:text, mode, previous:previousHelp}),
+      signal:controller.signal,
+    });
+    if (response.status === 401) {
+      location.reload();
+      return;
+    }
+    if (!response.ok) throw new Error('Tutor unavailable');
+    const result = await response.json();
+    if (controller.signal.aborted || !active) return;
+    if (mode === 'tutorial') {
+      steps = result.steps || basicSteps(challenge);
+      showStep(0);
+    } else if (mode === 'answer' && Number.isInteger(result.choice)) {
+      submitPractice(lesson, result.choice);
+    } else if (result.offer) {
+      offerTutorial(result.hint === 'Want a quick tutorial?' ? '' : result.hint);
+    } else {
+      previousHelp = result.hint || challenge.explanation;
+      if (lesson.id === anatomyId && practicePhase !== 'transfer' && result.focus >= 0 && result.focus < 3) {
+        steps = gasExchange;
+        showStep(result.focus, previousHelp);
+      } else {
+        offering = false;
+        helpButtons();
+        say(previousHelp);
+      }
+    }
+  } catch {
+    if (controller.signal.aborted || !active) return;
+    if (mode === 'tutorial') {
+      steps = basicSteps(challenge);
+      showStep(0);
+    } else say(challenge.explanation);
+  } finally {
+    if (turn === controller) { turn = undefined; paintVoice(); }
+  }
+}
+
+function scene() {
+  if (stage === 'transfer') return {voltage:9, first:30, second:15, mode:'transfer'};
+  if (['open', 'switch'].includes(stage)) return {voltage:6, first:10, second:20, mode:'switch', switchOpen};
+  return {voltage, first:swapped ? second : first, second:swapped ? first : second, mode:'series', probeB};
+}
+
+function describe(circuit) {
+  const layout = circuit.mode === 'transfer' ? 'B is on the left wire and A is on the right wire.'
+    : circuit.mode === 'switch' ? `The switch is ${switchOpen ? 'open' : 'closed'}.`
+    : `A is between the resistors. B is ${probeB || 'after'} the second resistor.`;
+  return `${circuit.voltage} volt battery, with ${circuit.first} and ${circuit.second} ohm resistors in one series loop. ${layout}`;
+}
+
+function draw() {
+  resetHelp();
+  helpButtons();
+  const recap = stage === 'recap';
+  const lesson = practiceLessons.get(lessonId);
+  $('lesson-event-title').textContent = lesson?.event || 'Circuit Lab';
+  const link = $('lesson-resource');
+  link.hidden = false;
+  link.href = lesson?.url || 'https://www.soinc.org/circuit-lab-b';
+  $('session').disabled = requestingMic;
+  $('session').textContent = active ? 'End session' : started ? 'Start over' : 'Start session';
+  answer.disabled = !active;
+  $('send').disabled = !active;
+  if (lesson) {
+    drawPractice(lesson);
+    return;
+  }
+  $('scene-title').textContent = presentation?.title || titles[stage];
+  $('scene-detail').textContent = presentation?.detail || examples[stage] || ({
+    compare: 'Change the resistance and compare the two live readings.',
+    switch: 'Toggle the switch and observe both meters.',
+    recap: 'Review the result and keep practicing.',
+  })[stage];
+  $('diagram-frame').hidden = recap;
+  $('review').hidden = !recap;
+  const controls = $('controls');
+  delete controls.dataset.layout;
+  controls.replaceChildren();
+  if (recap) {
+    drawReview(controls);
+    $('description').hidden = true;
+  } else {
+    const circuit = scene();
+    renderDiagram($('diagram'), {
+      ...circuit, showMeters: stage === 'compare' || stage === 'switch',
+      highlight: presentation?.focus || (stage === 'compare' ? swapped ? 'first' : 'second'
+        : stage === 'switch' ? 'switch' : undefined),
+    });
+    $('description').textContent = describe(circuit);
+    $('description').hidden = !showingDescription;
+    if (stage === 'compare') {
+      const label = document.createElement('span');
+      label.className = 'action-label';
+      label.textContent = swapped ? 'Original resistor 2 (now first)' : 'Resistor 2';
+      const values = [...new Set([10, 20, 30, second])].sort((a, b) => a - b);
+      controls.append(label, ...values.map(value =>
+        button(`${value} Ω`, () => changeResistance(value), {pressed: value === second})));
+      controls.append(button('Swap resistors', swapResistors));
+      controls.append(button('Try a fresh circuit', startTransfer, {primary:true}));
+    }
+    if (stage === 'switch') {
+      controls.append(button(switchOpen ? 'Close switch' : 'Open switch', () => setSwitch(!switchOpen), {primary:true}));
+    }
+    if (!started && savedProgress?.seriesApplied && !savedProgress.switchApplied) {
+      controls.append(button('Resume with switches', () => startSession(true), {primary:true}));
+    }
+    controls.append(button(showingDescription ? 'Hide description' : 'Describe diagram', () => {
+      showingDescription = !showingDescription;
+      $('description').hidden = !showingDescription;
+      const control = controls.lastElementChild;
+      control.textContent = showingDescription ? 'Hide description' : 'Describe diagram';
+      control.setAttribute('aria-expanded', showingDescription);
+    }));
+    controls.lastElementChild.setAttribute('aria-expanded', showingDescription);
+    controls.lastElementChild.setAttribute('aria-controls', 'description');
+  }
+  paintVoice();
+}
+
+function drawReview(controls) {
+  const review = $('review');
+  review.replaceChildren();
+  const learned = seriesFollowup ? switchApplied : applied;
+  const concept = seriesFollowup ? 'An open switch breaks the only path, so both meters read 0 A.'
+    : 'Current is equal at both points in a single series loop.';
+  for (const [heading, text] of [
+    [learned ? 'Applied once' : 'Keep practicing', learned ? concept : 'Try a fresh prediction and explain the current path.'],
+    ['Next up', seriesFollowup ? 'Return to series current and practice on a fresh circuit.'
+      : applied ? 'Recall series current, then predict what happens when a switch opens.'
+      : 'Practice series current by comparing both meters again.'],
+  ]) {
+    const card = document.createElement('div');
+    card.className = 'review-card';
+    const title = document.createElement('strong');
+    title.textContent = heading;
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    card.append(title, paragraph);
+    review.append(card);
+  }
+  const details = document.createElement('details');
+  details.hidden = true;
+  const summary = document.createElement('summary');
+  summary.textContent = 'Circuit rule';
+  const paragraph = document.createElement('p');
+  paragraph.textContent = seriesFollowup
+    ? 'With the switch closed, 6 V ÷ (10 Ω + 20 Ω) = 0.20 A. With the switch open, both meters read 0.00 A.'
+    : 'In one closed loop, I = V ÷ (R₁ + R₂). With 6 V and 30 Ω total resistance, both meters read 0.20 A.';
+  details.append(summary, paragraph);
+  review.append(details);
+  controls.append(button('Open review card', () => {
+    details.hidden = false;
+    details.open = true;
+    summary.focus();
+  }), button('Start next session', () => startSession(!seriesFollowup && applied), {primary:true}));
+}
+
+async function startSession(next = false) {
+  if (!signedInUser || requestingMic) return;
+  const generation = accountGeneration;
+  interrupt();
+  const wake = hostedVoice.wake();
+  requestingMic = true;
+  $('session').disabled = true;
+  $('feedback').textContent = 'Waiting for microphone permission…';
+  try {
+    await configReady;
+    if (generation !== accountGeneration) return;
+    if (recorderAvailable) await recorder.open();
+    else {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(track => track.stop());
+    }
+    await wake;
+  } catch (error) {
+    if (generation === accountGeneration) {
+      $('feedback').textContent = error.name === 'NotAllowedError' ? 'Allow microphone access in site settings.' : 'Could not start the microphone. Check your input device and try again.';
+    }
+    return;
+  } finally {
+    if (generation === accountGeneration) {
+      requestingMic = false;
+      $('session').disabled = false;
+    }
+  }
+  if (generation !== accountGeneration || !signedInUser) return;
+  muted = false;
+  active = started = true;
+  const lesson = practiceLessons.get(lessonId);
+  if (lesson) {
+    practicePhase = 'first';
+    branchOpen = false;
+    answer.value = '';
+    $('feedback').textContent = '';
+    draw();
+    say(practicePrompt(lesson));
+    return;
+  }
+  if (next) lessonId = switchesId;
+  next ||= lessonId === switchesId;
+  seriesFollowup = next;
+  switchApplied = false;
+  transferAttempted = false;
+  switchAttempted = false;
+  if (!next) applied = false;
+  stage = next ? 'open' : 'predict';
+  presentation = undefined;
+  voltage = 6;
+  first = 10;
+  second = 20;
+  swapped = false;
+  probeB = undefined;
+  switchOpen = false;
+  answer.value = '';
+  $('feedback').textContent = '';
+  draw();
+  say(predictions[stage], true);
+}
+
+function endSession() {
+  active = false;
+  voice.stop();
+  interrupt();
+  const lesson = practiceLessons.get(lessonId);
+  if (lesson) {
+    started = false;
+    practicePhase = 'first';
+    branchOpen = false;
+    answer.value = '';
+    setCaption('Start a session when you’re ready.');
+    draw();
+    return;
+  }
+  stage = 'recap';
+  presentation = undefined;
+  answer.value = '';
+  $('feedback').textContent = '';
+  setCaption(seriesFollowup ? 'A circuit needs a closed path for steady current.' : 'Keep tracing the path. One loop has the same current all the way around.', 'SESSION NOTE');
+  draw();
+  paintStatus('idle');
+}
+
+function readout() {
+  return calculateCurrent(scene()).toFixed(2);
+}
+
+function changeResistance(value) {
+  interrupt();
+  presentation = undefined;
+  second = value;
+  stage = 'compare';
+  draw();
+  say(`The resistance changed. Both meters now read ${readout()} amperes. What stayed the same about A and B?`, true, swapped ? 'first' : 'second');
+}
+
+function swapResistors() {
+  interrupt();
+  presentation = undefined;
+  swapped = !swapped;
+  draw();
+  say(`The resistors changed places. The total resistance stayed the same, so both meters still read ${readout()} amperes.`, true);
+}
+
+function startTransfer() {
+  interrupt();
+  presentation = undefined;
+  stage = 'transfer';
+  $('feedback').textContent = '';
+  draw();
+  say(predictions.transfer, true);
+  answer.focus();
+}
+
+function setSwitch(open, proposal) {
+  interrupt();
+  stage = 'switch';
+  switchOpen = open;
+  applyPresentation(proposal);
+  say(proposal?.reply || (open ? 'The break stops the current throughout the loop. Both meters read zero amperes.'
+    : 'There is a complete path again. Both meters read 0.20 amperes.'), true, proposal?.focus);
+}
+
+async function handleAnswer(text, spoken = false) {
+  text = text.trim();
+  if (!signedInUser || !active || !text) return;
+  if (!spoken) answer.value = '';
+  if (handleHelp(text)) return;
+  const lesson = practiceLessons.get(lessonId);
+  const diagramRequest = /\b(?:draw|diagram|visuali[sz]e|illustrate|compare|sketch|show me|picture|render|paint|start with (?:the |a )?tree|tree again|walk me through|tell me more|zoom in)\b/i.test(text);
+  const circuitAction = !lesson && /(?:swap|resistor|battery|probe|switch|meter|circuit)/i.test(text)
+    && /\b(?:set|change|swap|move|open|close|make|show me|describe)\b/i.test(text) && !/\b(?:draw|diagram of|compare|why|how)\b/i.test(text);
+  const familiarAnatomy = lessonId === anatomyId && practicePhase === 'first'
+    && /^(?:what surrounds(?: it| them| (?:the |an? )?alveol(?:i|us))?|what (?:is|are) (?:an? |the )?(?:alveol(?:i|us)|capillar(?:y|ies)))[?.!]*$/i.test(text);
+  const inquiry = asking.test(text) || diagramRequest || /^(?:and |but |so |more |another |instead |imagine |suppose |describe |teach me about )/i.test(text);
+  if (aiAvailable && !circuitAction && !familiarAnatomy && !/\bhint\b/i.test(text)
+      && (inquiry || (steps && !/^[abc][.!]?$/i.test(text)))) return explore(text);
+  if (lesson) {
+    answer.value = '';
+    if (asking.test(text) || lost.test(text)) return coachPracticeTurn(lesson, text, 'question');
+    if (practicePhase === 'bridge') {
+      if (/^(?:next|try a new case|continue)[.!]?$/i.test(text.trim())) startPracticeTransfer(lesson);
+      else say('Say “next” or select Try a new case.');
+      return;
+    }
+    const challenge = practicePhase === 'transfer' ? lesson.transfer : lesson;
+    const choice = pickAnswer(text, challenge.choices);
+    if (choice === -1 && aiAvailable) await coachPracticeTurn(lesson, text);
+    else submitPractice(lesson, choice);
+    return;
+  }
+  interrupt();
+  $('feedback').textContent = '';
+  if (/^\s*(?:wait|pause|stop)[.!]?\s*$/i.test(text) || /\b(still thinking|hold on|wait a (?:moment|second))\b/i.test(text)) {
+    setCaption('Take your time.', 'TUTOR CAPTION');
+    return;
+  }
+  if (/\b(describe (?:the )?(?:diagram|circuit)|show me where)\b/i.test(text)) {
+    say(describe(scene()), true);
+    return;
+  }
+  if (/\b(repeat|rehear)\b/i.test(text)) {
+    say(caption);
+    return;
+  }
+  if (/\b(?:ohm'?s law|calculate (?:the )?current|what is (?:current|resistance))\b/i.test(text)) {
+    say('Current is the flow of electric charge. Resistance limits that flow. In a closed series loop, divide the battery voltage by the sum of its resistances to get the current in amperes.', true);
+    return;
+  }
+  const resistance = text.match(/^(?:please\s+)?(?:(?:set|make|change)\s+(?:the\s+)?(?:second resistor|resistor (?:two|2))\s+(?:to\s+)?)?(10|20|30|ten|twenty|thirty)(?:\s*(?:Ω|ohms?))?[.!]?$/i);
+  if (stage === 'compare' && resistance) {
+    changeResistance(Number(resistance[1]) || {ten:10, twenty:20, thirty:30}[resistance[1].toLowerCase()]);
+    return;
+  }
+  if (stage === 'compare' && /\b(?:swap|switch)\b.*\bresistors?\b/i.test(text)) {
+    swapResistors();
+    return;
+  }
+  const probe = text.match(/\b(?:move|put|place)\s+(?:meter\s+|probe\s+)?b\s+(before|after)\b/i);
+  if (stage === 'compare' && probe) {
+    probeB = probe[1].toLowerCase();
+    presentation = undefined;
+    draw();
+    say(`B is now ${probeB} the second resistor. Its reading still matches A at ${readout()} amperes.`, true, 'b');
+    return;
+  }
+  const toggle = text.match(/^(?:please\s+)?(open|close)\s+(?:the\s+)?switch[.!]?$/i);
+  if (stage === 'switch' && toggle) {
+    setSwitch(toggle[1].toLowerCase() === 'open');
+    return;
+  }
+  const correcting = stage === 'compare' && /^(?:actually|correction|i meant)\b/i.test(text);
+  const exploring = stage === 'compare' && !correcting;
+  if (exploring) {
+    const next = /^(?:please\s+)?(?:(?:show me|try|open|start|give me)\s+(?:the |a )?)?(?:a )?(?:fresh circuit|new circuit|next (?:activity|question))[.!]?$/i.test(text);
+    if (next || (!aiAvailable && /\b(?:same|equal|one path)\b/i.test(text))) {
+      startTransfer();
+      return;
+    }
+    if (!aiAvailable) {
+      say('Try changing the second resistor, moving meter B, or opening a fresh circuit to test your prediction.');
+      return;
+    }
+  }
+  if (stage === 'switch') {
+    say('Try opening or closing the switch. Watch both meters each time, then end the session for your recap.');
+    return;
+  }
+
+  setCaption(text, 'YOU');
+  paintStatus('thinking');
+  const controller = new AbortController();
+  turn = controller;
+  paintVoice();
+  let result;
+  try {
+    const response = await fetch('/api/diagnose', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        answer:text, stage:exploring ? 'explore' : correcting ? 'predict' : stage,
+        useAi:aiAvailable, circuit:scene(),
+      }),
+      signal: controller.signal,
+    });
+    if (response.status === 401) {
+      location.reload();
+      return;
+    }
+    if (!response.ok) throw new Error('Diagnosis unavailable');
+    result = await response.json();
+  } catch {
+    if (!controller.signal.aborted) {
+      $('feedback').textContent = 'Could not check that answer. Try sending it again.';
+      answer.value = text;
+      paintStatus('idle');
+    }
+    return;
+  } finally {
+    if (turn === controller) { turn = undefined; paintVoice(); }
+  }
+  if (controller.signal.aborted || !active) return;
+  const {classification, presentation: proposed} = result;
+  if (exploring) {
+    if (proposed) {
+      applyPresentation(proposed, true);
+      say(proposed.reply || `The meters both read ${readout()} amperes. What do you notice?`, true, proposed.focus);
+    } else {
+      say('Try changing the second resistor, moving meter B, or opening a fresh circuit to test your prediction.');
+    }
+    return;
+  }
+  if (classification === 'unclear') {
+    if (proposed) applyPresentation(proposed);
+    say(proposed?.reply || (stage === 'open' ? 'Would any current flow when the switch opens? Explain what happens to the path.'
+      : 'What makes you think the readings are the same or different? Tell me what happens along the path.'), Boolean(proposed?.focus), proposed?.focus);
+    return;
+  }
+  if (stage === 'predict' || correcting) {
+    stage = 'compare';
+    swapped = classification === 'near-battery';
+    applyPresentation(proposed, true);
+    if (proposed?.reply) say(proposed.reply, true, proposed.focus);
+    else if (swapped) say('Let’s test whether position matters. I swapped the resistors without changing the total. A and B still read the same current.', true);
+    else if (classification === 'uses-current') say('You predicted less current after the resistor. Let’s measure it on both sides. Both meters agree.', true);
+    else say('One path means the same current at both points. The two readings let us check your prediction.', true);
+  } else if (stage === 'transfer') {
+    if (!transferAttempted) applied = classification === 'same-path';
+    transferAttempted = true;
+    if (classification === 'same-path') {
+      endSession();
+      say(applied ? 'You applied the one-path rule to a new circuit. Your recap is ready.'
+        : 'You found the one-path rule on your retry. Try it again in another session.');
+      if (applied) account.saveProgress({seriesApplied:true, switchApplied:false});
+    } else {
+      if (proposed) applyPresentation(proposed);
+      say(proposed?.reply || 'Trace the loop from the battery back to the battery. Is there anywhere for the current to split? Make another prediction.', Boolean(proposed?.focus), proposed?.focus);
+    }
+  } else {
+    if (!switchAttempted) switchApplied = classification === 'open-no-current';
+    switchAttempted = true;
+    if (classification === 'open-no-current') {
+      setSwitch(true, proposed);
+      if (switchApplied) account.saveProgress({seriesApplied:false, switchApplied:true});
+    }
+    else say(proposed?.reply || 'Trace the loop until you reach the open switch. Can charge keep circulating through a break?');
+  }
+}
+
+function applyPresentation(proposal, updateScene = false) {
+  presentation = proposal;
+  const patch = updateScene && proposal?.scene;
+  if (patch) {
+    voltage = patch.voltage ?? voltage;
+    if (swapped) {
+      second = patch.first ?? second;
+      first = patch.second ?? first;
+    } else {
+      first = patch.first ?? first;
+      second = patch.second ?? second;
+    }
+    if (patch.probeB) probeB = patch.probeB === 'side' ? undefined : patch.probeB;
+  }
+  draw();
+}
+
+function showDashboard() {
+  hideExploration();
+  accountGeneration += 1;
+  requestingMic = false;
+  active = false;
+  voice.stop();
+  interrupt();
+  $('lab').hidden = $('lab-footer').hidden = true;
+  $('dashboard').hidden = false;
+  drawDashboard($('dashboard'), savedProgress, selectLesson);
+}
+
+$('all-lessons').addEventListener('click', () => {
+  showDashboard();
+  // Refresh provider settings if their initial load was interrupted by navigation.
+  configReady = loadConfig(accountGeneration);
+  const previous = $('dashboard').querySelector(`[data-lesson-id="${lessonId}"]`);
+  (previous || $('dashboard').querySelector('button'))?.focus();
+});
+$('session').addEventListener('click', () => active ? endSession() : startSession());
+$('mic').addEventListener('click', () => {
+  muted = !muted;
+  if (muted) pauseInput();
+  else resumeInput();
+  if (!turn && ['listening','idle','thinking'].includes(status)) paintStatus('idle');
+  paintVoice();
+});
+$('audio').addEventListener('click', async () => {
+  audio = !audio;
+  paintVoice();
+  if (!audio) {
+    if (['speaking','pointing'].includes(status)) {
+      voice.cancelSpeech();
+      hostedVoice.cancel();
+      paintStatus('idle');
+      resumeInput();
+    }
+  } else {
+    await hostedVoice.wake();
+    if (audio && started && caption && !turn && recorderState !== 'transcribing') say(caption);
+  }
+});
+$('replay').addEventListener('click', async () => {
+  if (!signedInUser || !audio) return;
+  await hostedVoice.wake();
+  if (!started) say('Hi, I’m Pip. Can you hear me?');
+  else if (caption) say(caption);
+});
+$('captions').addEventListener('click', event => {
+  const panel = $('caption-box');
+  panel.hidden = !panel.hidden;
+  event.currentTarget.setAttribute('aria-pressed', !panel.hidden);
+});
+$('turn').addEventListener('submit', event => {
+  event.preventDefault();
+  handleAnswer(answer.value).finally(resumeInput);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseInput();
+  else resumeInput();
+});
+window.addEventListener('pagehide', () => {
+  active = false;
+  accountGeneration++;
+  voice.stop();
+  interrupt();
+});
+const account = setupAccount(({username, progress}, pendingLesson) => {
+  savedProgress = progress;
+  if (username !== signedInUser) {
+    hostedVoice.clearCache();
+    signedInUser = username;
+    $('last-heard').textContent = '';
+    accountGeneration += 1;
+    requestingMic = false;
+    aiAvailable = recorderAvailable = hostedSpeechAvailable = false;
+    active = false;
+    voice.stop();
+    interrupt();
+    started = false;
+    lessonId = seriesId;
+    stage = 'predict';
+    presentation = undefined;
+    answer.value = '';
+    $('feedback').textContent = '';
+    paintStatus('idle');
+    setCaption('Start a session to explore the circuit with me.');
+    $('lab').hidden = $('lab-footer').hidden = true;
+    $('dashboard').hidden = false;
+    $('ai-notice').hidden = true;
+    if (username) configReady = loadConfig(accountGeneration);
+  }
+  if (pendingLesson) return selectLesson(pendingLesson);
+  if (!$('dashboard').hidden) drawDashboard($('dashboard'), progress, selectLesson);
+  if (!started) draw();
+});
+
+$('dashboard').hidden = false;
+drawDashboard($('dashboard'), null, selectLesson);
+
+async function loadConfig(generation) {
+  try {
+    const response = await fetch('/api/config');
+    if (response.status === 401) {
+      if (generation === accountGeneration) location.reload();
+      return;
+    }
+    if (!response.ok || generation !== accountGeneration) return;
+    const config = await response.json();
+    if (generation !== accountGeneration) return;
+    aiAvailable = Boolean(config.aiAvailable);
+    if (active) helpButtons();
+    $('ai-notice').hidden = !aiAvailable;
+    hostedSpeechAvailable = Boolean(config.ttsAvailable);
+    recorderAvailable = Boolean(config.transcriptionAvailable);
+    paintVoice();
+  } catch {
+    // The browser can still use its speech adapter and the local tutor.
+  }
+}
+
+new ResizeObserver(() => {
+  if (cuePart) moveCue(cuePart);
+}).observe($('diagram-frame'));
+draw();
