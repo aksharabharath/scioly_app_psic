@@ -37,6 +37,7 @@ import {
   guestAnswerHint,
 } from './guest-copy.mjs';
 import {signedInProviderNotice} from './provider-notice.mjs';
+import {initFeedbackReportUi} from './feedback-report-ui.mjs';
 
 let guestEntryInFlight = false;
 let syncingGuestRoute = false;
@@ -205,6 +206,12 @@ function resumeInput() {
   }, 220);
 }
 let presentation;
+let feedbackReportRecipient = null;
+let feedbackReportAppVersion = 'unavailable';
+let feedbackReportSnapshot = null;
+let pendingFeedbackReportMeta = null;
+/** @type {ReturnType<typeof initFeedbackReportUi> | null} */
+let feedbackReportUi = null;
 
 const voice = createVoice({
   isBrowserRecognitionAllowed: () => browserSpeechRecognitionAllowed,
@@ -307,6 +314,37 @@ function clearGuestDialogue() {
   $('student-explanation-block').hidden = true;
   $('pip-feedback-block').hidden = true;
   $('tutor-prompt-box').hidden = false;
+  pendingFeedbackReportMeta = null;
+  feedbackReportSnapshot = null;
+  feedbackReportUi?.clearReportable();
+}
+
+function applyFeedbackReportConfig(config) {
+  if (config?.appVersion) feedbackReportAppVersion = config.appVersion;
+  feedbackReportRecipient = config?.feedbackReportRecipient ?? null;
+}
+
+function queueFeedbackReportMeta({classification, source, category}) {
+  pendingFeedbackReportMeta = {classification, source, category};
+}
+
+function attachFeedbackReportFromPipText(text) {
+  if (!testDriveMode || !pendingFeedbackReportMeta || !text?.trim()) return;
+  if ($('pip-feedback-block').hidden) return;
+  const meta = pendingFeedbackReportMeta;
+  pendingFeedbackReportMeta = null;
+  feedbackReportSnapshot = {
+    snapshotId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    lessonId,
+    stage,
+    classification: meta.classification ?? 'unavailable',
+    interpretationSource: meta.source ?? 'unavailable',
+    presentationCategory: meta.category ?? null,
+    pipFeedbackText: text.trim(),
+    feedbackDisposition: 'shown',
+    reportedAt: new Date().toISOString(),
+  };
+  feedbackReportUi?.setReportable(feedbackReportSnapshot);
 }
 
 function deliverGuestTutorText(text, {asPrompt = false} = {}) {
@@ -319,6 +357,7 @@ function deliverGuestTutorText(text, {asPrompt = false} = {}) {
   $('tutor-prompt-box').hidden = true;
   $('pip-feedback-block').hidden = false;
   $('pip-feedback-text').textContent = text;
+  attachFeedbackReportFromPipText(text);
 }
 
 function showGuestStudentExplanation(text) {
@@ -847,6 +886,7 @@ async function loadGuestConfig() {
     if (!response.ok) return;
     const config = await response.json();
     aiAvailable = Boolean(config.aiAvailable);
+    applyFeedbackReportConfig(config);
     $('ai-notice').hidden = !aiAvailable;
     $('ai-notice').textContent = aiAvailable
       ? 'Guest mode: optional AI may interpret explanations. Meters are always calculated locally.'
@@ -1530,6 +1570,8 @@ async function handleAnswer(text, spoken = false) {
         : 'Could not check that answer. Try sending it again.';
       answer.value = text;
       paintStatus('idle');
+      pendingFeedbackReportMeta = null;
+      feedbackReportUi?.clearReportable();
     }
     if (active) $('send').disabled = false;
     return;
@@ -1539,6 +1581,11 @@ async function handleAnswer(text, spoken = false) {
   }
   if (controller.signal.aborted || !active) return;
   const {classification, presentation: proposed, source} = result;
+  queueFeedbackReportMeta({
+    classification,
+    source,
+    category: proposed?.category ?? presentation?.category,
+  });
   if (testDriveMode) {
     showGuestStudentExplanation(text);
   }
@@ -1824,6 +1871,11 @@ async function reconcileGuestAfterHistoryRestore() {
 
 $('dashboard').hidden = false;
 initPrivacy();
+feedbackReportUi = initFeedbackReportUi({
+  getSnapshot: () => feedbackReportSnapshot,
+  getRecipient: () => feedbackReportRecipient,
+  getAppVersion: () => feedbackReportAppVersion,
+});
 if (guestHashActive()) void syncGuestRouteFromHash();
 
 async function loadConfig(generation) {
@@ -1841,6 +1893,7 @@ async function loadConfig(generation) {
     hostedSpeechAvailable = Boolean(config.ttsAvailable);
     recorderAvailable = Boolean(config.transcriptionAvailable);
     browserSpeechRecognitionAllowed = Boolean(config.browserSpeechRecognitionAvailable);
+    applyFeedbackReportConfig(config);
     $('ai-notice').textContent = signedInProviderNotice(config);
     $('ai-notice').hidden = !signedInUser;
     paintVoice();

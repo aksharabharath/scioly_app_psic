@@ -70,6 +70,10 @@
         <div id="pip-feedback-block" class="dialogue-block pip-feedback-block" hidden>
           <h3 class="dialogue-heading" id="pip-feedback-heading">Pip&rsquo;s feedback</h3>
           <p id="pip-feedback-text" class="dialogue-body" role="status" aria-live="polite"></p>
+          <div id="feedback-report-wrap" class="feedback-report-wrap" hidden>
+            <button type="button" id="feedback-report-open" class="feedback-report-open">Report this feedback</button>
+            <p id="feedback-report-status" class="feedback-report-status muted" role="status" aria-live="polite"></p>
+          </div>
         </div>
         <p id="feedback" class="interpretation-note" role="status" aria-live="polite"></p>
         <div id="input-level" hidden><span id="device"></span><meter id="level" aria-label="Mic level" min="0" max="1" value="0"></meter></div>
@@ -243,6 +247,29 @@
     <button type="button" id="guest-only-lesson-sign-in" class="primary" hidden>Sign in to practice</button>
     <button type="button" id="guest-only-lesson-guest" class="primary">Try Circuit Lab (guest)</button>
   </div>
+</dialog>
+<dialog id="feedback-report-dialog" aria-labelledby="feedback-report-title" aria-describedby="feedback-report-intro">
+  <div class="privacy-heading">
+    <h2 id="feedback-report-title">Report Pip feedback</h2>
+    <button type="button" id="feedback-report-cancel">Close</button>
+  </div>
+  <form id="feedback-report-form" class="privacy-body">
+    <p id="feedback-report-intro">Flag feedback you believe is scientifically incorrect, confusing, or based on a misunderstanding. Pip sends <strong>metadata only</strong> unless you opt in below to a short redacted excerpt of Pip&rsquo;s message. Your explanation, chat, and audio are never included automatically.</p>
+    <fieldset class="feedback-report-reasons">
+      <legend>Reason</legend>
+      <label><input type="radio" name="feedback-report-reason" value="scientifically-incorrect" required> Scientifically incorrect</label>
+      <label><input type="radio" name="feedback-report-reason" value="misunderstood-explanation"> Misunderstood my explanation</label>
+      <label><input type="radio" name="feedback-report-reason" value="confusing-unclear"> Confusing or unclear</label>
+      <label><input type="radio" name="feedback-report-reason" value="other"> Other</label>
+    </fieldset>
+    <div id="feedback-report-excerpt-consent" class="feedback-report-excerpt" hidden>
+      <label><input type="checkbox" id="feedback-report-include-excerpt"> Include optional redacted excerpt of Pip&rsquo;s feedback (not your words)</label>
+      <p id="feedback-report-excerpt-hint" class="muted"></p>
+    </div>
+    <div class="actions privacy-actions">
+      <button type="submit" class="primary">Prepare report draft</button>
+    </div>
+  </form>
 </dialog>
 </body>
 </html>

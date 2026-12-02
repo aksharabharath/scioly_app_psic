@@ -267,6 +267,42 @@ dialog:not([open]){display:none!important}
   line-height:1.5;
   overflow-wrap:anywhere;
 }
+.feedback-report-wrap{margin-top:10px}
+.feedback-report-open{
+  font:inherit;
+  font-size:.82rem;
+  font-weight:650;
+  color:var(--muted);
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:6px 12px;
+  cursor:pointer;
+}
+.feedback-report-open:hover,.feedback-report-open:focus-visible{
+  color:var(--mint);
+  border-color:var(--mint);
+  outline:none;
+}
+.feedback-report-status{margin:8px 0 0;font-size:.8rem}
+.feedback-report-reasons{
+  border:0;
+  margin:12px 0;
+  padding:0;
+  display:grid;
+  gap:8px;
+}
+.feedback-report-reasons legend{
+  font-weight:700;
+  margin-bottom:4px;
+}
+.feedback-report-reasons label{
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  font-size:.92rem;
+}
+.feedback-report-excerpt{margin:8px 0 12px;font-size:.88rem}
 .lab.guest-text-only .interpretation-note{
   margin:10px 4px 0;
   padding:8px 10px;
