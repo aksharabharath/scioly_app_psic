@@ -34,8 +34,10 @@ async function submitGuest(page, text) {
 
 async function installMailtoCapture(page) {
   await page.evaluate(() => {
+    window.__pipCapturedMailtos = [];
     window.__pipCapturedMailto = null;
     window.__pipCaptureFeedbackReportMailto = (url) => {
+      window.__pipCapturedMailtos.push(url);
       window.__pipCapturedMailto = url;
     };
   });
@@ -43,6 +45,10 @@ async function installMailtoCapture(page) {
 
 async function readCapturedMailto(page) {
   return page.evaluate(() => window.__pipCapturedMailto);
+}
+
+async function readMailtoCaptureCount(page) {
+  return page.evaluate(() => window.__pipCapturedMailtos?.length ?? 0);
 }
 
 function decodeMailto(mailto) {
@@ -95,6 +101,21 @@ async function run() {
     const pipText = await page.locator("#pip-feedback-text").textContent();
     await page.click("#feedback-report-open");
     await page.locator("#feedback-report-dialog[open]").waitFor();
+    const introColor = await page
+      .locator("#feedback-report-intro")
+      .evaluate((el) => getComputedStyle(el).color);
+    assert.notEqual(
+      introColor,
+      "rgb(245, 242, 255)",
+      "intro text must not use dark-theme --ink on light dialog",
+    );
+    const dialogBg = await page
+      .locator("#feedback-report-dialog")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.match(dialogBg, /rgb\(25[45], 25[45], 2[45]\)|rgb\(255, 254, 250\)/);
+    await page.locator("#feedback-report-title", { hasText: /Tell us about Pip/i }).waitFor();
+    await page.locator("legend", { hasText: "What was the problem?" }).waitFor();
+    assert.equal(await page.locator("#feedback-report-excerpt-consent").count(), 0);
     for (const value of [
       "scientifically-incorrect",
       "misunderstood-explanation",
@@ -103,11 +124,12 @@ async function run() {
     ]) {
       await page.locator(`input[name="feedback-report-reason"][value="${value}"]`).check();
     }
-    assert.ok(await page.locator("#feedback-report-excerpt-consent").isHidden());
-    await page.locator('button[type="submit"]', { hasText: /Prepare report draft/i }).click();
+    await page.locator('button[type="submit"]', { hasText: /^Prepare report$/i }).click();
     const status = await page.locator("#feedback-report-status").textContent();
     if (hasRecipient) {
-      assert.match(status ?? "", /draft opened|Send the message|does not receive it until you send/i);
+      assert.match(status ?? "", /We tried to open your email app/i);
+      assert.match(status ?? "", /Ask an adult for help/i);
+      assert.doesNotMatch(status ?? "", /draft opened|your email opened/i);
       const mailto = await readCapturedMailto(page);
       assert.ok(mailto, "mailto should be captured");
       const decoded = decodeMailto(mailto);
@@ -122,7 +144,6 @@ async function run() {
       }
       assert.match(decoded.body, /contradictory-equal-and-less|predict:unclear/);
       assert.match(decoded.body, /"feedbackDisposition": "shown"/);
-      assert.match(status ?? "", /does not receive it until you send/i);
     } else {
       assert.match(status ?? "", /cannot deliver it yet|no report recipient/i);
       assert.doesNotMatch(status ?? "", /received your report|thank you for reporting/i);
@@ -133,6 +154,27 @@ async function run() {
     pass(hasRecipient ? "report with configured recipient (metadata mailto)" : "missing recipient cannot-deliver");
   } catch (err) {
     fail(hasRecipient ? "report with configured recipient (metadata mailto)" : "missing recipient cannot-deliver", err);
+  }
+
+  if (hasRecipient) {
+    try {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      await enterGuestLab(page);
+      await installMailtoCapture(page);
+      await submitGuest(page, P20);
+      await page.locator("#feedback-report-wrap:not([hidden])").waitFor();
+      await page.click("#feedback-report-open");
+      await page.locator('input[value="scientifically-incorrect"]').check();
+      const submit = page.locator('button[type="submit"]', { hasText: /^Prepare report$/i });
+      await submit.dblclick();
+      await page.waitForTimeout(300);
+      assert.equal(await readMailtoCaptureCount(page), 1, "double Prepare report should hand off once");
+      await ctx.close();
+      pass("double Prepare report does not duplicate handoff");
+    } catch (err) {
+      fail("double Prepare report does not duplicate handoff", err);
+    }
   }
 
   // --- Stale report cleared on API 500 ---
@@ -153,7 +195,33 @@ async function run() {
     fail("report hidden after diagnose failure", err);
   }
 
-  // --- Excerpt consent (deepseek stub via route) ---
+  // --- Unconfirmed handoff uses same child status (window.open null is not treated as blocked) ---
+  if (hasRecipient) {
+    try {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        window.open = () => null;
+      });
+      await enterGuestLab(page);
+      await installMailtoCapture(page);
+      await submitGuest(page, P20);
+      await page.locator("#feedback-report-wrap:not([hidden])").waitFor();
+      await page.click("#feedback-report-open");
+      await page.locator('input[value="other"]').check();
+      await page.locator('button[type="submit"]', { hasText: /^Prepare report$/i }).click();
+      const status = await page.locator("#feedback-report-status").textContent();
+      assert.match(status ?? "", /We tried to open your email app/);
+      assert.match(status ?? "", /Pip hasn't received your report yet/i);
+      assert.doesNotMatch(status ?? "", /blocked opening email/i);
+      await ctx.close();
+      pass("unconfirmed handoff child status after prepare report");
+    } catch (err) {
+      fail("unconfirmed handoff child status after prepare report", err);
+    }
+  }
+
+  // --- Child UI: no excerpt controls even when interpretation is deepseek ---
   if (hasRecipient) {
     try {
       const ctx = await browser.newContext();
@@ -165,7 +233,7 @@ async function run() {
         if (!json.presentation) {
           json.presentation = {
             category: "test-deepseek",
-            reply: "Cloud interpretation sample for excerpt consent testing.",
+            reply: "Cloud interpretation sample for guest report testing.",
           };
         }
         await route.fulfill({ response, json });
@@ -175,29 +243,22 @@ async function run() {
       await submitGuest(page, SAME_PATH);
       await page.locator("#feedback-report-wrap:not([hidden])").waitFor();
       await page.click("#feedback-report-open");
-      await page.locator("#feedback-report-excerpt-consent:not([hidden])").waitFor();
-      assert.equal(await page.locator("#feedback-report-include-excerpt").isChecked(), false);
+      assert.equal(await page.locator("#feedback-report-excerpt-consent").count(), 0);
+      assert.equal(await page.locator("#feedback-report-include-excerpt").count(), 0);
       await page.locator('input[value="confusing-unclear"]').check();
-      await page.locator('button[type="submit"]', { hasText: /Prepare report draft/i }).click();
-      let mailto = await readCapturedMailto(page);
-      let decoded = decodeMailto(mailto);
+      await page.locator('button[type="submit"]', { hasText: /^Prepare report$/i }).click();
+      const mailto = await readCapturedMailto(page);
+      const decoded = decodeMailto(mailto);
       assert.doesNotMatch(decoded.body, /Optional redacted Pip feedback excerpt/);
-
-      await page.click("#feedback-report-open");
-      await page.locator("#feedback-report-include-excerpt").check();
-      await page.locator('input[value="other"]').check();
-      await page.locator('button[type="submit"]', { hasText: /Prepare report draft/i }).click();
-      mailto = await readCapturedMailto(page);
-      decoded = decodeMailto(mailto);
-      assert.match(decoded.body, /Optional redacted Pip feedback excerpt/);
-      assert.match(decoded.body, /Cloud interpretation sample/);
+      assert.doesNotMatch(decoded.body, /Cloud interpretation sample/);
+      assert.match(decoded.body, /"interpretationSource": "deepseek"/);
       await ctx.close();
-      pass("excerpt consent off by default and opt-in only");
+      pass("guest UI omits excerpt; mailto stays metadata-only");
     } catch (err) {
-      fail("excerpt consent off by default and opt-in only", err);
+      fail("guest UI omits excerpt; mailto stays metadata-only", err);
     }
   } else {
-    console.log("SKIP — excerpt consent browser case (needs PIP_FEEDBACK_REPORT_EMAIL on server)");
+    console.log("SKIP — deepseek metadata-only case (needs PIP_FEEDBACK_REPORT_EMAIL on server)");
   }
 
   await browser.close();

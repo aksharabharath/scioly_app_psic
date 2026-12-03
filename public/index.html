@@ -248,26 +248,23 @@
     <button type="button" id="guest-only-lesson-guest" class="primary">Try Circuit Lab (guest)</button>
   </div>
 </dialog>
-<dialog id="feedback-report-dialog" aria-labelledby="feedback-report-title" aria-describedby="feedback-report-intro">
+<dialog id="feedback-report-dialog" aria-labelledby="feedback-report-title" aria-describedby="feedback-report-intro feedback-report-privacy-note">
   <div class="privacy-heading">
-    <h2 id="feedback-report-title">Report Pip feedback</h2>
+    <h2 id="feedback-report-title">Tell us about Pip&rsquo;s feedback</h2>
     <button type="button" id="feedback-report-cancel">Close</button>
   </div>
   <form id="feedback-report-form" class="privacy-body">
-    <p id="feedback-report-intro">Flag feedback you believe is scientifically incorrect, confusing, or based on a misunderstanding. Pip sends <strong>metadata only</strong> unless you opt in below to a short redacted excerpt of Pip&rsquo;s message. Your explanation, chat, and audio are never included automatically.</p>
+    <p id="feedback-report-intro">Did Pip say something that seems wrong or confusing?<br>Let us know so we can make it better.</p>
     <fieldset class="feedback-report-reasons">
-      <legend>Reason</legend>
-      <label><input type="radio" name="feedback-report-reason" value="scientifically-incorrect" required> Scientifically incorrect</label>
-      <label><input type="radio" name="feedback-report-reason" value="misunderstood-explanation"> Misunderstood my explanation</label>
-      <label><input type="radio" name="feedback-report-reason" value="confusing-unclear"> Confusing or unclear</label>
-      <label><input type="radio" name="feedback-report-reason" value="other"> Other</label>
+      <legend>What was the problem?</legend>
+      <label class="feedback-report-option"><input type="radio" name="feedback-report-reason" value="scientifically-incorrect" required> Pip said something that was wrong.</label>
+      <label class="feedback-report-option"><input type="radio" name="feedback-report-reason" value="misunderstood-explanation"> Pip misunderstood what I meant.</label>
+      <label class="feedback-report-option"><input type="radio" name="feedback-report-reason" value="confusing-unclear"> Pip&rsquo;s message was hard to understand.</label>
+      <label class="feedback-report-option"><input type="radio" name="feedback-report-reason" value="other"> Something else.</label>
     </fieldset>
-    <div id="feedback-report-excerpt-consent" class="feedback-report-excerpt" hidden>
-      <label><input type="checkbox" id="feedback-report-include-excerpt"> Include optional redacted excerpt of Pip&rsquo;s feedback (not your words)</label>
-      <p id="feedback-report-excerpt-hint" class="muted"></p>
-    </div>
+    <p id="feedback-report-privacy-note" class="feedback-report-privacy-note">Your report won&rsquo;t include what you typed or said.<br>It only includes basic details about the Pip message you reported.</p>
     <div class="actions privacy-actions">
-      <button type="submit" class="primary">Prepare report draft</button>
+      <button type="submit" class="primary">Prepare report</button>
     </div>
   </form>
 </dialog>

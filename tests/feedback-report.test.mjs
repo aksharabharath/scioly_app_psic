@@ -5,7 +5,10 @@ import {
   buildFeedbackReportMailto,
   buildFeedbackReportMetadata,
   feedbackIdFromContext,
+  attemptFeedbackReportMailto,
   feedbackReportDeliveryState,
+  feedbackReportHandoffMessage,
+  GUEST_FEEDBACK_REPORT_HANDOFF_MESSAGE,
   isGeneratedInterpretation,
   redactFeedbackExcerpt,
 } from "../public/feedback-report.mjs";
@@ -147,4 +150,78 @@ test("guest config report settings match feedbackReportPublicConfig helper", () 
     appVersion: "2.0.0",
     feedbackReportRecipient: "a@b.co",
   });
+});
+
+test("mailto handoff status uses child message and never claims email opened", () => {
+  for (const outcome of ["attempted", "handoff_confirmed", "invalid", "unavailable"]) {
+    assert.equal(feedbackReportHandoffMessage(outcome), GUEST_FEEDBACK_REPORT_HANDOFF_MESSAGE);
+    assert.doesNotMatch(
+      feedbackReportHandoffMessage(outcome),
+      /draft opened|your email opened|successfully opened/i,
+    );
+  }
+  assert.match(GUEST_FEEDBACK_REPORT_HANDOFF_MESSAGE, /We tried to open your email app/);
+  assert.match(GUEST_FEEDBACK_REPORT_HANDOFF_MESSAGE, /Ask an adult for help/);
+});
+
+test("attemptFeedbackReportMailto uses test capture as only confirmed handoff", () => {
+  const captured = [];
+  const mailto = "mailto:reports@example.com?subject=hi";
+  const outcome = attemptFeedbackReportMailto(mailto, {
+    window: {
+      __pipCaptureFeedbackReportMailto: (url) => captured.push(url),
+    },
+    document: { body: { appendChild() {}, removeChild() {} } },
+  });
+  assert.equal(outcome.outcome, "handoff_confirmed");
+  assert.deepEqual(captured, [mailto]);
+});
+
+test("attemptFeedbackReportMailto returns attempted after anchor click only", () => {
+  let anchorClicked = false;
+  const body = {
+    appendChild(node) {
+      node.click();
+    },
+    removeChild() {},
+  };
+  const document = {
+    body,
+    createElement() {
+      return {
+        href: "",
+        rel: "",
+        style: {},
+        click() {
+          anchorClicked = true;
+        },
+        remove() {},
+      };
+    },
+  };
+  const outcome = attemptFeedbackReportMailto("mailto:a@b.co", {
+    window: {},
+    document,
+  });
+  assert.equal(outcome.outcome, "attempted");
+  assert.equal(anchorClicked, true);
+});
+
+test("attemptFeedbackReportMailto does not use window.open for mailto", () => {
+  let openCalled = false;
+  const document = {
+    body: {
+      appendChild(node) {
+        node.click();
+      },
+    },
+    createElement() {
+      return { href: "", rel: "", style: {}, click() {}, remove() {} };
+    },
+  };
+  attemptFeedbackReportMailto("mailto:a@b.co", {
+    window: { open() { openCalled = true; return null; } },
+    document,
+  });
+  assert.equal(openCalled, false);
 });

@@ -82,6 +82,57 @@ export function feedbackReportDeliveryState(recipient) {
   return { mode: "none", canDeliver: false };
 }
 
+/** @typedef {'handoff_confirmed' | 'attempted' | 'invalid' | 'unavailable'} FeedbackReportHandoffOutcome */
+
+export const GUEST_FEEDBACK_REPORT_HANDOFF_MESSAGE =
+  "We tried to open your email app. If it opened, send the email to report this problem. " +
+  "If it didn't, Pip hasn't received your report yet. Ask an adult for help.";
+
+/**
+ * Try to hand off a mailto URL to the system. Browsers do not report whether a mail
+ * client opened. The test capture hook only records the URL for automated tests.
+ *
+ * @param {string} mailto
+ * @param {{ window?: Window; document?: Document }} [env]
+ * @returns {{ outcome: FeedbackReportHandoffOutcome }}
+ */
+export function attemptFeedbackReportMailto(mailto, env = {}) {
+  const mailtoStr = String(mailto ?? "");
+  if (!mailtoStr.startsWith("mailto:")) {
+    return { outcome: "invalid" };
+  }
+
+  const win = env.window ?? (typeof window !== "undefined" ? window : undefined);
+  const doc = env.document ?? (typeof document !== "undefined" ? document : undefined);
+
+  if (typeof win?.__pipCaptureFeedbackReportMailto === "function") {
+    win.__pipCaptureFeedbackReportMailto(mailtoStr);
+    return { outcome: "handoff_confirmed" };
+  }
+
+  if (!win || !doc?.body) {
+    return { outcome: "unavailable" };
+  }
+
+  const link = doc.createElement("a");
+  link.href = mailtoStr;
+  link.rel = "noopener noreferrer";
+  link.style.display = "none";
+  doc.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  return { outcome: "attempted" };
+}
+
+/**
+ * @param {FeedbackReportHandoffOutcome} outcome
+ * @returns {string}
+ */
+export function feedbackReportHandoffMessage(_outcome) {
+  return GUEST_FEEDBACK_REPORT_HANDOFF_MESSAGE;
+}
+
 export function isGeneratedInterpretation(source) {
   return source === "deepseek";
 }
