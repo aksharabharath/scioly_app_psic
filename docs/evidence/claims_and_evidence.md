@@ -41,7 +41,12 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 | E-BENCH-03 | BENCH | [accuracy_benchmark.md](accuracy_benchmark.md) | Baseline `01bd627` | 44/44 and 16/16 after iteration; FP on expected-`unclear` = 0 | Generalization |
 | E-BENCH-04 | BENCH | `docs/validation/independent_evaluation/` (Wave 1, N001–N030) | Labels locked 2026-12-20 | **First pass:** 10/30 @ `01bd627`/`57606f8`; 100% abstention | Post-tuning “90%” as independent |
 | E-BENCH-05 | BENCH | [classifier_evaluation.md](validation/classifier_evaluation.md); `results/classifier_eval_wave1_2026-12-22.json` | Re-score @ `1937c8e` (also recorded @ `21c90f8`–`d8fc928` in earlier audits) | **27/30** frozen labels; 0 FP on expected-`unclear` | Untouched independence |
-| E-BENCH-06 | BENCH | `docs/evidence/validation/independent_eval_wave2_candidates.csv` | 2026-12-21 | **35** pending candidates (I2-001–I2-035) | Any accuracy metric |
+| E-BENCH-06 | BENCH | `docs/evidence/validation/independent_eval_wave2_candidates.csv` | 2026-12-21 | **35** candidate texts (I2-001–I2-035) | Standalone accuracy without locked labels file |
+| E-BENCH-07 | BENCH | `docs/evidence/validation/results/classifier_eval_wave2_2026-12-22_reviewer_labels_locked.json` | Locked labels **2026-12-22** | **V1** classifier **18/35** (51.4%); macro F1 **25.1%**; abstention **94.3%** | V2 score; blind eval; student data |
+| E-BENCH-08 | BENCH | `docs/evidence/validation/results/classifier_eval_wave3_2026-12-22.json` | V2 @ `91e9d5c`; labels locked before run | **19/45** (42.2%); always-`unclear` baseline **40%**; abstention **97.8%**; 1 definite pred correct | Classroom validation; multi-rater |
+| E-BENCH-09 | BENCH | V2 controlled paraphrase fixture (16 cases); see Wave 3 Phase 3 diagnostic | @ `91e9d5c` lineage | **16/16** development fixture | Independent / generalization claim |
+| E-BENCH-10 | DOC | `docs/evidence/validation/wave3/PHASE2_V2_EVALUATION_REPORT_2026-12-22.md` | 2026-12-22 | Wave 3 methodology + limitations | — |
+| E-BENCH-11 | DOC | `docs/psic_submission/Pip_Technical_Evidence_Summary_2026-12-22.md` | 2026-12-22 | Judge-facing synthesis of Waves 1–3 | Replace primary JSON metrics |
 | E-PROD-01 | PROD | `GET https://pipscioly.vercel.app/api/guest/config` | 2026-12-21 | `aiAvailable: false`; guest voice flags false | Deploy SHA; write-up: [production_spotcheck_2026-12-21.md](validation/production_spotcheck_2026-12-21.md) (published `007115b`) |
 | E-PROD-02 | PROD | `POST …/api/guest/diagnose` + live guest UI | 2026-12-21 | `source: "local"`; **0.20 A** meters after uses-current explanation | All future deploys; spotcheck not full QA |
 | E-PROD-03 | PROD | `GET …/api/account` | 2026-12-21 | Combined host: accounts API present; `registrationOpen: false` | Guest-only deployment model |
@@ -51,9 +56,9 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 | E-DOC-04 | DOC | [research_to_features.md](research_to_features.md) | HEAD | Engineering traceability; disclaims learning gains | Interview publication |
 | E-LIT-01 | LIT | README / `package.json` → OpenStax Physics Ch. 19.2 | — | Series circuit **reference** for meter math | Pip efficacy |
 | E-LIT-02 | LIT | SOINC 2027 Division B events URL in `tests/catalog-lessons.test.mjs` | HEAD | Catalog aligned to **23** official events | 25 separate event slots |
-| E-INT-01 | INT | Team-held de-identified qualitative summary (**not** in public repository) | Team-held | **One coach** paraphrase (**2026-12-07**) + **one student** retrospective (**2026-12-14**); n=2 design themes only—not a formal usability study | Transcripts; public access; representative sampling; **coach synthetic Wave-1 labeling is not a third participant** |
+| E-INT-01 | INT | [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md) + [COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md); student themes in [research_to_features.md](research_to_features.md) | HEAD | **One coach** summary (**2026-12-07** metadata retrospectively confirmed) + **one student** retrospective (**2026-12-14**); n=2 design themes only—not a formal usability study | Wispr transcript/audio; audio-verified verbatim quotes; representative sampling; **coach synthetic Wave-1 labeling is not a third participant** |
 | E-INT-02 | INT | `interview_inventory.md` (**gitignored**) | Team-held | Inventory + permission notes (**not** in public clone) | Public GitHub clone |
-| E-INT-03 | DOC | PSIC submission assembly (untracked `docs/psic_submission/`) | 2026-12-22 | Manuscript uses **student themes only**; verbatim quotes **withheld** — **PENDING AKSHARA CONFIRMATION** for permission scope (GitHub / ORISE / video) | Do not claim permission until confirmed |
+| E-INT-03 | DOC | PSIC submission assembly (untracked `docs/psic_submission/`) | 2026-12-22 | **One** authorized de-identified student verbatim quotation (ORISE / video / GitHub per researcher confirmation); paraphrased themes elsewhere; **not** raw transcripts | Do not expand to other quotations or consent-form claims |
 | E-TEST-01a | TEST | [testing_summary.md](testing_summary.md) | Published `007115b`; clarified `75fa8e1` (Batch A.1); tip `1e7a035`; verified @ `1937c8e` | **170/170** `npm test` | Playwright E2E separate |
 
 ---
@@ -67,7 +72,9 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 | Batch A.1 documentation clarification | `75fa8e1` |
 | Test/benchmark reproducibility (cited SHAs) | `1937c8e` |
 | Physics validation report | `0fbf9a72adec13b9a88ffc46cce92bc471d2428d` |
-| Classifier evaluation evidence | `1937c8e` @ `classifier_eval_wave1_2026-12-22.json`; earlier audit SHAs `21c90f8` / `d8fc928` |
+| Classifier evaluation evidence (Wave 1 re-score) | `1937c8e` @ `classifier_eval_wave1_2026-12-22.json`; earlier audit SHAs `21c90f8` / `d8fc928` |
+| Frozen **Classifier V2** eval (Wave 3) | `91e9d5c3eeb01b646bd86a739854d1e79a505730` @ `classifier_eval_wave3_2026-12-22.json`; `grading.mjs` SHA-256 `6ebd239cc53b7d2fbab128817296b6214538b0a1a32e60548435201481875c2b` |
+| Application / test reproducibility (submission) | `1937c8e` — **not** interchangeable with Wave 3 classifier SHA |
 | Privacy audit | `d8fc928613f9a7ee1e364284e8d16f48671aa4e3` |
 | Classifier baseline / first independent pass | `01bd627`, `57606f8` |
 | `testing_summary.md` test count | **170** on `origin/main` (since `007115b`; Batch A.1 `75fa8e1`; tip `1e7a035`; repro @ `1937c8e`) |
@@ -82,7 +89,7 @@ Re-run benchmarks at the cited reproducibility SHA before citing exact metrics i
 
 | ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
 |----|----------------|----------|------|--------|-------------|---------------------|
-| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-01 (team-held qualitative themes) | INT | **Supported with qualification** | n=2; not measured rate; summary **not** public | “A small qualitative sample (n=2) suggested some learners skip revisiting reasoning.” |
+| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-01 | INT | **Supported with qualification** | n=2; not measured rate; paraphrase not audio-verified | “A small qualitative sample (n=2) suggested some learners skip revisiting reasoning.” |
 | A2 | Pip elicits free-text explanations before revealing meters (predict stage) | E-SRC-03 `stage === 'predict'`; guest flow | SRC | **Supported** | Series guest path only | “In the Series Circuits guest demo, students predict before compare-stage meters appear.” |
 | A3 | Pip targets conceptual patterns, not only MC correctness | E-SRC-01, E-SRC-03 | SRC | **Supported with qualification** | Circuit Lab explanation labels only | “Pip classifies explanation **patterns** for the Circuit Lab local ruleset—not all 23 catalog lessons.” |
 
@@ -124,15 +131,18 @@ Re-run benchmarks at the cited reproducibility SHA before citing exact metrics i
 | E4 | Wave 1 **first** independent pass: 10/30 | E-BENCH-04 `evaluation_results.md` | BENCH | **Supported** | 100% abstention | “Initial independent scoring before iteration-2 patterns.” |
 | E5 | Wave 1 **re-score** 27/30 @ reproducibility commit `1937c8e` | E-BENCH-05; JSON @ `1937c8e` (`classifier_eval_wave1_2026-12-22.json`) | BENCH | **Supported with qualification** | **Not** untouched independent | “Frozen reviewer labels re-scored after regression cases incorporated wave-1 miss **wording**.” |
 | E6 | “90% accurate with students” | — | — | **Unsupported** | Synthetic only | Use “27/30 on synthetic reviewer-labeled set.” |
-| E7 | Wave 2: 35 pending candidates | E-BENCH-06 | BENCH | **Supported** | No labels | “Pending independent labeling—no metrics.” |
-| E8 | Pip abstains on unclear explanations | E-SRC-01; E-BENCH-03 FP=0 on expected-`unclear` | SRC+BENCH | **Supported** | Conservative abstentions N002,N005,N027 vs reviewer | “Abstains when patterns conflict or are insufficient.” |
+| E7 | Wave 2: **35** locked, **V1** scored **18/35** | E-BENCH-07 | BENCH | **Supported with qualification** | Prior exploratory exposure; **not** V2 | “Wave 2 **V1** frozen eval: **18/35**; **94.3%** abstention; not blind.” |
+| E8 | Pip abstains on unclear explanations | E-SRC-01; E-BENCH-03 FP=0 on expected-`unclear`; Wave 3 abstention | SRC+BENCH | **Supported** | Wave 3 **97.8%** abstention limits coverage | “Abstains when patterns conflict or are insufficient—can under-detect definite labels.” |
+| E9 | Wave 3 **V2** independent-style eval **19/45** | E-BENCH-08, E-BENCH-10 | BENCH+DOC | **Supported with qualification** | Synthetic; **1** reviewer; template resemblance; not students | “**19/45** on frozen **V2**; **40%** always-abstain baseline; **not** real-world validation.” |
+| E10 | V2 **16/16** paraphrase fixture | E-BENCH-09 | BENCH | **Supported** | Development fixture only | “Regression on authored strings—not Wave 3 generalization.” |
+| E11 | Classifier solves misconception coverage | E-BENCH-08 | BENCH | **Contradicted** as broad claim | 1 non-`unclear` prediction on Wave 3 | “Results show **limited coverage**; next work targets recall.” |
 
 ### F. Student and educator feedback
 
 | ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
 |----|----------------|----------|------|--------|-------------|---------------------|
 | F1 | Student said feedback matched their reasoning | E-INT-01 (team-held themes) | INT | **Supported with qualification** | n=1 theme; no public verbatim quotes | “One student retrospective theme (team-held record) suggested misconception-specific feedback felt relevant—not learning outcomes.” |
-| F2 | Coach wants misconception-aware tools | E-INT-01 (team-held coach paraphrase) | INT | **Supported with qualification** | n=1 paraphrase; summary **not** public | “One coach interview paraphrase (team-held) informed requirements.” |
+| F2 | Coach wants misconception-aware tools | E-INT-01 | INT | **Supported with qualification** | n=1; public findings are paraphrase, not verified quotations | “One coach interview summary informed design requirements (see public findings doc).” |
 | F3 | Representative sample or learning gain | — | — | **Unsupported** | — | Do not claim. |
 
 ### G. Privacy and safety
@@ -188,8 +198,9 @@ Use these sections in the long-form write-up with links to evidence files:
 3. **Physics** — Full report: [physics_accuracy_review.md](validation/physics_accuracy_review.md) @ `0fbf9a7`; tests `tests/circuit-physics.test.mjs`.
 4. **Classifier methodology** — [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md), [classifier_evaluation_protocol.md](validation/classifier_evaluation_protocol.md), [classifier_evaluation.md](validation/classifier_evaluation.md); contamination note (wave-1 → `grading-reviewed-regression-cases.mjs`).
 5. **Privacy** — [privacy_safety_audit.md](validation/privacy_safety_audit.md), [privacy_claims_matrix.md](validation/privacy_claims_matrix.md).
-6. **Interviews** — De-identified qualitative themes are **team-held** and **not** published in this repository; permission and inventory detail remain **team-held** (`interview_inventory.md` gitignored).
-7. **Future evaluation** — Complete wave-2 labeling; pre/post study; fresh independent set.
+6. **Interviews** — Coach methods/findings are public ([COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md), [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md)) without Wispr transcript or audio; student themes remain summarized in [research_to_features.md](research_to_features.md); permission and inventory detail remain **team-held** (`interview_inventory.md` gitignored).
+7. **Classifier evaluations** — Wave 2 **V1** locked (`classifier_eval_wave2_*_locked.json`); Wave 3 **V2** frozen (`PHASE2_V2_EVALUATION_REPORT_2026-12-22.md`); distinguish `1937c8e` app commit vs `91e9d5c` eval commit.
+8. **Future evaluation** — New locked holdout sets (not Wave 3 text); pre/post study; multi-rater labels where feasible.
 
 ---
 
@@ -200,7 +211,9 @@ Use these sections in the long-form write-up with links to evidence files:
 | “Pip improves student learning / retention” | No controlled outcome data | “Designed to elicit reasoning; learning not measured.” |
 | “Pip understands student reasoning” | Pattern matching, not semantics | “Classifies text against authored misconception families.” |
 | “90% accurate with students” | 27/30 = synthetic reviewer labels, post-exposure | “27/30 on frozen **synthetic** reviewer set after documented regression work.” |
-| “Independently validated on unseen student responses” | Wave 1 contaminated; wave 2 pending | “First independent pass 10/30; new set needed.” |
+| “Independently validated on unseen student responses” | Wave 1 re-score; Wave 2 exploratory exposure; Wave 3 synthetic single reviewer | “Wave 3 **V2**: **19/45** synthetic, not student papers; Wave 1 **10/30** first pass on locked labels.” |
+| “Classifier accuracy ~90%” / pooled benchmark score | 27/30 re-score; Wave 3 **42.2%** | Report waves **separately**; cite abstention baseline **40%** for Wave 3. |
+| “Wave 2 pending labeling” | Wave 2 complete **18/35** | “Wave 2 **V1** scored; Wave 3 is **V2** eval.” |
 | “Entirely AI-powered” | Rules default | “Rule-based guest classifier; optional gated AI.” |
 | “All data stays on device” | POST `/api/guest/diagnose` | “Explanations transmitted for classification; meters local.” |
 | “No data transmitted” | Contradicted | Guest notice + privacy matrix |
@@ -255,5 +268,5 @@ Use these sections in the long-form write-up with links to evidence files:
 
 - `npm test` @ `1937c8e`: **170 pass** (reproducibility reference; not a student-outcome claim).
 - Public evidence: Batch A **`007115b`** on `origin/main` (includes [production_spotcheck_2026-12-21.md](validation/production_spotcheck_2026-12-21.md) and **170**-test [testing_summary.md](testing_summary.md)); Batch A.1 clarifications **`75fa8e1`**; current tip **`1e7a035`** (does not change cited test/benchmark numbers).
-- Qualitative themes: **team-held**; de-identified summary **not** in public repository; `interview_inventory.md` remains gitignored.
+- Qualitative: coach **public** paraphrase summaries (no transcript/audio); student themes in `research_to_features.md`; `interview_inventory.md` remains gitignored.
 - No secrets, raw interviews, or consent forms in public docs.

@@ -30,7 +30,8 @@ Published papers in [literature_review.md](../research/literature_review.md) inf
 | Initial result | **10/30** at grader snapshot `01bd627` (100% abstention on first pass) |
 | Later result | **27/30** on the **same 30** examples after documented rule changes (re-score, **not** a new holdout) |
 | Dev / diagnostic | **44/44** and **16/16** **synthetic developer-written** automated suites |
-| Wave 2 | **35** candidates; **zero** labels; **no** accuracy |
+| Wave 2 | **35** synthetic; locked labels; **V1** eval **18/35** (not V2) |
+| Wave 3 | **45** synthetic; **frozen V2** eval **19/45**; labels locked before one run |
 
 Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accuracy_benchmark.md](accuracy_benchmark.md).
 
@@ -45,7 +46,13 @@ Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accur
 
 ## Qualitative research (n = 2: one coach + one student)
 
-De-identified qualitative themes are documented in a **team-held internal summary** that is **not** published in this repository. Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`). **One coach** interview paraphrase (**2026-12-07**) and **one student** retrospective (**2026-12-14**) informed design only—they are **not** a formal usability study, classroom validation, or learning-outcome evidence. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—a **separate** task from the interview; **not** a second educator interview or additional qualitative participant.
+**Coach (December 7, 2026):** Public methodology and thematic summaries only—[COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md), [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md). Session metadata was **retrospectively confirmed** by the researcher; Wispr Flow transcription was **not** independently checked against audio (original audio unavailable). Public text is **paraphrase**, not verified verbatim quotation. The Wispr Flow transcript is **not** in this repository.
+
+**Student (December 14, 2026):** Still summarized here and in [claims_and_evidence.md](claims_and_evidence.md); no separate public student interview write-up yet.
+
+Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`).
+
+Qualitative input informed **design only**—not a formal usability study, classroom validation, or learning-outcome evidence. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—a **separate** task from the interview; **not** a second educator interview or additional qualitative participant.
 
 ## Accuracy work
 

@@ -233,7 +233,8 @@ Evidence types are **separated intentionally**. See `docs/evidence/claims_and_ev
   - **First untouched scoring:** **10/30**, **100%** abstention (`docs/validation/independent_evaluation/evaluation_results.md`, grader commits `01bd627` / `57606f8`).
   - **Later re-score:** **27/30** at HEADs documented in `docs/evidence/validation/classifier_evaluation.md` and results JSON — **after** regression cases incorporated wave-1 phrases. **Not** an untouched independent generalization result.
   - Remaining abstentions vs reviewer: **N002, N005, N027**.
-- **Wave 2 (I2-001–I2-035):** **Pending** independent labeling — **no accuracy**.
+- **Wave 2 (I2-001–I2-035):** **35** synthetic cases; locked labels; **V1** classifier **18/35** ([`classifier_eval_wave2_2026-12-22_reviewer_labels_locked.json`](../evidence/validation/results/classifier_eval_wave2_2026-12-22_reviewer_labels_locked.json)).
+- **Wave 3 (W3-P/T/O):** **45** synthetic cases; **frozen V2** classifier **19/45** — [`classifier_evaluation.md`](../evidence/validation/classifier_evaluation.md).
 
 ### Production observations (PROD)
 
@@ -258,7 +259,7 @@ Evidence types are **separated intentionally**. See `docs/evidence/claims_and_ev
 | **Retention / transfer** | Delayed post-test; novel circuit layouts not used in training demos |
 | AI vs. rules (optional) | Preregistered comparison with gates documented—distinct from MisconceptionBench or Shin et al. tasks |
 
-Qualitative interview synthesis referenced in `docs/evidence/research_to_features.md` points to files **not present** in the tracked public repo; any competition quotes require separate permission verification (`docs/research/PRIVATE_RESEARCH_GUIDE.md`).
+Coach qualitative input is summarized in [`COACH_INTERVIEW_FINDINGS.md`](COACH_INTERVIEW_FINDINGS.md) with methods in [`COACH_INTERVIEW_METHODOLOGY.md`](COACH_INTERVIEW_METHODOLOGY.md). The Wispr Flow transcript and audio are **not** on GitHub. Student qualitative input remains summarized in `docs/evidence/research_to_features.md`. See [`PRIVATE_RESEARCH_GUIDE.md`](PRIVATE_RESEARCH_GUIDE.md) for paraphrase and quotation boundaries.
 
 ---
 

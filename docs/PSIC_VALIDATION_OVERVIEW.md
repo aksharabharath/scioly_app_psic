@@ -30,7 +30,7 @@ Canonical file index (2026-12-22 vs. 2026-12-23): `docs/evidence/validation/EVAL
 | Wave 1 first pass | 30 synthetic, labels locked | **10/30**, 100% abstain | Real generalization failure mode |
 | Wave 1 re-score | **Same 30** | **27/30** | **Not** holdout |
 | Wave 2 frozen **V1** | 35 synthetic | **18/35** @ `968c147` | One reviewer; not V2 |
-| Wave 3 frozen **V2** | 45 synthetic | **19/45** @ `91e9d5c`; **40%** always-`unclear` baseline; **97.8%** abstention | One reviewer; **modest** agreement—not proof the classifier is solved |
+| Wave 3 frozen **V2** | 45 synthetic | **19/45** matched, **26** mismatches @ `91e9d5c`; **44/45** predicted `unclear` (97.8%); reviewer `unclear` **18/45** → **40%** always-`unclear` baseline | One reviewer; agreement mostly abstention matches—see `CLASSIFIER_EVALUATION_TIMELINE.md` |
 
 **Do not** report Wave 2 **24/35** (`2026-12-23_reviewer_labels_locked`, supplementary rescore at `gitHead` **`ec7ad221`**) as the official Wave 2 independent result (**18/35** V1 @ `968c147`).
 
@@ -38,7 +38,7 @@ Canonical file index (2026-12-22 vs. 2026-12-23): `docs/evidence/validation/EVAL
 
 | Source | n | Evidence |
 |--------|---|----------|
-| Coach interview paraphrase | 1 | [`docs/research/literature_review.md`](research/literature_review.md), [`docs/research/PRIVATE_RESEARCH_GUIDE.md`](research/PRIVATE_RESEARCH_GUIDE.md) |
+| Coach interview summary | 1 | [`COACH_INTERVIEW_METHODOLOGY.md`](research/COACH_INTERVIEW_METHODOLOGY.md), [`COACH_INTERVIEW_FINDINGS.md`](research/COACH_INTERVIEW_FINDINGS.md) (paraphrase; no public transcript) |
 | Student retrospective | 1 | Same; team-held detail not in public git |
 
 **Influenced:** Explain-first flow, misconception families, conservative `unclear`, guest text-only demo.

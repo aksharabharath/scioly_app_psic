@@ -22,6 +22,7 @@ Do **not** commit paths listed in `.gitignore` under `docs/submission/`, `docs/r
 | `docs/evidence/accuracy_*.md`, `testing_summary.md`, `research_to_features.md`, `safety_and_privacy_summary.md` | Technical evidence summaries (no participant data) |
 | `docs/process/VERCEL_*.md`, `TESTING_AND_ITERATION.md` | Runbooks and test iteration notes |
 | `docs/PSIC_*.md` and linked judge evidence summaries | Paraphrased rubric-oriented documentation (no transcripts or identifiers) |
+| `docs/research/README.md`, `COACH_INTERVIEW_*.md`, `literature_review.md` | Public research index, coach interview methods/findings (no Wispr transcript), literature |
 | This file | Policy for contributors |
 
 ## Private materials (must not be committed)

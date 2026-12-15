@@ -110,7 +110,7 @@ Catalog MC practice uses letter grading and optional `/api/coach` on the **full 
 
 Full protocol: [`docs/evidence/validation/classifier_evaluation.md`](docs/evidence/validation/classifier_evaluation.md). Claim traceability: [`docs/evidence/claims_and_evidence.md`](docs/evidence/claims_and_evidence.md).
 
-**Qualitative input:** Documented as **one coach paraphrase** and **one student retrospective** (n=2)—design themes only, **not** efficacy or representative sampling. [`PRIVATE_RESEARCH_GUIDE.md`](docs/research/PRIVATE_RESEARCH_GUIDE.md) states what interview material must stay off the public repository (paraphrase-only in shared docs).
+**Qualitative input:** **n=2**—one coach interview ([methodology](docs/research/COACH_INTERVIEW_METHODOLOGY.md), [findings](docs/research/COACH_INTERVIEW_FINDINGS.md); December 7, 2026 metadata retrospectively confirmed) and one student retrospective. Summaries are paraphrase-only (**not** audio-verified verbatim transcripts). Design themes only—**not** efficacy or representative sampling. Index: [`docs/research/README.md`](docs/research/README.md). [`PRIVATE_RESEARCH_GUIDE.md`](docs/research/PRIVATE_RESEARCH_GUIDE.md) lists what must stay off the public repository.
 
 ---
 

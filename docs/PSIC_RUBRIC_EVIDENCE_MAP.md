@@ -18,7 +18,7 @@ This document maps each **official rubric category** to what Pip does, where evi
 | [Video](#video-10-points) | 10 |
 | **Total** | **100** |
 
-**Quick entry points:** [README](../README.md) · [Development process](PSIC_DEVELOPMENT_PROCESS.md) · [Validation overview](PSIC_VALIDATION_OVERVIEW.md) · [Safety overview](PSIC_SAFETY_OVERVIEW.md) · [Claims matrix](evidence/claims_and_evidence.md)
+**Quick entry points:** [README](../README.md) · [Research index](research/README.md) · [Development process](PSIC_DEVELOPMENT_PROCESS.md) · [Validation overview](PSIC_VALIDATION_OVERVIEW.md) · [Safety overview](PSIC_SAFETY_OVERVIEW.md) · [Claims matrix](evidence/claims_and_evidence.md)
 
 **Visibility:** **(public)** = on GitHub with the judge evidence publication set. **(local)** = team-only (ORISE PDF/HTML, video scripts, internal audits)—listed without hyperlinks below. **(ORISE)** = portal upload, not required on GitHub. Six Mermaid sources are on `main` today (`fig_01`, `fig_03`, `fig_04`, `fig_09`, `fig_10`, `fig_13`); `fig_02` and `fig_14` ship with the validation evidence commit.
 
@@ -115,7 +115,7 @@ Background research, design rationale, human input methodology, and how research
 | Source type | Role in Pip |
 |-------------|-------------|
 | **Literature** | Misconceptions, self-explanation, feedback timing → predict/explain design |
-| **Qualitative human** | **n=2**: one coach paraphrase (~2026-12-07), one student retrospective (~2026-12-14) |
+| **Qualitative human** | **n=2**: one coach interview summary (2026-12-07 metadata; [method](research/COACH_INTERVIEW_METHODOLOGY.md) / [findings](research/COACH_INTERVIEW_FINDINGS.md)), one student retrospective (~2026-12-14) |
 | **Synthetic eval** | Classifier waves—**not** student research |
 | **Software tests** | Engineering confidence—not educational research |
 
@@ -124,6 +124,9 @@ Background research, design rationale, human input methodology, and how research
 | Evidence | Path | Public? |
 |----------|------|---------|
 | Literature review | [literature_review.md](research/literature_review.md) | **(public)** |
+| Research index | [research/README.md](research/README.md) | **(public)** |
+| Coach interview methodology | [COACH_INTERVIEW_METHODOLOGY.md](research/COACH_INTERVIEW_METHODOLOGY.md) | **(public)** |
+| Coach interview findings (no transcript) | [COACH_INTERVIEW_FINDINGS.md](research/COACH_INTERVIEW_FINDINGS.md) | **(public)** |
 | Research → design links | [research_to_features.md](evidence/research_to_features.md) | **(public)** |
 | Private/team research guide (paraphrase boundaries) | [PRIVATE_RESEARCH_GUIDE.md](research/PRIVATE_RESEARCH_GUIDE.md) | **(public)** |
 | Interview / evidence index (banners) | commits `be3fcd9`, `0effdf7` | **(public)** history |
@@ -131,13 +134,14 @@ Background research, design rationale, human input methodology, and how research
 
 ### Gaps / strengtheners
 
-- **Very small** qualitative sample; no transcripts in public repo.
+- **Very small** qualitative sample (**n=2**); **no** Wispr Flow transcript or audio in public repo; coach summaries are **paraphrase**, not audio-verified verbatim quotes.
+- Coach interview **does not** document every protocol topic (e.g., how students self-check understanding; what they do when the coach is unavailable)—see findings doc.
 - **No** measured learning outcomes—explicit in literature review.
-- Do **not** cite synthetic classifier cases as student interviews.
+- Do **not** cite synthetic classifier cases as student interviews; **Dec 20, 2026** coach label lock is separate from the **Dec 7** interview.
 
 ### Coverage status
 
-**Partially documented** — strong literature + honest n=2 limit; **weak** on representative user research (acknowledged).
+**Partially documented** — strong literature + public coach methodology/findings + honest n=2 limit; **weak** on representative user research (acknowledged).
 
 ---
 
@@ -192,6 +196,7 @@ Iterative build: catalog → grading benchmarks → guest demo → independent e
 | Evidence | Path | Public? |
 |----------|------|---------|
 | Narrative (this pass) | [PSIC_DEVELOPMENT_PROCESS.md](PSIC_DEVELOPMENT_PROCESS.md) | **(public)** |
+| Coach interview methodology (human input process) | [COACH_INTERVIEW_METHODOLOGY.md](research/COACH_INTERVIEW_METHODOLOGY.md) | **(public)** |
 | Timeline figure | `psic_submission/assets/fig_12_dev_timeline.mmd` | **(local)** — not in eight-figure publication set |
 | Process / deploy notes | [docs/process/](process/) | **(public)** partial |
 | Git history | `git log` on repo | **(public)** |
