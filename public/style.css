@@ -50,8 +50,18 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .voice-controls{gap:6px;flex-wrap:wrap}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.8rem;color:#554b6c;margin-top:16px}
 footer a{color:#53417b}
-#account-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);color-scheme:dark;padding:20px;width:min(420px,calc(100% - 28px))}
-#account-dialog::backdrop{background:#171725aa}
+#account-dialog,#privacy-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);color-scheme:dark;padding:20px;width:min(420px,calc(100% - 28px))}
+#privacy-dialog{width:min(560px,calc(100% - 28px));max-height:min(90vh,720px);display:flex;flex-direction:column}
+#account-dialog::backdrop,#privacy-dialog::backdrop{background:#171725aa}
+#privacy-dialog::backdrop{backdrop-filter:blur(5px)}
+.privacy-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.privacy-body{overflow:auto;margin:12px 0;padding-right:4px;font-size:.92rem;line-height:1.5;color:var(--ink)}
+.privacy-body h3{font-family:Inter,system-ui,sans-serif;font-size:.95rem;font-weight:750;margin:14px 0 6px}
+.privacy-body ul{margin:6px 0 0;padding-left:1.2rem}
+.privacy-body li+li{margin-top:6px}
+.privacy-ack-note{font-size:.8rem;line-height:1.45;color:var(--muted);margin:0}
+.privacy-actions{margin-top:12px;flex-wrap:wrap}
+#privacy-open{background:transparent;color:#53417b;border-color:#c7bcdf;min-height:32px;font-size:.8rem;padding:4px 9px;letter-spacing:normal}
 .account-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #account-fields{display:grid;gap:6px}
 #account-fields p{color:var(--muted);margin:8px 0}

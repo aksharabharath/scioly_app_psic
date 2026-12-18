@@ -1,9 +1,28 @@
 // Server configuration decides whether this instance accepts registrations.
 // Request headers cannot switch a public instance to private mode.
+
+/** True when CIRCUIT_LAB_HTTPS_ORIGIN points at a public HTTPS proxy (not Tailscale Serve). */
+export function isPublicHttpsDemo(httpsOrigin) {
+  if (!httpsOrigin) return false;
+  const proxy = new URL(httpsOrigin);
+  if (proxy.protocol !== 'https:') throw new Error('Expected an HTTPS proxy origin');
+  return !proxy.hostname.endsWith('.ts.net');
+}
+
+/**
+ * Local development: registration open by default.
+ * Public HTTPS demo: registration closed by default.
+ * CIRCUIT_LAB_REGISTRATION=open|closed overrides defaults in all environments.
+ */
+export function resolveRegistrationOpen({httpsOrigin, registrationEnv} = {}) {
+  const env = (registrationEnv ?? process.env.CIRCUIT_LAB_REGISTRATION ?? '').trim().toLowerCase();
+  if (env === 'closed') return false;
+  if (env === 'open') return true;
+  return !isPublicHttpsDemo(httpsOrigin);
+}
+
 export function accessPolicy(httpsOrigin) {
-  const proxy = httpsOrigin ? new URL(httpsOrigin) : null;
-  if (proxy && proxy.protocol !== 'https:') throw new Error('Expected an HTTPS proxy origin');
-  const publicDemo = Boolean(proxy && !proxy.hostname.endsWith('.ts.net'));
+  const publicDemo = isPublicHttpsDemo(httpsOrigin);
   const counts = new Map();
   let reset = 0;
   function allow(key, limit) {

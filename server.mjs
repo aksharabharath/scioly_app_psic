@@ -1,5 +1,5 @@
 import {visualInstructions, visualSpec, contextFor, treeRequest, treeScene} from "./exploration.mjs";
-import {accessPolicy} from "./access.mjs";
+import {accessPolicy, resolveRegistrationOpen} from "./access.mjs";
 import {pipeline} from "node:stream/promises";
 import { lost, asking, anatomyId, explainAnatomy, gasExchange, basicSteps } from "./public/teaching.js";
 import { createServer } from "node:http";
@@ -29,7 +29,10 @@ const DATABASE_PATH = process.env.CIRCUIT_LAB_DB === ":memory:"
     ? resolve(process.env.CIRCUIT_LAB_DB)
     : resolve(ROOT_DIR, ".data", "circuit-lab.sqlite");
 const policy = accessPolicy(process.env.CIRCUIT_LAB_HTTPS_ORIGIN);
-const accounts = createAccounts({ databasePath: DATABASE_PATH, registrationOpen:process.env.CIRCUIT_LAB_REGISTRATION !== "closed" });
+const accounts = createAccounts({
+  databasePath: DATABASE_PATH,
+  registrationOpen: resolveRegistrationOpen({httpsOrigin: process.env.CIRCUIT_LAB_HTTPS_ORIGIN}),
+});
 const PAID_ROUTES = new Set(["/api/transcribe", "/api/diagnose", "/api/speech", "/api/coach"]);
 
 function slowDown(req, res) {

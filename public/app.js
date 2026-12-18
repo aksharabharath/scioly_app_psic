@@ -10,6 +10,11 @@ import { createHostedVoice } from './hosted-voice.js';
 import { pickAnswer, practiceLessons } from './olympiad.js';
 import { drawDashboard } from './dashboard.js';
 import { drawEvidence } from './lesson-evidence.js';
+import {
+  initPrivacy,
+  requestPrivacyAcknowledgement,
+  resetPrivacyAcknowledgement,
+} from './privacy.js';
 
 const $ = id => document.getElementById(id);
 const answer = $('answer');
@@ -720,6 +725,7 @@ function drawReview(controls) {
 
 async function startSession(next = false) {
   if (!signedInUser || requestingMic) return;
+  if (!(await requestPrivacyAcknowledgement())) return;
   const generation = accountGeneration;
   interrupt();
   const wake = hostedVoice.wake();
@@ -1070,6 +1076,7 @@ $('audio').addEventListener('click', async () => {
 });
 $('replay').addEventListener('click', async () => {
   if (!signedInUser || !audio) return;
+  if (!started && hostedSpeechAvailable && hostedVoice.supported && !(await requestPrivacyAcknowledgement())) return;
   await hostedVoice.wake();
   if (!started) say('Hi, I’m Pip. Can you hear me?');
   else if (caption) say(caption);
@@ -1096,6 +1103,7 @@ window.addEventListener('pagehide', () => {
 const account = setupAccount(({username, progress}, pendingLesson) => {
   savedProgress = progress;
   if (username !== signedInUser) {
+    resetPrivacyAcknowledgement();
     hostedVoice.clearCache();
     signedInUser = username;
     $('last-heard').textContent = '';
@@ -1124,6 +1132,7 @@ const account = setupAccount(({username, progress}, pendingLesson) => {
 });
 
 $('dashboard').hidden = false;
+initPrivacy();
 drawDashboard($('dashboard'), null, selectLesson);
 
 async function loadConfig(generation) {
