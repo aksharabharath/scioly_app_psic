@@ -1,4 +1,4 @@
-export function setupAccount(onChange) {
+export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) {
   const $ = id => document.getElementById(id);
   const dialog = $('account-dialog');
   const form = $('account-form');
@@ -10,6 +10,8 @@ export function setupAccount(onChange) {
   const submit = $('account-submit');
   const mode = $('account-mode');
   const signout = $('account-signout');
+  const testDrive = $('account-test-drive');
+  const testDriveNote = $('account-test-drive-note');
   let account = {username:null, progress:null};
   let creating = false;
   let registrationOpen = false;
@@ -37,6 +39,9 @@ export function setupAccount(onChange) {
     mode.hidden = signedIn || !registrationOpen;
     $('account-help').textContent = registrationOpen ? 'Sign in to practice and save your progress.' : 'Use your existing account. Ask your coach if you need one.';
     signout.hidden = !signedIn;
+    const showTestDrive = Boolean(pendingLesson && onTestDriveEligible?.(pendingLesson) && !signedIn);
+    if (testDrive) testDrive.hidden = !showTestDrive;
+    if (testDriveNote) testDriveNote.hidden = !showTestDrive;
     submit.textContent = creating ? 'Create account' : 'Sign in';
     mode.textContent = creating ? 'Back to sign in' : 'Create account';
     password.autocomplete = creating ? 'new-password' : 'current-password';
@@ -98,6 +103,13 @@ export function setupAccount(onChange) {
   open.addEventListener('click', () => showAccount());
   dialog.addEventListener('close', () => { pendingLesson = undefined; });
   $('account-close').addEventListener('click', () => dialog.close());
+  testDrive?.addEventListener('click', () => {
+    if (!pendingLesson || !onTestDriveEligible?.(pendingLesson)) return;
+    const lessonId = pendingLesson;
+    pendingLesson = undefined;
+    dialog.close();
+    onTestDrive?.(lessonId);
+  });
   mode.addEventListener('click', () => {
     creating = !creating;
     password.value = '';

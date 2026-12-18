@@ -1,4 +1,5 @@
 import { eventGroups } from './olympiad.js';
+import { isTestDriveLesson } from './test-drive.mjs';
 
 const scenes = {
   'anatomy-and-physiology-b': '<path d="M160 25v26m0 0-19 19m19-19 19 19"/><path d="M151 54c-20-16-44-3-49 24-5 25 7 42 28 35 15-5 23-23 24-43m15-16c20-16 44-3 49 24 5 25-7 42-28 35-15-5-23-23-24-43" fill="#7cc8b7"/><path d="m143 62-14 14 15 11-13 17m46-42 14 14-15 11 13 17" stroke="#f2ad88"/><circle cx="119" cy="94" r="3" fill="#f4d381"/><circle cx="204" cy="91" r="3" fill="#f4d381"/>',
@@ -134,6 +135,9 @@ export function drawDashboard(container, progress, openLesson) {
       card.dataset.lessonId = lesson.id;
       const cover = node('span', '', 'lesson-cover');
       cover.innerHTML = art(lesson, groupIndex, lessonIndex);
+      if (isTestDriveLesson(lesson)) {
+        cover.prepend(node('span', 'Test drive', 'test-drive-chip'));
+      }
       const content = node('span', '', 'lesson-content');
       content.append(
         node('span', lesson.event, 'lesson-event'),
