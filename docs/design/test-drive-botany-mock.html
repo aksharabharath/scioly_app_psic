@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test drive mock — Botany lesson (Pip)</title>
+  <style>
+    :root {
+      --bg: #171725;
+      --panel: #1e2a38;
+      --accent: #78bd83;
+      --gold: #f0d38d;
+      --text: #e8f0e6;
+      --muted: #9fb0a8;
+      --chip: #2c796d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #2a3544;
+    }
+  header strong { letter-spacing: 0.08em; font-size: 0.85rem; }
+  header button {
+      background: transparent;
+      border: 1px solid #3d4f5e;
+      color: var(--text);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+    h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+    .note {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--gold);
+      background: #1a2330;
+    }
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .lesson-card {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid #334455;
+      border-radius: 12px;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+      overflow: hidden;
+    }
+    .lesson-cover {
+      position: relative;
+      height: 120px;
+      background: linear-gradient(135deg, #17443f, #172a39);
+    }
+    .lesson-cover svg { width: 100%; height: 100%; }
+    .test-drive-chip {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--gold);
+      color: #1a1a1a;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+    }
+    .lesson-content { padding: 0.85rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .lesson-event { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+    .lesson-status { font-size: 0.8rem; color: var(--gold); margin-top: 0.35rem; }
+    dialog {
+      border: 1px solid #3d4f5e;
+      border-radius: 12px;
+      padding: 0;
+      max-width: 420px;
+      width: calc(100% - 2rem);
+      background: var(--panel);
+      color: var(--text);
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.55); }
+    .modal-inner { padding: 1.25rem; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .modal-head h2 { margin: 0; font-size: 1.15rem; }
+    .preview {
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      border: 1px solid #334455;
+    }
+    .preview-art { height: 100px; background: linear-gradient(135deg, #17443f, #172a39); }
+    .preview-text { padding: 0.75rem; font-size: 0.9rem; }
+    .preview-text strong { display: block; margin-bottom: 0.25rem; }
+    .cta-test-drive {
+      width: 100%;
+      background: var(--chip);
+      border: none;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 0.75rem;
+    }
+    .cta-test-drive:hover { filter: brightness(1.08); }
+    .divider {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: 0.5rem 0 1rem;
+    }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+    input {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #3d4f5e;
+      background: #121a24;
+      color: var(--text);
+    }
+    .signin-secondary {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #3d4f5e;
+      color: var(--text);
+      padding: 0.55rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #lab-view { display: none; }
+    #lab-view.active { display: block; }
+    .lab-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .banner-test {
+      background: #3d3520;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.85rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      width: 100%;
+    }
+    .choices { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+    .choices button {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #3d4f5e;
+      background: #121a24;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .choices button:hover { border-color: var(--accent); }
+    .feedback { min-height: 1.5rem; color: var(--accent); font-size: 0.9rem; }
+    .log {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid #334455;
+      padding-top: 1rem;
+    }
+    .log ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>JR. EXPLORER</strong>
+    <button type="button" id="hdr-signin">Sign in</button>
+  </header>
+
+  <main>
+    <div id="dashboard-view">
+      <h1>Science Olympiad Lab</h1>
+      <p class="note">
+        <strong>Mock only.</strong> Shows the intended <em>Test drive</em> path for Botany: badge on the card →
+        modal with <em>Take for test drive</em> above sign-in → lesson without account.
+        Open this file in a browser and click the Botany card.
+      </p>
+
+      <section aria-label="Life science lessons">
+        <h2 style="font-size:1rem;color:var(--muted);">Life science</h2>
+        <div class="lesson-grid">
+          <button type="button" class="lesson-card" id="card-botany" aria-label="Botany — Follow the water">
+            <span class="lesson-cover" aria-hidden="true">
+              <span class="test-drive-chip">Test drive</span>
+              <svg viewBox="0 0 320 160" aria-hidden="true">
+                <path d="M160 126V66m0 31C129 94 111 73 111 47c31 2 50 19 49 50Zm0-25c4-30 26-48 55-51 1 27-16 48-55 51Z" fill="#78bd83"/>
+              </svg>
+            </span>
+            <span class="lesson-content">
+              <span class="lesson-event">Botany</span>
+              <strong>Follow the water</strong>
+              <span style="font-size:0.85rem;color:var(--muted);">Root → stem → leaf</span>
+              <span class="lesson-status">Explore lesson</span>
+            </span>
+          </button>
+
+          <button type="button" class="lesson-card" style="opacity:0.55;cursor:default;" disabled aria-disabled="true">
+            <span class="lesson-cover" style="filter:grayscale(0.4);"></span>
+            <span class="lesson-content">
+              <span class="lesson-event">Anatomy</span>
+              <strong>Other events</strong>
+              <span class="lesson-status">Sign in to explore</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <div class="log" id="flow-log">
+        <strong>Interaction log</strong>
+        <ul id="log-list"></ul>
+      </div>
+    </div>
+
+    <div id="lab-view" aria-label="Botany test drive lesson">
+      <div class="lab-bar">
+        <button type="button" id="back-dash">← All lessons</button>
+        <span class="banner-test">Test drive — progress is not saved. Sign in to keep your notebook.</span>
+      </div>
+      <h2 id="lesson-title">Follow the water</h2>
+      <p id="lesson-setup" class="muted" style="color:var(--muted);">Root → stem → leaf</p>
+      <p id="lesson-question"></p>
+      <div class="choices" id="choices"></div>
+      <p class="feedback" id="lesson-feedback" role="status"></p>
+      <p style="font-size:0.8rem;color:var(--muted);">In production, voice and AI hints would stay off or behind a lighter consent until sign-in.</p>
+    </div>
+  </main>
+
+  <dialog id="entry-modal" aria-labelledby="modal-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 id="modal-title">Before you start</h2>
+        <button type="button" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="preview">
+        <div class="preview-art" aria-hidden="true"></div>
+        <div class="preview-text">
+          <strong>Botany · Follow the water</strong>
+          <p style="margin:0;color:var(--muted);">Root → stem → leaf</p>
+        </div>
+      </div>
+
+      <!-- Primary path: above username (product ask) -->
+      <button type="button" class="cta-test-drive" id="btn-test-drive">Take for test drive</button>
+      <p style="font-size:0.8rem;color:var(--muted);margin:0 0 0.75rem;text-align:center;">No account needed. One lesson, tap-to-answer practice.</p>
+
+      <p class="divider">— or sign in to save progress —</p>
+
+      <label for="mock-user">Username</label>
+      <input id="mock-user" placeholder="existing account" autocomplete="off">
+      <label for="mock-pass">Password</label>
+      <input id="mock-pass" type="password" placeholder="••••••••">
+      <button type="button" class="signin-secondary" id="btn-signin">Sign in</button>
+    </div>
+  </dialog>
+
+  <script>
+    const log = (msg) => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      document.getElementById('log-list').prepend(li);
+    };
+
+    const lesson = {
+      setup: 'Root → stem → leaf',
+      question: 'Which plant tissue mainly carries water and dissolved minerals upward from the roots?',
+      choices: ['Phloem', 'Epidermis', 'Xylem'],
+      correct: 2,
+      explanation: 'Xylem carries water and minerals. Phloem transports sugars from sources to tissues that use or store them.',
+      transfer: {
+        setup: 'A healthy leaf makes sugars that are needed by growing roots.',
+        question: 'Which plant tissue transports sugars from the leaf to the roots?',
+        choices: ['Xylem', 'Phloem', 'Epidermis'],
+        correct: 1,
+        explanation: 'Phloem moves sugars from sources such as leaves to sinks such as growing or storing tissues.',
+      },
+    };
+
+    let phase = 'first';
+    let misses = 0;
+    const modal = document.getElementById('entry-modal');
+
+    document.getElementById('card-botany').addEventListener('click', () => {
+      log('Clicked Botany card (Test drive badge visible).');
+      modal.showModal();
+      log('Opened modal: "Take for test drive" is above username.');
+    });
+
+    document.getElementById('hdr-signin').addEventListener('click', () => {
+      log('Header Sign in — same modal, no lesson preview change in mock.');
+      modal.showModal();
+    });
+
+    document.getElementById('modal-close').addEventListener('click', () => modal.close());
+    document.getElementById('btn-signin').addEventListener('click', () => {
+      log('Sign in chosen (mock only — would use real account flow).');
+      alert('Mock: this would run the existing sign-in flow and save progress.');
+    });
+
+    function renderQuestion() {
+      const ch = phase === 'transfer' ? lesson.transfer : lesson;
+      document.getElementById('lesson-question').textContent = ch.question;
+      document.getElementById('lesson-setup').textContent = ch.setup;
+      document.getElementById('lesson-title').textContent = phase === 'transfer' ? 'Apply it to a new case' : 'Follow the water';
+      const box = document.getElementById('choices');
+      box.replaceChildren();
+      ch.choices.forEach((text, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = `${'ABC'[i]}. ${text}`;
+        b.addEventListener('click', () => submit(i));
+        box.append(b);
+      });
+      document.getElementById('lesson-feedback').textContent = '';
+    }
+
+    function submit(choice) {
+      const ch = phase === 'transfer' ? lesson.transfer : lesson;
+      const fb = document.getElementById('lesson-feedback');
+      if (choice !== ch.correct) {
+        misses++;
+        fb.textContent = misses >= 2
+          ? 'Mock: would offer tutorial — still no sign-in in test drive.'
+          : 'Try again. What does the setup tell you?';
+        log(`Wrong answer (attempt ${misses}) — retry, no account.`);
+        return;
+      }
+      misses = 0;
+      fb.textContent = ch.explanation + (phase === 'first' && lesson.transfer ? ' Say “next” in full app — mock auto-advances.' : '');
+      log(`Correct — explanation shown (progress not saved in test drive).`);
+      if (phase === 'first' && lesson.transfer) {
+        phase = 'transfer';
+        setTimeout(() => { renderQuestion(); log('Advanced to transfer question (second case).'); }, 1200);
+      }
+    }
+
+    document.getElementById('btn-test-drive').addEventListener('click', () => {
+      modal.close();
+      log('Take for test drive — skipped sign-in, entered lesson.');
+      document.getElementById('dashboard-view').style.display = 'none';
+      document.getElementById('lab-view').classList.add('active');
+      phase = 'first';
+      misses = 0;
+      renderQuestion();
+    });
+
+    document.getElementById('back-dash').addEventListener('click', () => {
+      document.getElementById('lab-view').classList.remove('active');
+      document.getElementById('dashboard-view').style.display = 'block';
+      log('Back to dashboard — test drive session ended, nothing saved.');
+    });
+  </script>
+</body>
+</html>

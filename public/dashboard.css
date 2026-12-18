@@ -134,13 +134,14 @@
 }
 .lesson-card.is-complete { border-color: #bdd8c9; }
 .lesson-card.is-complete:hover:not(:disabled) { border-color: #4f9874; }
-.lesson-cover,
+.lesson-cover { position: relative; display: block; width: 100%; }
 .lesson-art { display: block; width: 100%; }
 .lesson-art { height: auto; aspect-ratio: 2 / 1; background: #243e4b; }
 .lesson-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: .38rem; min-width: 0; padding: .85rem .9rem .9rem; }
 .lesson-event { color: #67627d; font-size: .72rem; font-weight: 750; letter-spacing: .035em; line-height: 1.35; }
 .lesson-title { color: #27253f; font-size: 1.05rem; line-height: 1.22; }
 .lesson-summary { margin: .05rem 0 .5rem; color: #55536a; font-size: .83rem; font-weight: 450; line-height: 1.45; }
+.test-drive-chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: .2rem .45rem; border-radius: 4px; background: #f0d38d; color: #1a1a1a; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
 .lesson-status { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; color: #514286; font-size: .77rem; font-weight: 750; line-height: 1.3; }
 .lesson-status::before { width: .42rem; height: .42rem; content: ""; flex: none; border: 1.5px solid currentColor; border-radius: 50%; }
 .lesson-status.is-done { color: #266747; }
