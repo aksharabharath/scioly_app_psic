@@ -310,6 +310,7 @@ const MIME_TYPES = new Map([
   [".jpeg", "image/jpeg"],
   [".jpg", "image/jpeg"],
   [".js", "text/javascript; charset=utf-8"],
+  [".mjs", "text/javascript; charset=utf-8"],
   [".json", "application/json; charset=utf-8"],
   [".png", "image/png"],
   [".svg", "image/svg+xml"],
@@ -376,8 +377,9 @@ async function serveStatic(req, res, pathname) {
   }
 }
 
-async function coachPractice(req, res) {
-  const body = await readJson(req);
+const GUEST_TEST_DRIVE_LESSON_ID = "botany-b";
+
+async function coachPracticeFromBody(body, res) {
   const circuit = ["series","switches"].includes(body?.lessonId) && body.mode === "explore";
   const lesson = circuit ? {id:body.lessonId,event:"Circuit Lab", setup:"Series circuit"} : practiceLessons.get(body?.lessonId);
   const round = body?.round;
@@ -466,6 +468,10 @@ async function coachPractice(req, res) {
     {choice:null, hint:focus >= 0 ? gasExchange[focus].text : challenge.explanation, focus});
 }
 
+async function coachPractice(req, res) {
+  await coachPracticeFromBody(await readJson(req), res);
+}
+
 async function speakWithDeepgram(req, res) {
   const body = await readJson(req);
   const input = typeof body?.text === "string" ? body.text.trim() : "";
@@ -530,6 +536,44 @@ const server = createServer(async (req, res) => {
     if (await accounts.handle(req, res, requestUrl)) return;
   } catch {
     sendError(res, 500, "Account request could not be completed.");
+    return;
+  }
+  if (requestUrl.pathname === "/api/guest/config" && req.method === "GET") {
+    sendJson(res, 200, {
+      lessonId: GUEST_TEST_DRIVE_LESSON_ID,
+      aiAvailable: Boolean(process.env.FIREWORKS_API_KEY),
+      transcriptionAvailable: false,
+      ttsAvailable: false,
+    });
+    return;
+  }
+  if (requestUrl.pathname === "/api/guest/coach" && req.method === "POST") {
+    if (!isAllowedLocalOrigin(req)) {
+      req.resume();
+      sendError(res, 403, "Tutor requests must come from this demo.");
+      return;
+    }
+    if (!policy.allowGuest(req)) {
+      return slowDown(req, res);
+    }
+    try {
+      const body = await readJson(req);
+      if (body?.lessonId !== GUEST_TEST_DRIVE_LESSON_ID) {
+        sendError(res, 403, "Guest tutoring is only available for the Botany test drive.");
+        return;
+      }
+      if (body?.mode === "explore") {
+        sendError(res, 403, "Diagram exploration requires signing in.");
+        return;
+      }
+      await coachPracticeFromBody(body, res);
+    } catch (error) {
+      if (error instanceof HttpError) {
+        sendError(res, error.status, error.message);
+        return;
+      }
+      sendError(res, 500, "Unable to classify this answer.");
+    }
     return;
   }
   if (requestUrl.pathname === "/api/config" || PAID_ROUTES.has(requestUrl.pathname)) {

@@ -47,5 +47,9 @@ export function accessPolicy(httpsOrigin) {
     allowProvider(userId) {
       return allow('all-paid', 180) && allow('paid:' + userId, 60);
     },
+    allowGuest(req) {
+      const client = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+      return allow('all-guest-coach', 90) && allow('guest-coach:' + client, 15);
+    },
   };
 }
