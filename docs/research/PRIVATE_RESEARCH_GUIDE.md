@@ -73,4 +73,4 @@ Suggested targets (e.g., 8–12 students, 3–5 coaches) are **informal planning
 
 | Date | Change |
 |------|--------|
-| 2025-12-17 | Initial private research guide created |
+| 2026-12-17 | Initial private research guide created |

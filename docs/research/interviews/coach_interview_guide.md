@@ -176,4 +176,4 @@ Never invent coach quotations or student anecdotes the coach did not provide.
 
 | Date | Change |
 |------|--------|
-| 2025-12-17 | Initial coach interview guide created |
+| 2026-12-17 | Initial coach interview guide created |
