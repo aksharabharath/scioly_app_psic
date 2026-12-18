@@ -19,6 +19,7 @@
       <div><span class="dot" aria-hidden="true"></span><button id="all-lessons" type="button">← All lessons</button><strong id="lesson-event-title"></strong></div>
       <button type="button" id="session" class="primary">Start session</button>
     </header>
+    <p id="test-drive-banner" class="test-drive-banner" role="status" hidden>Test drive — tap answers only. Progress is not saved. Sign in to keep your notebook and use voice.</p>
     <div class="workspace">
       <section class="panel experiment" aria-labelledby="scene-title">
         <div id="explore" hidden></div>
@@ -86,6 +87,8 @@
   <form id="account-form">
     <div class="account-heading"><h2 id="account-title">Sign in</h2><button type="button" id="account-close">Close</button></div>
     <div id="lesson-preview" hidden></div>
+    <button type="button" id="account-test-drive" class="primary account-test-drive" hidden>Take for test drive</button>
+    <p id="account-test-drive-note" class="account-test-drive-note" hidden>No account needed. Tap-to-answer practice for this lesson only.</p>
     <div id="account-fields">
       <p id="account-help">Sign in to practice and save your progress.</p>
       <label for="username">Username</label>
@@ -146,6 +149,25 @@
   <p class="privacy-ack-note">Choosing <strong>I understand — continue</strong> means you have read this notice for this browser visit. It is <strong>not</strong> legal consent, parental consent, or regulatory compliance.</p>
   <div class="actions privacy-actions">
     <button type="button" id="privacy-continue" class="primary">I understand — continue</button>
+  </div>
+</dialog>
+<dialog id="test-drive-dialog" aria-labelledby="test-drive-title" aria-describedby="test-drive-intro">
+  <div class="privacy-heading">
+    <h2 id="test-drive-title">Test drive notice</h2>
+    <button type="button" id="test-drive-close">Close</button>
+  </div>
+  <div class="privacy-body">
+    <p id="test-drive-intro">You are trying one lesson without signing in. Your answers are not saved to an account.</p>
+    <ul>
+      <li>Use the on-screen choices (A, B, C). Voice and microphone are off in test drive.</li>
+      <li>Optional <strong>Ask for a hint</strong> may send your question to the coach AI when the server allows it.</li>
+      <li>Do not enter your name or other personal information.</li>
+      <li>AI can be wrong — check important science with a coach or official sources.</li>
+    </ul>
+  </div>
+  <p class="privacy-ack-note">This is not parental consent or a privacy agreement for a full account.</p>
+  <div class="actions privacy-actions">
+    <button type="button" id="test-drive-continue" class="primary">Continue test drive</button>
   </div>
 </dialog>
 </body>

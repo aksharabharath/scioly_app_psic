@@ -13,9 +13,12 @@ import { drawEvidence } from './lesson-evidence.js';
 import {
   initPrivacy,
   requestPrivacyAcknowledgement,
+  requestTestDriveAcknowledgement,
   resetPrivacyAcknowledgement,
+  resetTestDriveAcknowledgement,
 } from './privacy.js';
 import {createSessionStartGate} from './session-start-gate.mjs';
+import {isTestDriveLesson} from './test-drive.mjs';
 
 const sessionStartGate = createSessionStartGate();
 
@@ -52,8 +55,17 @@ let branchOpen = false;
 let stage = 'predict';
 let active = false;
 let signedInUser = null;
+let testDriveMode = false;
 let accountGeneration = 0;
 let requestingMic = false;
+
+function lessonAccess() {
+  return Boolean(signedInUser) || testDriveMode;
+}
+
+function coachApiPath() {
+  return testDriveMode ? '/api/guest/coach' : '/api/coach';
+}
 
 function invalidateSessionStartup() {
   sessionStartGate.reset();
@@ -296,7 +308,7 @@ function previousVisual() {
   renderExploration();
 }
 async function explore(text) {
-  if (!active || !signedInUser) return;
+  if (!active || !lessonAccess() || testDriveMode) return;
   interrupt();
   if (!explorations.length) lessonCaption = caption;
   const controller = new AbortController();
@@ -361,7 +373,7 @@ function helpButtons() {
   } else {
     actions.append(button('I don’t know this at all', () => offerTutorial()));
   }
-  if (aiAvailable && !offering) {
+  if (aiAvailable && !offering && !testDriveMode) {
     actions.append(button('Draw this for me', () => explore('Draw a diagram explaining the current idea, focusing on the most recent explanation.')));
   }
 }
@@ -427,7 +439,7 @@ function handleHelp(text) {
       const followup = explorations.at(-1).visual.followups[0];
       void explore(followup || 'Show another example of that idea.');
     } else if (command === 'repeat') say(caption);
-    else void explore(text);
+    else if (!testDriveMode) void explore(text);
     return true;
   }
   if (forward && !steps && practicePhase === 'bridge') {
@@ -438,7 +450,7 @@ function handleHelp(text) {
     startTransfer();
     return true;
   }
-  if (forward && !steps && !offering && active && aiAvailable) {
+  if (forward && !steps && !offering && active && aiAvailable && !testDriveMode) {
     void explore('Show me a new example related to this topic.');
     return true;
   }
@@ -467,9 +479,8 @@ function handleHelp(text) {
   return false;
 }
 
-function selectLesson(id, lesson, illustration) {
-  if (!signedInUser) return account.showAccount(lesson, illustration);
-  if (active || sessionStartGate.isLocked()) return;
+function openLessonShell(id) {
+  if (active || sessionStartGate.isLocked()) return false;
   interrupt();
   started = false;
   lessonId = id;
@@ -483,9 +494,71 @@ function selectLesson(id, lesson, illustration) {
   $('last-heard').textContent = '';
   $('feedback').textContent = '';
   caption = '';
-  setCaption('I’ll read the question, then listen for your answer.');
+  $('test-drive-banner').hidden = !testDriveMode;
+  setCaption(testDriveMode
+    ? 'Tap A, B, or C to answer. Progress is not saved.'
+    : 'I’ll read the question, then listen for your answer.');
   draw();
   $('session').focus();
+  return true;
+}
+
+function selectLesson(id, lesson, illustration) {
+  if (!signedInUser) return account.showAccount(lesson, illustration);
+  testDriveMode = false;
+  $('test-drive-banner').hidden = true;
+  if (!openLessonShell(id)) return;
+}
+
+async function beginTestDrive(lesson) {
+  if (!isTestDriveLesson(lesson)) return;
+  if (!(await requestTestDriveAcknowledgement())) return;
+  testDriveMode = true;
+  aiAvailable = false;
+  $('ai-notice').hidden = true;
+  if (!openLessonShell(lesson.id)) {
+    testDriveMode = false;
+    return;
+  }
+  muted = true;
+  audio = false;
+  pauseInput();
+  active = started = true;
+  practicePhase = 'first';
+  misses = 0;
+  $('session').textContent = 'End test drive';
+  $('session').disabled = false;
+  answer.disabled = true;
+  $('send').disabled = true;
+  try {
+    const response = await fetch('/api/guest/config');
+    if (response.ok) {
+      const config = await response.json();
+      aiAvailable = Boolean(config.aiAvailable);
+      $('ai-notice').hidden = !aiAvailable;
+      $('ai-notice').textContent = 'Optional hints may use Fireworks AI. Progress is not saved.';
+    }
+  } catch {
+    // Authored explanations still work offline.
+  }
+  const practice = practiceLessons.get(lesson.id);
+  draw();
+  if (practice) {
+    $('description').hidden = false;
+    $('description').textContent = practice.question;
+    setCaption(`${practice.setup} ${practice.question}`, 'TAP TO ANSWER');
+  }
+}
+
+function endTestDrive() {
+  testDriveMode = false;
+  resetTestDriveAcknowledgement();
+  $('test-drive-banner').hidden = true;
+  active = false;
+  started = false;
+  voice.stop();
+  interrupt();
+  showDashboard();
 }
 
 function practicePrompt(lesson) {
@@ -545,8 +618,8 @@ function startPracticeTransfer(lesson) {
 }
 
 function submitPractice(lesson, choice) {
-  if (!signedInUser || !active || !['first', 'transfer'].includes(practicePhase)) return;
-  hostedVoice.wake();
+  if (!lessonAccess() || !active || !['first', 'transfer'].includes(practicePhase)) return;
+  if (!testDriveMode) hostedVoice.wake();
   interrupt();
   const challenge = practicePhase === 'transfer' ? lesson.transfer : lesson;
   if (!Number.isInteger(choice) || choice < 0 || choice >= challenge.choices.length) {
@@ -566,10 +639,13 @@ function submitPractice(lesson, choice) {
     practicePhase = 'complete';
     active = false;
     voice.stop();
-    account.saveProgress({lessonId:lesson.id});
+    if (!testDriveMode) account.saveProgress({lessonId:lesson.id});
   }
   draw();
-  say(challenge.explanation + (practicePhase === 'bridge' ? ' Say “next” to try a new case.' : ''));
+  const tail = practicePhase === 'bridge'
+    ? (testDriveMode ? '' : ' Say “next” to try a new case.')
+    : '';
+  say(challenge.explanation + tail);
 }
 
 async function coachPracticeTurn(lesson, text, mode = 'answer') {
@@ -580,7 +656,7 @@ async function coachPracticeTurn(lesson, text, mode = 'answer') {
   turn = controller;
   paintVoice();
   try {
-    const response = await fetch('/api/coach', {
+    const response = await fetch(coachApiPath(), {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({lessonId:lesson.id, round:practicePhase === "transfer" ? "transfer" : "first", answer:text, mode, previous:previousHelp}),
@@ -661,9 +737,10 @@ function draw() {
   link.hidden = false;
   link.href = lesson?.url || 'https://www.soinc.org/circuit-lab-b';
   $('session').disabled = requestingMic;
-  $('session').textContent = active ? 'End session' : started ? 'Start over' : 'Start session';
-  answer.disabled = !active;
-  $('send').disabled = !active;
+  $('session').textContent = testDriveMode && active ? 'End test drive'
+    : active ? 'End session' : started ? 'Start over' : 'Start session';
+  answer.disabled = !active || testDriveMode;
+  $('send').disabled = !active || testDriveMode;
   if (lesson) {
     drawPractice(lesson);
     return;
@@ -901,7 +978,7 @@ function setSwitch(open, proposal) {
 
 async function handleAnswer(text, spoken = false) {
   text = text.trim();
-  if (!signedInUser || !active || !text) return;
+  if (!lessonAccess() || !active || !text) return;
   if (!spoken) answer.value = '';
   if (handleHelp(text)) return;
   const lesson = practiceLessons.get(lessonId);
@@ -911,7 +988,7 @@ async function handleAnswer(text, spoken = false) {
   const familiarAnatomy = lessonId === anatomyId && practicePhase === 'first'
     && /^(?:what surrounds(?: it| them| (?:the |an? )?alveol(?:i|us))?|what (?:is|are) (?:an? |the )?(?:alveol(?:i|us)|capillar(?:y|ies)))[?.!]*$/i.test(text);
   const inquiry = asking.test(text) || diagramRequest || /^(?:and |but |so |more |another |instead |imagine |suppose |describe |teach me about )/i.test(text);
-  if (aiAvailable && !circuitAction && !familiarAnatomy && !/\bhint\b/i.test(text)
+  if (!testDriveMode && aiAvailable && !circuitAction && !familiarAnatomy && !/\bhint\b/i.test(text)
       && (inquiry || (steps && !/^[abc][.!]?$/i.test(text)))) return explore(text);
   if (lesson) {
     answer.value = '';
@@ -925,7 +1002,7 @@ async function handleAnswer(text, spoken = false) {
     }
     const challenge = practicePhase === 'transfer' ? lesson.transfer : lesson;
     const choice = pickAnswer(text, challenge.choices);
-    if (choice === -1 && aiAvailable) await coachPracticeTurn(lesson, text);
+    if (choice === -1 && (aiAvailable || testDriveMode)) await coachPracticeTurn(lesson, text);
     else submitPractice(lesson, choice);
     return;
   }
@@ -1088,6 +1165,9 @@ function showDashboard() {
   hideExploration();
   accountGeneration += 1;
   invalidateSessionStartup();
+  testDriveMode = false;
+  resetTestDriveAcknowledgement();
+  $('test-drive-banner').hidden = true;
   active = false;
   voice.stop();
   interrupt();
@@ -1103,7 +1183,10 @@ $('all-lessons').addEventListener('click', () => {
   const previous = $('dashboard').querySelector(`[data-lesson-id="${lessonId}"]`);
   (previous || $('dashboard').querySelector('button'))?.focus();
 });
-$('session').addEventListener('click', () => active ? endSession() : startSession());
+$('session').addEventListener('click', () => {
+  if (testDriveMode && active) return endTestDrive();
+  return active ? endSession() : startSession();
+});
 $('mic').addEventListener('click', () => {
   muted = !muted;
   if (muted) pauseInput();
@@ -1182,6 +1265,12 @@ const account = setupAccount(({username, progress}, pendingLesson) => {
   if (pendingLesson) return selectLesson(pendingLesson);
   if (!$('dashboard').hidden) drawDashboard($('dashboard'), progress, selectLesson);
   if (!started) draw();
+}, {
+  onTestDrive(lessonId) {
+    const lesson = practiceLessons.get(lessonId);
+    if (lesson) beginTestDrive(lesson);
+  },
+  onTestDriveEligible: isTestDriveLesson,
 });
 
 $('dashboard').hidden = false;
