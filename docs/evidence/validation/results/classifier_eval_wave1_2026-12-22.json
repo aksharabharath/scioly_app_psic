@@ -1,0 +1,322 @@
+{
+  "datasetId": "independent_wave1_N001_N030",
+  "evaluationDate": "2026-12-22",
+  "gitHead": "21c90f8cde63beae86b7521c4f3563fe5fee13ce",
+  "gradingModule": "/Users/radha/scioly-pip/scioly_app_psic/grading.mjs",
+  "frozenChecksums": {
+    "docs/validation/independent_evaluation/reviewer_labels_final_2026-12-20.csv": "6e5e91d1c14b0ed86916e9009f38d44a7483c23bbdc14d6cd7e1e27215280e05",
+    "docs/validation/independent_evaluation/independent_cases_reviewed.mjs": "a4f484e43631cef42f20bdb31aa110f28bd9848c03cd6999baf55ea2a44f50eb"
+  },
+  "frozenMeta": {
+    "completedDate": "2026-12-20",
+    "graderCommitsEvaluated": [
+      "01bd6279afdd2a22cb0e391c69b753f2d6398041",
+      "57606f8daa68b6b8c5bc6be7c000618d28227c6f"
+    ],
+    "labelSource": "Independent coach/science educator review (de-identified); see reviewer_labels_final_2026-12-20.csv"
+  },
+  "totalCases": 30,
+  "labeledCases": 30,
+  "pendingLabels": 0,
+  "groundTruthCounts": {
+    "uses-current": 4,
+    "near-battery": 4,
+    "same-path": 8,
+    "open-no-current": 4,
+    "unclear": 10
+  },
+  "status": "COMPLETE",
+  "total": 30,
+  "correct": 27,
+  "incorrect": 3,
+  "accuracy": 0.9,
+  "abstentions": 13,
+  "abstentionRate": 0.43333333333333335,
+  "coverage": 0.5666666666666667,
+  "selectiveAccuracy": 1,
+  "falsePositivesOnExpectedUnclear": 0,
+  "perClass": {
+    "uses-current": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    "near-battery": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    "same-path": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.875,
+      "f1": 0.9333333333333333
+    },
+    "open-no-current": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "unclear": {
+      "tp": 10,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.7692307692307693,
+      "recall": 1,
+      "f1": 0.8695652173913044
+    }
+  },
+  "confusion": {
+    "uses-current": {
+      "uses-current": 3,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 0,
+      "unclear": 1
+    },
+    "near-battery": {
+      "uses-current": 0,
+      "near-battery": 3,
+      "same-path": 0,
+      "open-no-current": 0,
+      "unclear": 1
+    },
+    "same-path": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 7,
+      "open-no-current": 0,
+      "unclear": 1
+    },
+    "open-no-current": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 4,
+      "unclear": 0
+    },
+    "unclear": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 0,
+      "unclear": 10
+    }
+  },
+  "mismatches": [
+    {
+      "id": "N002",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Think of one garden hose — the flow you measure at both ends matches if nothing leaks out sideways"
+    },
+    {
+      "id": "N005",
+      "stage": "predict",
+      "expected": "near-battery",
+      "predicted": "unclear",
+      "answer": "I'd pick A — right after the cell the current hasn't been reduced yet"
+    },
+    {
+      "id": "N027",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear",
+      "answer": "The load burns energy so the reading past it drops"
+    }
+  ],
+  "results": [
+    {
+      "id": "N001",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "N002",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N003",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "N004",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "uses-current"
+    },
+    {
+      "id": "N005",
+      "stage": "predict",
+      "expected": "near-battery",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N006",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N007",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N008",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N009",
+      "stage": "predict",
+      "expected": "near-battery",
+      "predicted": "near-battery"
+    },
+    {
+      "id": "N010",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "uses-current"
+    },
+    {
+      "id": "N011",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "N012",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N013",
+      "stage": "transfer",
+      "expected": "uses-current",
+      "predicted": "uses-current"
+    },
+    {
+      "id": "N014",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "N015",
+      "stage": "transfer",
+      "expected": "near-battery",
+      "predicted": "near-battery"
+    },
+    {
+      "id": "N016",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N017",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N018",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "N019",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "open-no-current"
+    },
+    {
+      "id": "N020",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "open-no-current"
+    },
+    {
+      "id": "N021",
+      "stage": "open",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N022",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "open-no-current"
+    },
+    {
+      "id": "N023",
+      "stage": "open",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N024",
+      "stage": "open",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N025",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "N026",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N027",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "N028",
+      "stage": "predict",
+      "expected": "near-battery",
+      "predicted": "near-battery"
+    },
+    {
+      "id": "N029",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "open-no-current"
+    },
+    {
+      "id": "N030",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "same-path"
+    }
+  ]
+}

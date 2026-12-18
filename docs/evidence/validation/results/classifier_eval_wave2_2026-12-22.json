@@ -1,0 +1,16 @@
+{
+  "datasetId": "independent_wave2_candidates",
+  "evaluationDate": "2026-12-22",
+  "gitHead": "21c90f8cde63beae86b7521c4f3563fe5fee13ce",
+  "gradingModule": "/Users/radha/scioly-pip/scioly_app_psic/grading.mjs",
+  "frozenChecksums": {
+    "docs/evidence/validation/independent_eval_wave2_candidates.csv": "7a3f1893b60a58ecf010bfe82ba813bd9d786268ab823fa5e6c72a0302d443be"
+  },
+  "frozenMeta": null,
+  "totalCases": 35,
+  "labeledCases": 0,
+  "pendingLabels": 35,
+  "groundTruthCounts": null,
+  "status": "PENDING_INDEPENDENT_LABELING",
+  "message": "No verified ground-truth labels; accuracy metrics withheld."
+}

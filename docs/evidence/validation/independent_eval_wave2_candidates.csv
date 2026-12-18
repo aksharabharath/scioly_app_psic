@@ -1,0 +1,36 @@
+case_id,stage,student_response,expected_classification,rationale,reviewer_id,labeling_status
+I2-001,predict,"Both clamps read identical because nothing forks off the wire",,,,PENDING_INDEPENDENT_LABELING
+I2-002,predict,"Amps stay flat the whole lap like one lap counter on a track",,,,PENDING_INDEPENDENT_LABELING
+I2-003,predict,"The 20 ohm piece chews up flow so meter B gets the leftovers",,,,PENDING_INDEPENDENT_LABELING
+I2-004,predict,"Charge gets spent fighting the resistor so downstream is weaker",,,,PENDING_INDEPENDENT_LABELING
+I2-005,predict,"Pick A since the cell just dumped current and nothing ate it yet",,,,PENDING_INDEPENDENT_LABELING
+I2-006,predict,"Stronger amperage hugging the positive post before the first part",,,,PENDING_INDEPENDENT_LABELING
+I2-007,predict,"umm wires are red and black",,,,PENDING_INDEPENDENT_LABELING
+I2-008,predict,"Is the ammeter measuring volts or amps here?",,,,PENDING_INDEPENDENT_LABELING
+I2-009,predict,"Same reading everywhere yet the bulb still steals charge mid-loop",,,,PENDING_INDEPENDENT_LABELING
+I2-010,predict,"My teammate soldered ours upside down lol",,,,PENDING_INDEPENDENT_LABELING
+I2-011,predict,"Not less after the resistor — both meters tie because it's one path",,,,PENDING_INDEPENDENT_LABELING
+I2-012,predict,"Traffic on a one-lane bridge is the same count at both ends",,,,PENDING_INDEPENDENT_LABELING
+I2-013,predict,"Probably A bigger but I didn't bring my notes",,,,PENDING_INDEPENDENT_LABELING
+I2-014,predict,"Each gadget sips amperage until the stream is skinny at the end",,,,PENDING_INDEPENDENT_LABELING
+I2-015,transfer,"Unbroken loop still means one amp number on both gauges",,,,PENDING_INDEPENDENT_LABELING
+I2-016,transfer,"We only changed resistor values not the fact it's series",,,,PENDING_INDEPENDENT_LABELING
+I2-017,transfer,"No splits anywhere so the loop shares a single current value",,,,PENDING_INDEPENDENT_LABELING
+I2-018,transfer,"First part grabs current leaving less for the rest of the string",,,,PENDING_INDEPENDENT_LABELING
+I2-019,transfer,"Upstream probe should beat downstream right after the load",,,,PENDING_INDEPENDENT_LABELING
+I2-020,transfer,"Same amps maybe? coach didn't explain this circuit",,,,PENDING_INDEPENDENT_LABELING
+I2-021,transfer,"Equal at A and B since charge can't peel off sideways",,,,PENDING_INDEPENDENT_LABELING
+I2-022,transfer,"Depends if the battery is fresh idk",,,,PENDING_INDEPENDENT_LABELING
+I2-023,transfer,"One route end to end so readings line up",,,,PENDING_INDEPENDENT_LABELING
+I2-024,transfer,"Greater near the supply before anything resists",,,,PENDING_INDEPENDENT_LABELING
+I2-025,transfer,"Path statement only: components chained in series",,,,PENDING_INDEPENDENT_LABELING
+I2-026,transfer,"Current cannot fork so both sides show the same amps",,,,PENDING_INDEPENDENT_LABELING
+I2-027,open,"Gap at the switch blocks the loop so neither probe sees flow",,,,PENDING_INDEPENDENT_LABELING
+I2-028,open,"Broken circuit means 0 A on both meters with the lever open",,,,PENDING_INDEPENDENT_LABELING
+I2-029,open,"Electrons have nowhere to go around the cut so it flatlines",,,,PENDING_INDEPENDENT_LABELING
+I2-030,open,"You flipped the knife switch off",,,,PENDING_INDEPENDENT_LABELING
+I2-031,open,"Potential might sit on the plates but no circulation",,,,PENDING_INDEPENDENT_LABELING
+I2-032,open,"No complete pathway anymore therefore no steady current",,,,PENDING_INDEPENDENT_LABELING
+I2-033,open,"Zero amps I think but didn't say why the path broke",,,,PENDING_INDEPENDENT_LABELING
+I2-034,explore,"Can we swap probe B to the bottom wire?",,,,PENDING_INDEPENDENT_LABELING
+I2-035,predict,"Letter B because it's drawn second on the schematic",,,,PENDING_INDEPENDENT_LABELING
