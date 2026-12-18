@@ -82,9 +82,11 @@ High abstention can be appropriate for a conservative tutor that asks follow-ups
 
 ---
 
-## Baseline results (local classifier only)
+## Pre-improvement baseline (local classifier only)
 
-Run date: reproducible via `node grading-benchmark.mjs`.
+**Frozen reference** before the deterministic classifier improvements (near-battery false positives, paraphrase coverage, O05 “stops flowing”). Reproduce historically only by checking out the prior `grading.mjs` revision.
+
+Run date: reproducible via `node grading-benchmark.mjs` on that revision.
 
 | Metric | Value |
 |--------|-------|
@@ -111,11 +113,76 @@ Run date: reproducible via `node grading-benchmark.mjs`.
 
 ---
 
-## Identified weaknesses (local classifier)
+## Pre-improvement weaknesses (addressed in next section)
 
-1. **Position false positives:** “before the resistor” / “closer to the battery” trigger `near-battery` without an explicit current-magnitude claim.
-2. **Narrow phrasing coverage:** Paraphrases like “electricity gets used up”, “lower on the other side”, and “meters match” often abstain.
-3. **Open-stage coupling:** Some valid open-circuit explanations miss either the no-current or open-path regex variant (O05).
+1. **Position false positives:** “before the resistor” / “closer to the battery” triggered `near-battery` without an explicit current-magnitude claim.
+2. **Narrow phrasing coverage:** Paraphrases like “electricity gets used up”, “lower on the other side”, and “meters match” often abstained.
+3. **Open-stage coupling:** O05 missed no-current because `stops flowing` did not match `stops flow`.
+
+---
+
+## Held-out synthetic evaluation (independent of the 44-case suite)
+
+The **44-case development benchmark** was used to tune `grading.mjs` (84.1% → 100% on that fixed set). That **100% is not independent validation** — it measures fit to the same examples used during improvement.
+
+A separate **16-case held-out suite** (`grading-holdout-cases.mjs`) uses fresh developer-written answers that do **not** duplicate the original 44. Expected labels were written from tutoring intent **without** changing the classifier to fit them.
+
+| Property | Development benchmark (44) | Held-out benchmark (16) |
+|----------|------------------------------|-------------------------|
+| Purpose | Regression + tuning feedback | Independent synthetic check |
+| Classifier tuned on it? | Yes (post-baseline) | **No** |
+| Real student data? | No | No |
+| Run command | `node grading-benchmark.mjs` | `node grading-holdout-benchmark.mjs` |
+
+Re-run the held-out runner after any future classifier change; do not add hold-out cases to the training/tuning set.
+
+*(Held-out metrics are recorded below after each run; update by running `node grading-holdout-benchmark.mjs`.)*
+
+### Latest held-out run (snapshot)
+
+| Metric | Held-out (16 cases) |
+|--------|---------------------|
+| Correct / incorrect | 10 / 6 |
+| **Overall accuracy** | **62.5%** |
+| Abstention rate (predicted unclear) | 87.5% |
+| False positives when expected = unclear | **0** |
+| False negatives (expected label, got unclear or wrong) | **6** |
+
+**Per-class F1 (held-out):** uses-current 0%, near-battery 100%, same-path 0%, open-no-current 0%, unclear 72.7%.
+
+**Held-out mismatches:** H03, H04, H07, H10, H11, H16 — all predicted `unclear` while a committed label was expected (informal paraphrases and alternate open-circuit wording not covered by tuned patterns). **H05** and **H09** near-battery cases matched; position-only **H01/H02** correctly abstained.
+
+Neither benchmark estimates live classroom accuracy or DeepSeek/Fireworks performance.
+
+---
+
+## Post-improvement results (development benchmark only)
+
+**Applies to the 44-case suite only** — not the held-out set.
+
+After targeted rule updates (still synthetic benchmark only; **not** student or DeepSeek accuracy):
+
+| Metric | Value |
+|--------|-------|
+| Total examples | 44 |
+| Correct | 44 |
+| Incorrect | 0 |
+| **Overall accuracy** | **100.0%** on this fixed suite |
+| Abstention rate (predicted unclear) | 47.7% |
+| False positives when expected = unclear | 0 |
+
+**Per-class F1:** all labels 100.0% on this suite (tp matches expected counts; fp=0, fn=0).
+
+**Confusion matrix:** diagonal only — no off-diagonal cells.
+
+**Regressions on previously correct cases:** none within the 44-case suite.
+
+**Changes (summary):**
+
+- `near-battery`: removed position-only cues; require explicit current-strength claims or `because/since` proximity/before-resistor *reasoning* (not neutral location descriptions).
+- `uses-current`: added paraphrase patterns (`electricity gets used up`, `current is lower on the other side`, `gets used up passing through`, `eats current` with negation handling unchanged).
+- `same-path`: `both meters match`, `amperage stays identical`, `current is the same`.
+- `open`: `current stops flowing` / `stopped flowing`; `path is broken` explicit pattern.
 
 ---
 
@@ -136,7 +203,7 @@ node grading-benchmark.mjs
 node --test grading.test.mjs
 ```
 
-Implementation module: `grading.mjs` (extracted from `server.mjs` without logic changes).
+Implementation module: `grading.mjs`.
 
 ---
 
@@ -145,3 +212,5 @@ Implementation module: `grading.mjs` (extracted from `server.mjs` without logic 
 | Date | Change |
 |------|--------|
 | 2025-12-17 | Initial benchmark documentation and 44-case baseline |
+| 2025-12-17 | Post-improvement metrics; pre-improvement 84.1% baseline preserved above |
+| 2025-12-17 | Added 16-case held-out synthetic benchmark (62.5% snapshot) |
