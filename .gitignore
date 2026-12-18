@@ -6,3 +6,6 @@
 *.sqlite-shm
 *.sqlite-wal
 .DS_Store
+
+# Local-only participant notes and sensitive research records (see docs/research/PRIVATE_RESEARCH_GUIDE.md)
+docs/research/private/
