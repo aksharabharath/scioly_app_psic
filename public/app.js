@@ -7,7 +7,7 @@ import { calculateCurrent, renderDiagram } from './diagram.js';
 import { createVoice } from './voice.js';
 import { setupAccount } from './account.js';
 import { createHostedVoice } from './hosted-voice.js';
-import { pickAnswer, practiceLessons } from './olympiad.js';
+import {isExplanatoryRequest, pickAnswer, practiceLessons, resolveCoachChoice} from './olympiad.js';
 import { drawDashboard } from './dashboard.js';
 import { drawEvidence } from './lesson-evidence.js';
 import {
@@ -549,6 +549,9 @@ function submitPractice(lesson, choice) {
   hostedVoice.wake();
   interrupt();
   const challenge = practicePhase === 'transfer' ? lesson.transfer : lesson;
+  if (!Number.isInteger(choice) || choice < 0 || choice >= challenge.choices.length) {
+    choice = -1;
+  }
   if (choice !== challenge.correct) {
     if (++misses >= 2) return offerTutorial();
     say(choice < 0
@@ -593,8 +596,24 @@ async function coachPracticeTurn(lesson, text, mode = 'answer') {
     if (mode === 'tutorial') {
       steps = result.steps || basicSteps(challenge);
       showStep(0);
-    } else if (mode === 'answer' && Number.isInteger(result.choice)) {
-      submitPractice(lesson, result.choice);
+    } else if (mode === 'answer') {
+      const resolved = Number.isInteger(result.choice)
+        ? resolveCoachChoice(text, challenge.choices, result.choice)
+        : null;
+      if (resolved !== null) submitPractice(lesson, resolved);
+      else if (result.offer) {
+        offerTutorial(result.hint === 'Want a quick tutorial?' ? '' : result.hint);
+      } else {
+        previousHelp = result.hint || challenge.explanation;
+        if (lesson.id === anatomyId && practicePhase !== 'transfer' && result.focus >= 0 && result.focus < 3) {
+          steps = gasExchange;
+          showStep(result.focus, previousHelp);
+        } else {
+          offering = false;
+          helpButtons();
+          say(previousHelp);
+        }
+      }
     } else if (result.offer) {
       offerTutorial(result.hint === 'Want a quick tutorial?' ? '' : result.hint);
     } else {
@@ -896,7 +915,9 @@ async function handleAnswer(text, spoken = false) {
       && (inquiry || (steps && !/^[abc][.!]?$/i.test(text)))) return explore(text);
   if (lesson) {
     answer.value = '';
-    if (asking.test(text) || lost.test(text)) return coachPracticeTurn(lesson, text, 'question');
+    if (asking.test(text) || lost.test(text) || isExplanatoryRequest(text)) {
+      return coachPracticeTurn(lesson, text, 'question');
+    }
     if (practicePhase === 'bridge') {
       if (/^(?:next|try a new case|continue)[.!]?$/i.test(text.trim())) startPracticeTransfer(lesson);
       else say('Say “next” or select Try a new case.');

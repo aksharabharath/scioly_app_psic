@@ -191,7 +191,7 @@ After targeted rule updates (still synthetic benchmark only; **not** student or 
 - Synthetic answers ≠ real Division B student language, motivation, or retention.
 - Benchmark scores **only** `classifyLocally()`; production may return DeepSeek labels when `useAi` is true.
 - No API calls to Fireworks or Deepgram are made by the benchmark.
-- Division B **multiple-choice** grading (`pickAnswer` / `/api/coach`) is not covered by this matrix.
+- Division B **multiple-choice** grading (`pickAnswer` / `/api/coach`) is not covered by this **44-case Circuit Lab** matrix; see `practice-grading.test.mjs` and `coach-practice.test.mjs`.
 - Expected labels for false-positive tests encode **intent**; failing cases document backlog, not student failure.
 
 ---

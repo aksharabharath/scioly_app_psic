@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { createAccounts } from "./accounts.mjs";
 import { transcribe } from "./transcribe.mjs";
 import { practiceLessons } from "./public/olympiad.js";
+import {interpretCoachGradingPayload} from "./public/practice-grading.mjs";
 import {classifyLocally, allowedClassifications} from "./grading.mjs";
 
 const ROOT_DIR = resolve(fileURLToPath(new URL(".", import.meta.url)));
@@ -446,11 +447,15 @@ async function coachPractice(req, res) {
         }));
         if (steps.every(step => step.label && step.text)) return sendJson(res, 200, {steps});
       } else if (!tutorial) {
-        const choice = !question && Number.isInteger(parsed?.choice) && parsed.choice >= 0 && parsed.choice < challenge.choices.length
-          ? parsed.choice : null;
+        const {choice} = interpretCoachGradingPayload({
+          answer, choices:challenge.choices, question, parsed,
+        });
         const hint = cleanDisplayText(parsed?.hint, 340);
-        if (choice !== null || (hint && !hint.endsWith("?"))) {
-          return sendJson(res, 200, {choice, hint:hint || "", offer:parsed.offer === true, focus});
+        if (choice !== null) {
+          return sendJson(res, 200, {choice, hint:hint || "", offer:false, focus});
+        }
+        if (hint && !hint.endsWith("?") || parsed?.offer === true) {
+          return sendJson(res, 200, {choice:null, hint:hint || "", offer:parsed.offer === true, focus});
         }
       }
     } catch {
