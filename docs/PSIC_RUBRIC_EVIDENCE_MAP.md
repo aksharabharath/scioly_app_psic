@@ -115,7 +115,7 @@ Background research, design rationale, human input methodology, and how research
 | Source type | Role in Pip |
 |-------------|-------------|
 | **Literature** | Misconceptions, self-explanation, feedback timing → predict/explain design |
-| **Qualitative human** | **n=2**: one coach interview summary (2026-12-07 metadata; [method](research/COACH_INTERVIEW_METHODOLOGY.md) / [findings](research/COACH_INTERVIEW_FINDINGS.md)), one student retrospective (~2026-12-14) |
+| **Qualitative human** | **1 coach** (2026-12-07; [coach method](research/COACH_INTERVIEW_METHODOLOGY.md) / [coach findings](research/COACH_INTERVIEW_FINDINGS.md)) + **8 students**: **7** Circuit Lab post-use (**S01–S07**; [student method](research/STUDENT_INTERVIEW_METHODOLOGY.md) / [student findings](research/STUDENT_INTERVIEW_FINDINGS.md)) + **1** separate post-use **2026-12-14** (assembly [3]; not S01–S07) |
 | **Synthetic eval** | Classifier waves—**not** student research |
 | **Software tests** | Engineering confidence—not educational research |
 
@@ -127,6 +127,9 @@ Background research, design rationale, human input methodology, and how research
 | Research index | [research/README.md](research/README.md) | **(public)** |
 | Coach interview methodology | [COACH_INTERVIEW_METHODOLOGY.md](research/COACH_INTERVIEW_METHODOLOGY.md) | **(public)** |
 | Coach interview findings (no transcript) | [COACH_INTERVIEW_FINDINGS.md](research/COACH_INTERVIEW_FINDINGS.md) | **(public)** |
+| Student post-use interview methodology | [STUDENT_INTERVIEW_METHODOLOGY.md](research/STUDENT_INTERVIEW_METHODOLOGY.md) | **(public)** |
+| Student post-use interview findings | [STUDENT_INTERVIEW_FINDINGS.md](research/STUDENT_INTERVIEW_FINDINGS.md) | **(public)** |
+| Student interview question set | [STUDENT_INTERVIEW_PROTOCOL.md](research/STUDENT_INTERVIEW_PROTOCOL.md) | **(public)** |
 | Research → design links | [research_to_features.md](evidence/research_to_features.md) | **(public)** |
 | Private/team research guide (paraphrase boundaries) | [PRIVATE_RESEARCH_GUIDE.md](research/PRIVATE_RESEARCH_GUIDE.md) | **(public)** |
 | Interview / evidence index (banners) | commits `be3fcd9`, `0effdf7` | **(public)** history |
@@ -134,14 +137,15 @@ Background research, design rationale, human input methodology, and how research
 
 ### Gaps / strengtheners
 
-- **Very small** qualitative sample (**n=2**); **no** Wispr Flow transcript or audio in public repo; coach summaries are **paraphrase**, not audio-verified verbatim quotes.
+- **Very small** qualitative samples (**1 coach + 8 students**); **no** full transcripts in public repo; summaries are **paraphrase** (coach: Wispr Flow limits; students: AI-edited text not quoted verbatim).
+- **S01–S07** documented **Circuit Lab** post-use only; **Dec 14** student is a **separate** interview—not combined with S01–S07.
 - Coach interview **does not** document every protocol topic (e.g., how students self-check understanding; what they do when the coach is unavailable)—see findings doc.
 - **No** measured learning outcomes—explicit in literature review.
 - Do **not** cite synthetic classifier cases as student interviews; **Dec 20, 2026** coach label lock is separate from the **Dec 7** interview.
 
 ### Coverage status
 
-**Partially documented** — strong literature + public coach methodology/findings + honest n=2 limit; **weak** on representative user research (acknowledged).
+**Partially documented** — strong literature + public coach and student interview docs + honest small-n limit; **weak** on representative user research and learning outcomes (acknowledged).
 
 ---
 
@@ -197,6 +201,7 @@ Iterative build: catalog → grading benchmarks → guest demo → independent e
 |----------|------|---------|
 | Narrative (this pass) | [PSIC_DEVELOPMENT_PROCESS.md](PSIC_DEVELOPMENT_PROCESS.md) | **(public)** |
 | Coach interview methodology (human input process) | [COACH_INTERVIEW_METHODOLOGY.md](research/COACH_INTERVIEW_METHODOLOGY.md) | **(public)** |
+| Student post-use interview methodology | [STUDENT_INTERVIEW_METHODOLOGY.md](research/STUDENT_INTERVIEW_METHODOLOGY.md) | **(public)** |
 | Timeline figure | `psic_submission/assets/fig_12_dev_timeline.mmd` | **(local)** — not in eight-figure publication set |
 | Process / deploy notes | [docs/process/](process/) | **(public)** partial |
 | Git history | `git log` on repo | **(public)** |
@@ -222,7 +227,7 @@ How well the solution was **tested and validated**—appropriate to claims made.
 
 1. **Software tests** — **170** passing documented @ `1937c8e` (2026-12-21); **`ec7ad221`** reports **175** with the same `npm test` after later test commits—see [testing_summary.md](evidence/testing_summary.md).
 2. **Synthetic classifier evaluation** — Waves 1–3 with frozen-label protocols; see canonical index.
-3. **Human qualitative** — n=2 design feedback only.
+3. **Human qualitative** — 1 coach + 8 student interviews (7 Circuit Lab S01–S07 + 1 Dec 14 separate); design feedback only (not classifier accuracy on real writing).
 
 **Critical distinctions:**
 

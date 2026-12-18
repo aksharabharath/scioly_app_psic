@@ -57,7 +57,7 @@ Details: [`docs/evidence/validation/production_spotcheck_2026-12-21.md`](docs/ev
 | Classifier flow | [`docs/psic_submission/assets/fig_10_classifier_flow.mmd`](docs/psic_submission/assets/fig_10_classifier_flow.mmd) |
 | Guest architecture | [`docs/psic_submission/assets/fig_09_system_architecture.mmd`](docs/psic_submission/assets/fig_09_system_architecture.mmd) |
 | Evaluation summary | [`docs/psic_submission/assets/fig_13_benchmark_results.mmd`](docs/psic_submission/assets/fig_13_benchmark_results.mmd) |
-| Research sample (n=2) | `docs/psic_submission/assets/fig_02_research_sample.mmd` (validation evidence commit) |
+| Qualitative interview sample (1 coach + 8 students) | `docs/psic_submission/assets/fig_02_research_sample.mmd` (validation evidence commit) |
 | Guest privacy flow | `docs/psic_submission/assets/fig_14_privacy_data_flow.mmd` (validation evidence commit) |
 
 Render on GitHub or any Mermaid viewer; PNG exports in submission folders are optional for readers.
@@ -110,7 +110,7 @@ Catalog MC practice uses letter grading and optional `/api/coach` on the **full 
 
 Full protocol: [`docs/evidence/validation/classifier_evaluation.md`](docs/evidence/validation/classifier_evaluation.md). Claim traceability: [`docs/evidence/claims_and_evidence.md`](docs/evidence/claims_and_evidence.md).
 
-**Qualitative input:** **n=2**—one coach interview ([methodology](docs/research/COACH_INTERVIEW_METHODOLOGY.md), [findings](docs/research/COACH_INTERVIEW_FINDINGS.md); December 7, 2026 metadata retrospectively confirmed) and one student retrospective. Summaries are paraphrase-only (**not** audio-verified verbatim transcripts). Design themes only—**not** efficacy or representative sampling. Index: [`docs/research/README.md`](docs/research/README.md). [`PRIVATE_RESEARCH_GUIDE.md`](docs/research/PRIVATE_RESEARCH_GUIDE.md) lists what must stay off the public repository.
+**Qualitative input:** **One coach** (December 7, 2026; [methodology](docs/research/COACH_INTERVIEW_METHODOLOGY.md), [findings](docs/research/COACH_INTERVIEW_FINDINGS.md)) and **eight students** total—**one** separate post-use conversation **December 14, 2026** (themes in [submission assembly](docs/psic_submission/Pip_PSIC_11page_Assembly.md), not S01–S07) plus **seven** additional **Circuit Lab** post-use interviews **S01–S07** ([methodology](docs/research/STUDENT_INTERVIEW_METHODOLOGY.md), [findings](docs/research/STUDENT_INTERVIEW_FINDINGS.md)). Paraphrase only; **not** efficacy, classifier validation, or representative sampling. Index: [`docs/research/README.md`](docs/research/README.md).
 
 ---
 

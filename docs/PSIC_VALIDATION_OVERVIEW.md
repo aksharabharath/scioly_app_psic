@@ -38,12 +38,15 @@ Canonical file index (2026-12-22 vs. 2026-12-23): `docs/evidence/validation/EVAL
 
 | Source | n | Evidence |
 |--------|---|----------|
-| Coach interview summary | 1 | [`COACH_INTERVIEW_METHODOLOGY.md`](research/COACH_INTERVIEW_METHODOLOGY.md), [`COACH_INTERVIEW_FINDINGS.md`](research/COACH_INTERVIEW_FINDINGS.md) (paraphrase; no public transcript) |
-| Student retrospective | 1 | Same; team-held detail not in public git |
+| Coach interview summary | 1 | [`COACH_INTERVIEW_METHODOLOGY.md`](research/COACH_INTERVIEW_METHODOLOGY.md), [`COACH_INTERVIEW_FINDINGS.md`](research/COACH_INTERVIEW_FINDINGS.md) (December 7, 2026; paraphrase; no public transcript) |
+| Student post-use interviews — Circuit Lab cohort | 7 | [`STUDENT_INTERVIEW_METHODOLOGY.md`](research/STUDENT_INTERVIEW_METHODOLOGY.md), [`STUDENT_INTERVIEW_FINDINGS.md`](research/STUDENT_INTERVIEW_FINDINGS.md) (**S01–S07** only; paraphrase; AI-edited source not quoted verbatim) |
+| Student post-use interview — separate | 1 | [`Pip_PSIC_11page_Assembly.md`](psic_submission/Pip_PSIC_11page_Assembly.md) reference [3] (**December 14, 2026**; themes only; **not** one of S01–S07) |
 
-**Influenced:** Explain-first flow, misconception families, conservative `unclear`, guest text-only demo.
+**Student interviews total: 8** (7 + 1). Do **not** merge the December 14 record with S01–S07 or treat them as one validation activity.
 
-**Did not measure:** Learning gains, transfer, or classifier accuracy on real student writing.
+**Influenced:** Explain-first flow, misconception families, conservative `unclear`, interactive series UI, UX priorities (visuals, vocabulary, input formats).
+
+**Did not measure:** Learning gains, transfer, or **classifier accuracy** on real student writing. These rows are **usability/perception** input, not technical validation of rules across Division B.
 
 ## 4. Production spot-check (guest)
 

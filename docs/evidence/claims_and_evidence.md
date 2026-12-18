@@ -56,10 +56,13 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 | E-DOC-04 | DOC | [research_to_features.md](research_to_features.md) | HEAD | Engineering traceability; disclaims learning gains | Interview publication |
 | E-LIT-01 | LIT | README / `package.json` → OpenStax Physics Ch. 19.2 | — | Series circuit **reference** for meter math | Pip efficacy |
 | E-LIT-02 | LIT | SOINC 2027 Division B events URL in `tests/catalog-lessons.test.mjs` | HEAD | Catalog aligned to **23** official events | 25 separate event slots |
-| E-INT-01 | INT | [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md) + [COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md); student themes in [research_to_features.md](research_to_features.md) | HEAD | **One coach** summary (**2026-12-07** metadata retrospectively confirmed) + **one student** retrospective (**2026-12-14**); n=2 design themes only—not a formal usability study | Wispr transcript/audio; audio-verified verbatim quotes; representative sampling; **coach synthetic Wave-1 labeling is not a third participant** |
+| E-INT-01 | INT | [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md) + [COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md) | HEAD | **One coach** summary (**2026-12-07** metadata retrospectively confirmed); design themes only | Wispr transcript/audio; verbatim coach quotes; representative sampling |
+| E-INT-04 | INT | [STUDENT_INTERVIEW_FINDINGS.md](../research/STUDENT_INTERVIEW_FINDINGS.md) + [STUDENT_INTERVIEW_METHODOLOGY.md](../research/STUDENT_INTERVIEW_METHODOLOGY.md) + [STUDENT_INTERVIEW_PROTOCOL.md](../research/STUDENT_INTERVIEW_PROTOCOL.md) | HEAD | **Seven** post-use Circuit Lab interviews (**S01–S07** only); findings A–F; paraphrase; AI-edited source—not quoted verbatim | Dec 14 student; full responses; learning gains; classifier validation; per-session dates for S01–S07 in public repo |
 | E-INT-02 | INT | `interview_inventory.md` (**gitignored**) | Team-held | Inventory + permission notes (**not** in public clone) | Public GitHub clone |
-| E-INT-03 | DOC | PSIC submission assembly (untracked `docs/psic_submission/`) | 2026-12-22 | **One** authorized de-identified student verbatim quotation (ORISE / video / GitHub per researcher confirmation); paraphrased themes elsewhere; **not** raw transcripts | Do not expand to other quotations or consent-form claims |
+| E-INT-03 | DOC | [Pip_PSIC_11page_Assembly.md](../psic_submission/Pip_PSIC_11page_Assembly.md) ref [3] (+ quotation permission scope in assembly) | 2026-12-22 | **One** student post-use **2026-12-14**; paraphrased themes in assembly; **not** S01–S07. **E-INT-03** also marks **one** authorized verbatim quotation scope (ORISE / video / GitHub per researcher confirmation)—separate from S01–S07 findings | Do not attribute A–F to Dec 14; do not expand quotations without permission |
 | E-TEST-01a | TEST | [testing_summary.md](testing_summary.md) | Published `007115b`; clarified `75fa8e1` (Batch A.1); tip `1e7a035`; verified @ `1937c8e` | **170/170** `npm test` | Playwright E2E separate |
+
+**Qualitative interview count (public record):** **1 coach** (E-INT-01) + **8 students** = **E-INT-04** (7, S01–S07 Circuit Lab) + **E-INT-03** / assembly [3] (1, December 14, 2026, **not** S01–S07). Claims **F1, F3, F4** and findings A–F map to **E-INT-04 only** unless a row explicitly cites E-INT-03 or E-INT-01.
 
 ---
 
@@ -89,7 +92,7 @@ Re-run benchmarks at the cited reproducibility SHA before citing exact metrics i
 
 | ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
 |----|----------------|----------|------|--------|-------------|---------------------|
-| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-01 | INT | **Supported with qualification** | n=2; not measured rate; paraphrase not audio-verified | “A small qualitative sample (n=2) suggested some learners skip revisiting reasoning.” |
+| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-01; E-INT-03; E-INT-04 | INT | **Supported with qualification** | Coach n=1; S01–S07 n=7 (E-INT-04); Dec 14 themes separate (E-INT-03); not pooled; not measured rate | “Qualitative input suggested some learners skip revisiting reasoning (coach; Dec 14 themes; some S01–S07 reports—not one sample).” |
 | A2 | Pip elicits free-text explanations before revealing meters (predict stage) | E-SRC-03 `stage === 'predict'`; guest flow | SRC | **Supported** | Series guest path only | “In the Series Circuits guest demo, students predict before compare-stage meters appear.” |
 | A3 | Pip targets conceptual patterns, not only MC correctness | E-SRC-01, E-SRC-03 | SRC | **Supported with qualification** | Circuit Lab explanation labels only | “Pip classifies explanation **patterns** for the Circuit Lab local ruleset—not all 23 catalog lessons.” |
 
@@ -141,8 +144,10 @@ Re-run benchmarks at the cited reproducibility SHA before citing exact metrics i
 
 | ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
 |----|----------------|----------|------|--------|-------------|---------------------|
-| F1 | Student said feedback matched their reasoning | E-INT-01 (team-held themes) | INT | **Supported with qualification** | n=1 theme; no public verbatim quotes | “One student retrospective theme (team-held record) suggested misconception-specific feedback felt relevant—not learning outcomes.” |
-| F2 | Coach wants misconception-aware tools | E-INT-01 | INT | **Supported with qualification** | n=1; public findings are paraphrase, not verified quotations | “One coach interview summary informed design requirements (see public findings doc).” |
+| F1 | Student said feedback matched their reasoning | E-INT-04 | INT | **Supported with qualification** | n=7 paraphrase; mixed reports; not learning outcomes | “Some post-use student reports described helpful or targeted feedback; others wanted more specificity (see student findings).” |
+| F2 | Coach wants misconception-aware tools | E-INT-01 | INT | **Supported with qualification** | n=1; public findings are paraphrase, not verified quotations | “One coach interview summary informed design requirements (see coach findings doc).” |
+| F3 | Students want visuals / vocabulary / difficulty layers | E-INT-04 | INT | **Supported with qualification** | Self-report; Circuit Lab only | “Student interviews (n=7) reported visuals, vocabulary, and challenge needs varying by experience.” |
+| F4 | Students value circuit manipulation | E-INT-04 | INT | **Supported with qualification** | Self-report; not log data | “Several students (n=7 cohort) described resistor/switch experimentation as useful.” |
 | F3 | Representative sample or learning gain | — | — | **Unsupported** | — | Do not claim. |
 
 ### G. Privacy and safety
@@ -198,7 +203,7 @@ Use these sections in the long-form write-up with links to evidence files:
 3. **Physics** — Full report: [physics_accuracy_review.md](validation/physics_accuracy_review.md) @ `0fbf9a7`; tests `tests/circuit-physics.test.mjs`.
 4. **Classifier methodology** — [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md), [classifier_evaluation_protocol.md](validation/classifier_evaluation_protocol.md), [classifier_evaluation.md](validation/classifier_evaluation.md); contamination note (wave-1 → `grading-reviewed-regression-cases.mjs`).
 5. **Privacy** — [privacy_safety_audit.md](validation/privacy_safety_audit.md), [privacy_claims_matrix.md](validation/privacy_claims_matrix.md).
-6. **Interviews** — Coach methods/findings are public ([COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md), [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md)) without Wispr transcript or audio; student themes remain summarized in [research_to_features.md](research_to_features.md); permission and inventory detail remain **team-held** (`interview_inventory.md` gitignored).
+6. **Interviews** — **1 coach** (E-INT-01); **8 students** — **7** Circuit Lab S01–S07 ([STUDENT_INTERVIEW_*.md](../research/STUDENT_INTERVIEW_METHODOLOGY.md), E-INT-04) plus **1** December 14, 2026 (assembly [3], E-INT-03, **not** S01–S07). No full transcripts in public git; inventory **team-held** (`interview_inventory.md` gitignored).
 7. **Classifier evaluations** — Wave 2 **V1** locked (`classifier_eval_wave2_*_locked.json`); Wave 3 **V2** frozen (`PHASE2_V2_EVALUATION_REPORT_2026-12-22.md`); distinguish `1937c8e` app commit vs `91e9d5c` eval commit.
 8. **Future evaluation** — New locked holdout sets (not Wave 3 text); pre/post study; multi-rater labels where feasible.
 
@@ -268,5 +273,5 @@ Use these sections in the long-form write-up with links to evidence files:
 
 - `npm test` @ `1937c8e`: **170 pass** (reproducibility reference; not a student-outcome claim).
 - Public evidence: Batch A **`007115b`** on `origin/main` (includes [production_spotcheck_2026-12-21.md](validation/production_spotcheck_2026-12-21.md) and **170**-test [testing_summary.md](testing_summary.md)); Batch A.1 clarifications **`75fa8e1`**; current tip **`1e7a035`** (does not change cited test/benchmark numbers).
-- Qualitative: coach **public** paraphrase summaries (no transcript/audio); student themes in `research_to_features.md`; `interview_inventory.md` remains gitignored.
+- Qualitative: **1 coach** + **8 students** public paraphrase summaries (7 = E-INT-04 S01–S07; 1 = Dec 14 assembly [3]); no full transcripts; `interview_inventory.md` remains gitignored.
 - No secrets, raw interviews, or consent forms in public docs.

@@ -44,15 +44,28 @@ Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accur
 | Hold out reviewed synthetic set for coverage measurement | [Independent evaluation](../validation/independent_evaluation/) | **Documented** — 10/30 first pass; 27/30 re-score |
 | Abstain when evidence conflicts | `unclear` policy; zero FP on expected-`unclear` in synthetic suites | **Verified in benchmarks** |
 
-## Qualitative research (n = 2: one coach + one student)
+## Qualitative research (1 coach + 8 student interviews)
 
-**Coach (December 7, 2026):** Public methodology and thematic summaries only—[COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md), [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md). Session metadata was **retrospectively confirmed** by the researcher; Wispr Flow transcription was **not** independently checked against audio (original audio unavailable). Public text is **paraphrase**, not verified verbatim quotation. The Wispr Flow transcript is **not** in this repository.
+**Coach (December 7, 2026):** [COACH_INTERVIEW_METHODOLOGY.md](../research/COACH_INTERVIEW_METHODOLOGY.md), [COACH_INTERVIEW_FINDINGS.md](../research/COACH_INTERVIEW_FINDINGS.md). Retrospectively confirmed metadata; Wispr Flow text **not** audio-verified; public paraphrase only.
 
-**Student (December 14, 2026):** Still summarized here and in [claims_and_evidence.md](claims_and_evidence.md); no separate public student interview write-up yet.
+**Student — December 14, 2026 (separate; not S01–S07):** One post-use retrospective summarized as **themes only** in [Pip_PSIC_11page_Assembly.md](../psic_submission/Pip_PSIC_11page_Assembly.md) reference [3]. **Not** included in findings A–F below. Paraphrase in assembly; **not** pooled with the seven-student cohort.
+
+**Students — S01–S07 (n = 7, post-use Circuit Lab):** [STUDENT_INTERVIEW_METHODOLOGY.md](../research/STUDENT_INTERVIEW_METHODOLOGY.md), [STUDENT_INTERVIEW_FINDINGS.md](../research/STUDENT_INTERVIEW_FINDINGS.md), [STUDENT_INTERVIEW_PROTOCOL.md](../research/STUDENT_INTERVIEW_PROTOCOL.md). This cohort used the **guest Series Circuits** flow before interviewing (15-question protocol). Responses were **AI-edited** for grammar/readability; public docs are **paraphrase**, not verbatim quotes. **No** measured learning gains; **not** classifier validation across events.
 
 Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`).
 
-Qualitative input informed **design only**—not a formal usability study, classroom validation, or learning-outcome evidence. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—a **separate** task from the interview; **not** a second educator interview or additional qualitative participant.
+Qualitative input informed **design only**—not a formal usability study or efficacy trial. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—separate from all interviews.
+
+### S01–S07 themes → Pip areas (interpretive; excludes Dec 14 student)
+
+| Theme (findings doc) | Student IDs | Pip area (current or planned) | Limitation |
+|----------------------|-------------|-------------------------------|------------|
+| A — Interactive experimentation | S01, S02, S04, S05, S06, S07 | Resistor/switch UI + `calculateCurrent` in `public/diagram.js` | Self-report only |
+| B — Visual explanations | S01, S04, S06 | Feedback copy + diagram UX | Not full animation suite |
+| C — Layered difficulty / vocabulary | S02, S03, S04, S07 | Catalog MCQs; guest Series prompts | No adaptive engine proven |
+| D — Feedback specificity | S01, S03, S05 | `grading.mjs` + `public/app.js` branches | Rule-based; partial credit limited |
+| E — Input friction | S01, S02, S03 | Text predict stage; voice gated on full server | Guest text-only spot-check |
+| F — Challenge / real-world | S03, S05, S06, S07 | 23-event catalog; Switches lesson (server) | Guest interact = Series only |
 
 ## Accuracy work
 
