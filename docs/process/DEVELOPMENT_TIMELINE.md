@@ -257,7 +257,7 @@ Both benchmarks use **synthetic strings** in `grading-benchmark-cases.mjs` and `
 - Whether Division B / coach interviews were conducted; private notes location per `PRIVATE_RESEARCH_GUIDE.md`.
 - Real student or coach sessions with Pip (artifacts not in repo).
 - External storyboard PDF dates and authorship (`tutor-mockups.pdf`).
-- `startSession` / `requestingMic` concurrency after privacy gate (**inspect `public/app.js`**).
+- Browser-level microphone permission UX beyond Node tests (**manual QA**).
 
 ---
 
