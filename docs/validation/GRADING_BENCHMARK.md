@@ -211,6 +211,6 @@ Implementation module: `grading.mjs`.
 
 | Date | Change |
 |------|--------|
-| 2025-12-17 | Initial benchmark documentation and 44-case baseline |
-| 2025-12-17 | Post-improvement metrics; pre-improvement 84.1% baseline preserved above |
-| 2025-12-17 | Added 16-case held-out synthetic benchmark (62.5% snapshot) |
+| 2026-12-17 | Initial benchmark documentation and 44-case baseline |
+| 2026-12-17 | Post-improvement metrics; pre-improvement 84.1% baseline preserved above |
+| 2026-12-17 | Added 16-case held-out synthetic benchmark (62.5% snapshot) |

@@ -166,4 +166,4 @@ Students see a **Privacy & Safety** button in the header and a first-use gate be
 
 | Date | Change |
 |------|--------|
-| 2025-12-17 | Initial safety documentation (PSIC Priority 1) |
+| 2026-12-17 | Initial safety documentation (PSIC Priority 1) |
