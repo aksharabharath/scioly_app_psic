@@ -1,0 +1,169 @@
+# Privacy and Safety — Science Olympiad Lab (Pip)
+
+This document describes how Pip handles data for the **2027 Presidential Super Intelligence Challenge, Standard Track** project. It reflects the current implementation, not legal advice, and does not claim compliance with COPPA, FERPA, or any other regulation.
+
+## Summary for students and coaches
+
+- Use a **non-identifying username** and avoid personal information in prompts.
+- **AI and voice features can be wrong**; verify science with coaches and official Science Olympiad materials.
+- Pip is **practice**, not an official score or a replacement for adult instruction.
+- The in-app **Privacy & Safety** dialog explains what is stored locally and what may be sent to external providers.
+
+## Architecture overview
+
+```
+Browser (student)
+  ├── Static UI (lesson logic, local classifiers)
+  ├── Microphone → optional Deepgram transcription (/api/transcribe)
+  ├── Lesson answers → server (/api/diagnose, /api/coach)
+  └── Pip speech → optional Deepgram TTS (/api/speech)
+
+Node server (loopback)
+  ├── SQLite — accounts, sessions, progress
+  ├── API keys (environment / .env — not in git)
+  └── Optional upstream calls — Fireworks (DeepSeek), Deepgram
+```
+
+## Data stored locally (SQLite)
+
+The server database (default: `.data/circuit-lab.sqlite`) stores:
+
+| Data | Purpose |
+|------|---------|
+| Username | Sign-in identifier (normalized to lowercase) |
+| Salt + scrypt password hash | Authentication |
+| Hashed session token | Session cookie validation |
+| Progress flags | Circuit Lab milestones (`series_applied`, `switch_applied`) |
+| Lesson IDs | Completed practice lessons |
+
+The database file is chmod `600` when on disk; the parent `.data/` directory is created with restrictive permissions.
+
+### Not persisted in SQLite (current implementation)
+
+- Voice recordings submitted for transcription
+- Transcripts returned from Deepgram
+- Student free-text answers and model classifications from `/api/diagnose` or `/api/coach`
+- Generated speech audio from Deepgram
+
+Some tutoring text and short audio clips may remain **in browser tab memory** until reload, sign-out, or cache eviction (see `hosted-voice.js` / README).
+
+## Data transmitted to Fireworks AI
+
+When `FIREWORKS_API_KEY` is set, authenticated requests to `/api/diagnose` and `/api/coach` may send:
+
+- Student answer text (length-limited on the server)
+- Lesson stage, circuit parameters, or exploration context
+- Recent exploration history (coach mode)
+
+Fireworks hosts DeepSeek for classification, tutoring replies, and visual coaching. Provider handling of submitted content is governed by [Fireworks](https://fireworks.ai/) policies; do not assume zero retention.
+
+## Data transmitted to Deepgram
+
+When `DEEPGRAM_API_KEY` is set:
+
+| Route | Payload |
+|-------|---------|
+| `/api/transcribe` | Audio recording (supported formats, max 2 MB) |
+| `/api/speech` | Text chunks of Pip’s spoken lines |
+
+Transcripts and audio are returned to the browser through the server; the server does not write them into SQLite.
+
+## Browser speech recognition
+
+If Deepgram transcription is unavailable, the app may use the browser’s `SpeechRecognition` API. That path can send audio to the browser vendor’s speech service according to the browser and OS settings. It is independent of Pip’s SQLite database.
+
+## Authentication and session security
+
+- Passwords are hashed with **scrypt**; salts are per user.
+- Session tokens are random; only **SHA-256 hashes** are stored.
+- Session cookies are **HttpOnly**, **SameSite=Strict**, and **Secure** when the connection is HTTPS.
+- Invalid or duplicate session cookies are rejected; expired sessions are deleted.
+- Login failures use constant-time hash comparison to reduce timing leaks on usernames.
+
+## Public demo risks
+
+A Quick Tunnel or similar public HTTPS URL can expose the app to anyone with the link. Risks include:
+
+- Unwanted account use if registration is open
+- Provider API usage (cost and data processing) from anonymous visitors
+- SQLite data on the demo host accumulating usernames and progress
+
+**Default (since Priority 1):** When `CIRCUIT_LAB_HTTPS_ORIGIN` is a public HTTPS proxy (not `*.ts.net`), **registration is closed** unless `CIRCUIT_LAB_REGISTRATION=open` is set intentionally.
+
+Existing accounts can still **sign in**. Lesson previews may still be visible depending on UI flow.
+
+The SQLite file on the demo machine may contain all demo accounts; treat it as sensitive. Do not publish database files or `.env` files.
+
+## Rate limits and limitations
+
+The server applies **in-memory per-minute limits** (see `access.mjs`):
+
+- Login/signup attempts per client and globally
+- Paid provider routes (`/api/transcribe`, `/api/diagnose`, `/api/speech`, `/api/coach`) per signed-in user and globally
+
+**Important:** These limits are **not** a financial spending cap. They only reduce abusive request volume until the process restarts. A determined user or many users can still incur provider charges up to your API account limits.
+
+Configure **provider-side budgets, alerts, and keys with least privilege** for any public demo.
+
+## Safe use for middle-school students
+
+- Supervise first-time use; review the in-app **Privacy & Safety** notice together.
+- Obtain **parent/guardian and school/team permission** as required by your organization.
+- Reinforce: no full names, contact info, or passwords in the tutor.
+- Treat AI diagrams and explanations as **drafts** to check against textbooks and coaches.
+- Use Pip for Science Olympiad **practice**, not for emergencies or medical questions.
+
+## AI accuracy limitations
+
+- Local pattern classifiers handle some Circuit Lab stages without a cloud model.
+- DeepSeek responses can misstate science, misread the circuit, or hallucinate diagrams.
+- Generated sketches are approximate; meter values on the client remain authoritative for the interactive circuit.
+
+## Known gaps
+
+| Gap | Notes |
+|-----|--------|
+| No self-service account deletion | Accounts persist in SQLite until manually removed |
+| No centralized audit log of provider calls | Operational monitoring is host-dependent |
+| Acknowledgement is per browser tab session | Not stored in localStorage or the database |
+| Local sample research docs | Interview guides are separate; participant notes belong in `docs/research/private/` (git-ignored) |
+
+## In-app disclosure
+
+Students see a **Privacy & Safety** button in the header and a first-use gate before **Start session** (microphone) for that page visit. Acknowledgement is kept in memory only and is **not** legal or parental consent.
+
+## Operational checklist — public demos
+
+- [ ] Set `CIRCUIT_LAB_HTTPS_ORIGIN` to the tunnel’s HTTPS origin.
+- [ ] Leave registration **closed** unless intentionally recruiting users (`CIRCUIT_LAB_REGISTRATION=open` only when needed).
+- [ ] Restrict who receives the demo URL; prefer Cloudflare Access or similar when feasible.
+- [ ] Set Fireworks and Deepgram **usage limits/alerts**; use dedicated API keys for demos.
+- [ ] **Stop the tunnel** when the demo ends.
+- [ ] Never commit or share `.env`, API keys, or `.data/*.sqlite`.
+- [ ] Remind participants not to enter personal information.
+- [ ] Review provider dashboards after the demo for unexpected usage.
+
+## Environment reference
+
+| Variable | Effect on privacy / access |
+|----------|----------------------------|
+| `CIRCUIT_LAB_HTTPS_ORIGIN` | Enables public-demo mode detection; required for correct Secure cookies behind HTTPS |
+| `CIRCUIT_LAB_REGISTRATION` | `open` — allow signup; `closed` — block signup; unset — open locally, closed on public demo |
+| `FIREWORKS_API_KEY` | Enables cloud tutoring/classification |
+| `DEEPGRAM_API_KEY` | Enables hosted transcription and speech |
+| `CIRCUIT_LAB_DB` | Path to SQLite file (protect this file) |
+
+## Related files
+
+- `accounts.mjs` — persistence and cookies
+- `access.mjs` — public demo detection, registration policy, rate limits
+- `transcribe.mjs` — Deepgram STT proxy
+- `server.mjs` — routing and provider integration
+- `public/privacy.js` — disclosure UI and session acknowledgement
+- `docs/research/PRIVATE_RESEARCH_GUIDE.md` — qualitative research data (if used)
+
+## Revision history
+
+| Date | Change |
+|------|--------|
+| 2025-12-17 | Initial safety documentation (PSIC Priority 1) |

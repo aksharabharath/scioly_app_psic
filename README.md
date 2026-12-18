@@ -55,7 +55,9 @@ Set `DEEPGRAM_API_KEY` in the same local `.env` file and restart with the comman
 
 ## Account and voice data
 
-Create a local username and password in **Sign in → Create account**. The server stores salted password hashes, hashed session tokens, and per-account lesson completions in SQLite. The app does not store predictions, captions, or recordings. Browser speech recognition may process audio through the browser’s speech service. DeepSeek via Fireworks and Deepgram send lesson input to their respective providers. API keys and the database are excluded from Git.
+Create a local username and password in **Sign in → Create account** when registration is open. The server stores salted password hashes, hashed session tokens, and per-account lesson completions in SQLite. The app does not persist predictions, transcripts, or recordings in that database. Browser speech recognition may process audio through the browser’s speech service. DeepSeek via Fireworks and Deepgram send lesson input to their respective providers while those features are enabled. API keys and the database are excluded from Git.
+
+Open **Privacy & Safety** in the header anytime. Before your first **Start session** in a visit, the app shows the same notice (in memory only—not stored as consent). See [docs/safety/PRIVACY_AND_SAFETY.md](docs/safety/PRIVACY_AND_SAFETY.md) for data flows, demo risks, and safe-use guidance.
 
 ## Files
 
@@ -73,12 +75,14 @@ Run `cloudflared tunnel --url http://127.0.0.1:4328 --no-autoupdate --protocol h
 PORT=4328 CIRCUIT_LAB_HTTPS_ORIGIN=https://example.trycloudflare.com node --env-file=.env server.mjs
 ```
 
-Keep both processes running. This instance shares the default SQLite database with the local app. Anyone with the public URL can browse lesson previews. Anyone can create an account and use the paid tutoring services. Stop the tunnel after the demo. Restarting the Quick Tunnel changes its URL, so update the origin and restart the demo server too.
+Keep both processes running. This instance shares the default SQLite database with the local app. Anyone with the public URL can browse lesson previews. **Registration is closed by default** on a public HTTPS origin; existing accounts can still sign in. Set `CIRCUIT_LAB_REGISTRATION=open` only if you intentionally want new signups during the demo. Stop the tunnel after the demo. Restarting the Quick Tunnel changes its URL, so update the origin and restart the demo server too.
 
 ## Access boundaries
 
 The browser loads static files from `public/`. It renders the exercises and has the answer keys, so scores are for practice. Node handles sign-in, account-scoped progress and provider calls on loopback. The server keeps API keys and SQLite outside the static directory.
 
-Registration is open by default. Set `CIRCUIT_LAB_REGISTRATION=closed` and restart to close signup while retaining existing accounts. Keep the Tailnet instance private and never publish it using Funnel. Each server limits combined login and signup attempts to 8 per client and 60 total per minute, and paid requests to 60 per account and 180 total per minute. These in-memory limits reset when the server restarts. They do not cap spending. Run `node --test access.test.mjs` to check the account and limit policies.
+**Registration:** On local loopback (no public HTTPS origin), signup stays **open** by default. On a public HTTPS demo (`CIRCUIT_LAB_HTTPS_ORIGIN` such as `*.trycloudflare.com`), signup is **closed** by default. Override with `CIRCUIT_LAB_REGISTRATION=open` or `closed` in any environment. Login always works for existing accounts when credentials are valid.
+
+Keep the Tailnet instance private and never publish it using Funnel. Each server limits combined login and signup attempts to 8 per client and 60 total per minute, and paid provider routes to 60 per signed-in account and 180 total per minute. These in-memory limits reset when the server restarts. **They throttle request rate only; they do not cap Fireworks or Deepgram spending.** Set provider-side budgets and alerts for demos. Run `node --test access.test.mjs` to check the account and limit policies.
 
 To restrict even the preview to named visitors, use a managed hostname with [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/).

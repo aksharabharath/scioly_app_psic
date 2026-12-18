@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accessPolicy} from './access.mjs';
+import {accessPolicy, resolveRegistrationOpen} from './access.mjs';
 import {createAccounts} from './accounts.mjs';
 import {Readable} from 'node:stream';
+
+test('registration defaults: local open, public demo closed, env overrides', () => {
+  assert.equal(resolveRegistrationOpen({}), true);
+  assert.equal(resolveRegistrationOpen({httpsOrigin: undefined}), true);
+  assert.equal(resolveRegistrationOpen({httpsOrigin: 'https://demo.trycloudflare.com'}), false);
+  assert.equal(resolveRegistrationOpen({
+    httpsOrigin: 'https://demo.trycloudflare.com',
+    registrationEnv: 'open',
+  }), true);
+  assert.equal(resolveRegistrationOpen({registrationEnv: 'closed'}), false);
+  assert.equal(resolveRegistrationOpen({
+    httpsOrigin: 'https://demo.trycloudflare.com',
+    registrationEnv: 'closed',
+  }), false);
+  assert.equal(resolveRegistrationOpen({httpsOrigin: 'https://computer.tailnet.ts.net'}), true);
+});
 
 test('public demo separates login and per-user provider budgets', () => {
   const policy = accessPolicy('https://demo.trycloudflare.com');
