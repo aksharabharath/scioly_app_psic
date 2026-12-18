@@ -38,20 +38,71 @@ test('transfer requires path reasoning for same-current alone', () => {
 test('open stage requires both no-current and open-path', () => {
   assert.equal(classifyLocally('open', 'No current at either meter.'), 'unclear');
   assert.equal(classifyLocally('open', 'Neither point has current because the open switch breaks the path.'), 'open-no-current');
+  assert.equal(classifyLocally('open', 'There is no current.'), 'unclear');
+  assert.equal(classifyLocally('open', 'The switch is open.'), 'unclear');
+  assert.equal(
+    classifyLocally('open', 'Current stops flowing because the path is broken at the switch.'),
+    'open-no-current',
+  );
 });
 
-test('important false-positive position statements (benchmark expectations)', () => {
-  assert.equal(classifyLocally('predict', 'Point A is before the resistor.'), 'near-battery');
-  assert.equal(classifyLocally('predict', 'Point A is closer to the battery.'), 'near-battery');
+test('position-only statements stay unclear (false-positive regression)', () => {
+  assert.equal(classifyLocally('predict', 'Point A is before the resistor.'), 'unclear');
+  assert.equal(classifyLocally('predict', 'Point A is closer to the battery.'), 'unclear');
+  assert.equal(classifyLocally('predict', 'Meter A is ahead of the 20 ohm resistor.'), 'unclear');
+  assert.equal(classifyLocally('transfer', 'B is nearer to the battery than A.'), 'unclear');
 });
 
-test('benchmark cases match local classifier outputs', () => {
-  for (const item of BENCHMARK_CASES) {
-    const predicted = classifyLocally(item.stage, item.answer);
-    assert.equal(predicted, classifyLocally(item.stage, item.answer), `${item.id} stable`);
-    void predicted;
-  }
+test('causal proximity still counts as near-battery misconception', () => {
+  assert.equal(classifyLocally('predict', 'A because it is closer to the battery.'), 'near-battery');
+  assert.equal(classifyLocally('predict', 'Since it is before the resistor I pick A.'), 'near-battery');
+});
+
+test('negated proximity reasoning is not near-battery', () => {
+  assert.equal(
+    classifyLocally('predict', 'Not because it is closer to the battery; the current is the same.'),
+    'same-path',
+  );
+});
+
+test('paraphrase recognition regressions (prior benchmark mismatches)', () => {
+  assert.equal(classifyLocally('predict', 'Electricity gets used up passing through the bulb.'), 'uses-current');
+  assert.equal(classifyLocally('predict', 'Power gets used up going through the resistor.'), 'uses-current');
+  assert.equal(classifyLocally('predict', 'Current is lower on the other side of the resistor.'), 'uses-current');
+  assert.equal(classifyLocally('predict', 'Resistors do not eat current; both meters match.'), 'same-path');
+  assert.equal(
+    classifyLocally('transfer', 'The amperage stays identical at both meters since there are no branches.'),
+    'same-path',
+  );
+});
+
+test('open-stage paraphrases and contradictions', () => {
+  assert.equal(
+    classifyLocally('open', 'Current stopped flowing when the loop became incomplete.'),
+    'open-no-current',
+  );
+  assert.equal(
+    classifyLocally('open', 'No current, but both meters still read 0.2 amps.'),
+    'unclear',
+  );
+});
+
+test('very short ambiguous answers remain unclear', () => {
+  assert.equal(classifyLocally('predict', 'A'), 'unclear');
+  assert.equal(classifyLocally('transfer', 'Same'), 'unclear');
+});
+
+test('full synthetic benchmark expects match classifier output', () => {
   const report = evaluateBenchmark();
   assert.equal(report.total, BENCHMARK_CASES.length);
   assert.ok(report.total >= 35);
+  for (const item of BENCHMARK_CASES) {
+    const predicted = classifyLocally(item.stage, item.answer);
+    assert.equal(
+      predicted,
+      item.expected,
+      `${item.id}: got ${predicted}, expected ${item.expected}`,
+    );
+  }
+  assert.equal(report.mismatches.length, 0);
 });
