@@ -24,8 +24,10 @@ No npm test script is defined; tests use Node’s built-in `node:test` runner. *
 | `exploration.test.mjs` | 4 | Exploration context window; diagram geometry bounds; tree airway vs literal tree; curved path parsing | Commit `2268873` (2026-09-21) |
 | `grading.test.mjs` | 13 | Stage allowlists; negation/conflict; open-stage rules; false-positive regressions; **all 44 dev cases match expected** | `3e73bba`, `ffcd051` (2026-12-17) |
 | `session-start.test.mjs` | 8 | Session startup lock: concurrency, release, stale attempt, privacy-pending, error cleanup | `public/session-start-gate.mjs` |
+| `practice-grading.test.mjs` | 12 | `pickAnswer`, negation/hedge ambiguity, `resolveCoachChoice`, `interpretCoachGradingPayload` | `public/practice-grading.mjs` |
+| `coach-practice.test.mjs` | 6 | Coach grading branch (mocked JSON): questions, malformed/out-of-range, authority split | same + `coachPractice` pattern |
 
-**Total automated tests:** 31 (sum of above).
+**Total automated tests:** 49 (sum of above).
 
 **Not covered by automated tests in repo:**
 
@@ -125,7 +127,7 @@ This is **orthogonal** to Circuit Lab misconception labels in `grading.mjs`.
 **Remaining limitations (supported by held-out):**
 
 - Informal vocabulary (`gauges agree`, `charge gets used`, `flow ceases`, `electrons flow`) often maps to `unclear`.
-- Division B **multiple-choice** path (`pickAnswer`, `/api/coach`) has **no** automated benchmark in repo.
+- Division B **multiple-choice** path: `practice-grading.test.mjs`, `coach-practice.test.mjs` (no full HTTP e2e).
 - Production may use DeepSeek labels when `useAi` is true regardless of local abstention.
 
 ---

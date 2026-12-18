@@ -43,13 +43,8 @@ export const eventGroups = groups.map(([group, entries]) => ({
 
 export const practiceLessons = new Map(eventGroups.flatMap(({lessons}) => lessons.map(lesson => [lesson.id, lesson])));
 
-export function pickAnswer(text, choices) {
-  const input = text.trim().toLowerCase();
-  const letter = /^(?:option |answer(?: is)? |i choose )?([abc])(?:[.)!](?:\s|$)|\s+(?:because|since|as)\b|$)/i.exec(input);
-  if (letter) return letter[1].charCodeAt(0) - 97;
-  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const normalized = normalize(input);
-  const matches = choices.map(normalize).map((choice, index) => ({choice,index}))
-    .filter(({choice}) => normalized === choice || (choice.length > 4 && ` ${normalized} `.includes(` ${choice} `)));
-  return matches.length === 1 ? matches[0].index : -1;
-}
+export {
+  pickAnswer,
+  resolveCoachChoice,
+  isExplanatoryRequest,
+} from './practice-grading.mjs';
