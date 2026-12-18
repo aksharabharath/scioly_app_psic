@@ -23,8 +23,9 @@ No npm test script is defined; tests use Node’s built-in `node:test` runner. *
 | `privacy.test.mjs` | 3 | Concurrent privacy acknowledgement promises; close/reset behavior on `createPrivacyGate()` | `public/privacy-gate.mjs` |
 | `exploration.test.mjs` | 4 | Exploration context window; diagram geometry bounds; tree airway vs literal tree; curved path parsing | Commit `2268873` (2026-09-21) |
 | `grading.test.mjs` | 13 | Stage allowlists; negation/conflict; open-stage rules; false-positive regressions; **all 44 dev cases match expected** | `3e73bba`, `ffcd051` (2026-12-17) |
+| `session-start.test.mjs` | 8 | Session startup lock: concurrency, release, stale attempt, privacy-pending, error cleanup | `public/session-start-gate.mjs` |
 
-**Total automated tests:** 23 (sum of above).
+**Total automated tests:** 31 (sum of above).
 
 **Not covered by automated tests in repo:**
 
@@ -47,7 +48,7 @@ No npm test script is defined; tests use Node’s built-in `node:test` runner. *
 
 **Tests:** `access.test.mjs`, `privacy.test.mjs`.
 
-**Known follow-up from review (not necessarily fixed in repo):** concurrent `startSession()` after privacy gate may need earlier `requestingMic` lock — **[TEAM INPUT NEEDED — confirm status in `public/app.js`]**.
+**Session startup concurrency:** `public/session-start-gate.mjs` + `session-start.test.mjs`; `startSession()` acquires the lock before `requestPrivacyAcknowledgement()`.
 
 ---
 

@@ -15,6 +15,9 @@ import {
   requestPrivacyAcknowledgement,
   resetPrivacyAcknowledgement,
 } from './privacy.js';
+import {createSessionStartGate} from './session-start-gate.mjs';
+
+const sessionStartGate = createSessionStartGate();
 
 const $ = id => document.getElementById(id);
 const answer = $('answer');
@@ -51,6 +54,19 @@ let active = false;
 let signedInUser = null;
 let accountGeneration = 0;
 let requestingMic = false;
+
+function invalidateSessionStartup() {
+  sessionStartGate.reset();
+  requestingMic = false;
+}
+
+function sessionStartupStillValid(attemptId, epoch, generation) {
+  return (
+    sessionStartGate.isCurrent(attemptId, epoch) &&
+    generation === accountGeneration &&
+    Boolean(signedInUser)
+  );
+}
 let aiAvailable = false;
 let started = false;
 let audio = true;
@@ -453,7 +469,7 @@ function handleHelp(text) {
 
 function selectLesson(id, lesson, illustration) {
   if (!signedInUser) return account.showAccount(lesson, illustration);
-  if (active || requestingMic) return;
+  if (active || sessionStartGate.isLocked()) return;
   interrupt();
   started = false;
   lessonId = id;
@@ -724,35 +740,50 @@ function drawReview(controls) {
 }
 
 async function startSession(next = false) {
-  if (!signedInUser || requestingMic) return;
-  if (!(await requestPrivacyAcknowledgement())) return;
+  if (!signedInUser) return;
+  const acquired = sessionStartGate.tryAcquire();
+  if (!acquired.acquired) return;
+  const {attemptId, epoch} = acquired;
   const generation = accountGeneration;
-  interrupt();
-  const wake = hostedVoice.wake();
+
   requestingMic = true;
   $('session').disabled = true;
-  $('feedback').textContent = 'Waiting for microphone permission…';
+
+  let micReady = false;
+  const canTouchUi = () => sessionStartupStillValid(attemptId, epoch, generation);
   try {
+    if (!(await requestPrivacyAcknowledgement())) return;
+    if (!canTouchUi()) return;
+
+    interrupt();
+    const wake = hostedVoice.wake();
+    $('feedback').textContent = 'Waiting for microphone permission…';
+
     await configReady;
-    if (generation !== accountGeneration) return;
+    if (!canTouchUi()) return;
     if (recorderAvailable) await recorder.open();
     else {
       const stream = await navigator.mediaDevices.getUserMedia({audio:true});
       stream.getTracks().forEach(track => track.stop());
     }
     await wake;
+    if (!canTouchUi()) return;
+    micReady = true;
   } catch (error) {
-    if (generation === accountGeneration) {
+    if (canTouchUi()) {
       $('feedback').textContent = error.name === 'NotAllowedError' ? 'Allow microphone access in site settings.' : 'Could not start the microphone. Check your input device and try again.';
     }
     return;
   } finally {
-    if (generation === accountGeneration) {
-      requestingMic = false;
+    const ownedUi = canTouchUi();
+    if (sessionStartGate.release(attemptId)) {
+      requestingMic = sessionStartGate.isLocked();
+    }
+    if (ownedUi && !micReady && generation === accountGeneration && !active) {
       $('session').disabled = false;
     }
   }
-  if (generation !== accountGeneration || !signedInUser) return;
+  if (!micReady || generation !== accountGeneration || !signedInUser) return;
   muted = false;
   active = started = true;
   const lesson = practiceLessons.get(lessonId);
@@ -1035,7 +1066,7 @@ function applyPresentation(proposal, updateScene = false) {
 function showDashboard() {
   hideExploration();
   accountGeneration += 1;
-  requestingMic = false;
+  invalidateSessionStartup();
   active = false;
   voice.stop();
   interrupt();
@@ -1097,6 +1128,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => {
   active = false;
   accountGeneration++;
+  invalidateSessionStartup();
   voice.stop();
   interrupt();
 });
@@ -1108,7 +1140,7 @@ const account = setupAccount(({username, progress}, pendingLesson) => {
     signedInUser = username;
     $('last-heard').textContent = '';
     accountGeneration += 1;
-    requestingMic = false;
+    invalidateSessionStartup();
     aiAvailable = recorderAvailable = hostedSpeechAvailable = false;
     active = false;
     voice.stop();
