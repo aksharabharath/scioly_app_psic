@@ -47,7 +47,7 @@ const OPEN_PATH_PATTERNS = [
 ];
 
 const SERIES_PATH_REASON_PATTERNS = [
-  /\b(?:one|single)\s+(?:closed\s+)?(?:path|loop)\b/i,
+  /\b(?:one|single)\s+(?:(?:closed|continuous|complete|unbroken)\s+)?(?:path|loop)\b/i,
   /\b(?:no|without)\s+(?:any\s+)?branches?\b/i,
 ];
 

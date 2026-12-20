@@ -1,5 +1,4 @@
 import { eventGroups } from './olympiad.js';
-import { isTestDriveLesson } from './test-drive.mjs';
 
 const scenes = {
   'anatomy-and-physiology-b': '<path d="M160 25v26m0 0-19 19m19-19 19 19"/><path d="M151 54c-20-16-44-3-49 24-5 25 7 42 28 35 15-5 23-23 24-43m15-16c20-16 44-3 49 24 5 25-7 42-28 35-15-5-23-23-24-43" fill="#7cc8b7"/><path d="m143 62-14 14 15 11-13 17m46-42 14 14-15 11 13 17" stroke="#f2ad88"/><circle cx="119" cy="94" r="3" fill="#f4d381"/><circle cx="204" cy="91" r="3" fill="#f4d381"/>',
@@ -95,13 +94,164 @@ function progressOverview(completedCount, practicedCount, nextLesson) {
     action.type = 'button';
     action.setAttribute('aria-label', `Open ${nextLesson.event}: ${nextLesson.title}`);
     action.append(node('span', `${nextLesson.event} · ${nextLesson.title}`, 'resume-title'), node('span', '→', 'resume-arrow'));
-    action.addEventListener('click', () => nextLesson.open(nextLesson.id));
+    action.addEventListener('click', () => { void nextLesson.open(nextLesson.id, nextLesson); });
     next.append(action);
   } else {
     next.append(node('span', 'ALL LESSONS COMPLETE', 'next-label'), node('strong', 'A full notebook. Nicely done.', 'all-done'));
   }
   head.append(copy, next);
   return head;
+}
+
+export function lessonAvailabilityMeta(lessonId) {
+  if (lessonId === 'series') {
+    return {
+      badge: 'Guest Interactive Demo',
+      statusClass: 'lesson-availability is-guest-demo',
+      featured: true,
+      footnote: '',
+    };
+  }
+  if (lessonId === 'switches') {
+    return {
+      badge: 'Interactive Lab · Sign-in Required',
+      statusClass: 'lesson-availability is-interactive-lab',
+      featured: false,
+      footnote: '',
+    };
+  }
+  const footnote = lessonId === 'circuit-lab-b'
+    ? 'Illustrated parallel practice — not a live circuit simulation.'
+    : '';
+  return {
+    badge: 'Guided Practice · Sign-in Required',
+    statusClass: 'lesson-availability is-guided-practice',
+    featured: false,
+    footnote,
+  };
+}
+
+function appendCatalogSections(container, { mode, progress, openLesson, onGuestCircuit, onSignInLesson } = {}) {
+  const done = mode === 'authenticated'
+    ? new Set([
+      ...(progress?.completedLessons || []),
+      ...(progress?.seriesApplied ? ['series'] : []),
+      ...(progress?.switchApplied ? ['switches'] : []),
+    ])
+    : new Set();
+
+  dashboardGroups.forEach(({ group, lessons }, groupIndex) => {
+    const section = node('section', '', 'event-section');
+    section.setAttribute('aria-labelledby', `event-group-${groupIndex}-title`);
+    const heading = node('div', '', 'event-heading');
+    const headingText = node('h2', group);
+    headingText.id = `event-group-${groupIndex}-title`;
+    heading.append(headingText, node('span', `${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}`, 'event-count'));
+    const cards = node('div', '', 'lesson-grid');
+    lessons.forEach((lesson, lessonIndex) => {
+      const complete = done.has(lesson.id);
+      const availability = lessonAvailabilityMeta(lesson.id);
+      const cardClasses = ['lesson-card'];
+      if (complete) cardClasses.push('is-complete');
+      if (availability.featured) cardClasses.push('is-guest-featured');
+      const card = node('button', '', cardClasses.join(' '));
+      card.type = 'button';
+      card.dataset.lessonId = lesson.id;
+      const cover = node('span', '', 'lesson-cover');
+      if (availability.featured && mode === 'public') {
+        const chip = node('span', 'Guest demo', 'catalog-feature-chip');
+        cover.append(chip);
+      }
+      cover.insertAdjacentHTML('beforeend', art(lesson, groupIndex, lessonIndex));
+      const content = node('span', '', 'lesson-content');
+      content.append(
+        node('span', lesson.event, 'lesson-event'),
+        node('strong', lesson.title, 'lesson-title'),
+        node('span', lesson.setup, 'lesson-summary'),
+      );
+      if (availability.footnote) {
+        content.append(node('span', availability.footnote, 'lesson-footnote'));
+      }
+      const status = node('span', availability.badge, availability.statusClass);
+      if (mode === 'authenticated') {
+        status.textContent = complete ? 'Completed' : 'Explore lesson';
+        status.className = complete ? 'lesson-status is-done' : 'lesson-status';
+      }
+      content.append(status);
+      card.append(cover, content);
+      card.addEventListener('click', () => {
+        const illustration = () => art(lesson, groupIndex, 'preview');
+        if (mode === 'public') {
+          if (lesson.id === 'series') onGuestCircuit?.();
+          else onSignInLesson?.(lesson, illustration);
+          return;
+        }
+        openLesson(lesson.id, lesson, illustration);
+      });
+      cards.append(card);
+    });
+    section.append(heading, cards);
+    container.append(section);
+  });
+}
+
+import {
+  landingHeroIntroHtml,
+  hostNoticeText,
+  landingNoteText,
+  publicCatalogIntro,
+} from './guest-copy.mjs';
+
+export { publicCatalogIntro };
+
+/** Public homepage: hero + browse-only catalog (no Field Notebook or progress). */
+export function drawSignedOutHome(container, handlers = {}) {
+  const template = document.getElementById('landing-signed-out');
+  if (!template) {
+    container.replaceChildren();
+    return;
+  }
+  const guestOnlyHost = Boolean(handlers.guestOnlyHost);
+  const root = node('div', '', 'public-home');
+  const welcome = template.content.firstElementChild.cloneNode(true);
+  welcome.querySelector('[data-action="guest-circuit"]')?.addEventListener('click', () => handlers.onGuestCircuit?.());
+  const signIn = welcome.querySelector('[data-action="sign-in"]');
+  const createAccount = welcome.querySelector('[data-action="create-account"]');
+  if (guestOnlyHost) {
+    signIn?.setAttribute('hidden', '');
+    createAccount?.setAttribute('hidden', '');
+  } else {
+    signIn?.addEventListener('click', () => handlers.onSignIn?.());
+    createAccount?.addEventListener('click', () => handlers.onCreateAccount?.());
+  }
+  const intro = welcome.querySelector('.landing-hero-intro');
+  if (intro) intro.innerHTML = landingHeroIntroHtml(guestOnlyHost);
+  const hostNotice = welcome.querySelector('.landing-host-notice');
+  if (hostNotice) {
+    hostNotice.hidden = !guestOnlyHost;
+    if (guestOnlyHost) hostNotice.textContent = hostNoticeText(true);
+  }
+  const landingNote = welcome.querySelector('.landing-note');
+  if (landingNote) landingNote.textContent = landingNoteText(guestOnlyHost);
+  welcome.querySelector('[data-action="privacy"]')?.addEventListener('click', () => handlers.onPrivacy?.());
+
+  const catalog = node('section', '', 'public-catalog');
+  catalog.setAttribute('aria-labelledby', 'public-catalog-title');
+  const catalogHead = node('header', '', 'public-catalog-head');
+  const catalogTitle = node('h2', 'Explore Division B events', 'public-catalog-title');
+  catalogTitle.id = 'public-catalog-title';
+  catalogHead.append(
+    catalogTitle,
+    node('p', publicCatalogIntro(guestOnlyHost), 'public-catalog-intro'),
+  );
+  catalog.append(catalogHead);
+  root.append(welcome, catalog);
+  container.replaceChildren(root);
+  appendCatalogSections(catalog, {
+    mode: 'public',
+    onGuestCircuit: handlers.onGuestCircuit,
+    onSignInLesson: handlers.onSignInLesson,
+  });
 }
 
 export function drawDashboard(container, progress, openLesson) {
@@ -111,45 +261,7 @@ export function drawDashboard(container, progress, openLesson) {
   const completed = allLessons.filter(({ id }) => done.has(id));
   const practiced = new Set(completed.map(({ event }) => event)).size;
   const next = allLessons.find(({ id }) => !done.has(id));
-  const overview = !progress ? document.getElementById("welcome").content.firstElementChild.cloneNode(true) : progressOverview(completed.length, practiced, next ? { ...next, open: openLesson } : null);
+  const overview = progressOverview(completed.length, practiced, next ? { ...next, open: openLesson } : null);
   container.replaceChildren(overview);
-
-  dashboardGroups.forEach(({ group, lessons }, groupIndex) => {
-    const section = node('section', '', 'event-section');
-    if (!progress) {
-      const jump = node('a', ['Life science', 'Earth & space', 'Physics & chemistry', 'Engineering', 'Inquiry'][groupIndex] || group);
-      section.id = 'topic-' + groupIndex;
-      jump.href = '#' + section.id;
-      overview.querySelector('nav').append(jump);
-    }
-    section.setAttribute('aria-labelledby' , `event-group-${groupIndex}-title`);
-    const heading = node('div', '', 'event-heading');
-    const headingText = node('h2', group);
-    headingText.id = `event-group-${groupIndex}-title`;
-    heading.append(headingText, node('span', `${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}`, 'event-count'));
-    const cards = node('div', '', 'lesson-grid');
-    lessons.forEach((lesson, lessonIndex) => {
-      const complete = done.has(lesson.id);
-      const card = node('button', '', `lesson-card${complete ? ' is-complete' : ''}`);
-      card.type = 'button';
-      card.dataset.lessonId = lesson.id;
-      const cover = node('span', '', 'lesson-cover');
-      cover.innerHTML = art(lesson, groupIndex, lessonIndex);
-      if (isTestDriveLesson(lesson)) {
-        cover.prepend(node('span', 'Test drive', 'test-drive-chip'));
-      }
-      const content = node('span', '', 'lesson-content');
-      content.append(
-        node('span', lesson.event, 'lesson-event'),
-        node('strong', lesson.title, 'lesson-title'),
-        node('span', lesson.setup, 'lesson-summary'),
-        node('span', complete ? 'Completed' : 'Explore lesson', complete ? 'lesson-status is-done' : 'lesson-status'),
-      );
-      card.append(cover, content);
-      card.addEventListener('click', () => openLesson(lesson.id, lesson, () => art(lesson, groupIndex, "preview")));
-      cards.append(card);
-    });
-    section.append(heading, cards);
-    container.append(section);
-  });
+  appendCatalogSections(container, { mode: 'authenticated', progress, openLesson });
 }

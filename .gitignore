@@ -1,3 +1,4 @@
+node_modules/
 .data/
 .env
 .env.*
@@ -9,3 +10,5 @@
 
 # Local-only participant notes and sensitive research records (see docs/research/PRIVATE_RESEARCH_GUIDE.md)
 docs/research/private/
+.vercel
+.env*

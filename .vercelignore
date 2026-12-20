@@ -1,0 +1,9 @@
+# Full local server (SQLite accounts, transcribe, static) — not deployed to Vercel.
+server.mjs
+accounts.mjs
+transcribe.mjs
+.data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+guest-navigation.playwright.mjs

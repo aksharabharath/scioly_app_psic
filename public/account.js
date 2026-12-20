@@ -1,4 +1,14 @@
-export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) {
+import {
+  probeAccountApi,
+  signedOutAccountForGuestOnlyHost,
+} from './host-capability.mjs';
+
+export function setupAccount(onChange, {
+  onTestDrive,
+  onTestDriveEligible,
+  beforeRegister,
+  onBootstrapError,
+} = {}) {
   const $ = id => document.getElementById(id);
   const dialog = $('account-dialog');
   const form = $('account-form');
@@ -17,6 +27,7 @@ export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) 
   let registrationOpen = false;
   let busy = false;
   let revision = 0;
+  let guestOnlyHost = false;
 
   async function request(path, method = 'GET', body) {
     const options = {method};
@@ -37,7 +48,11 @@ export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) 
     fields.hidden = signedIn;
     submit.hidden = signedIn;
     mode.hidden = signedIn || !registrationOpen;
-    $('account-help').textContent = registrationOpen ? 'Sign in to practice and save your progress.' : 'Use your existing account. Ask your coach if you need one.';
+    if (!signedIn && pendingLessonDetail) {
+      $('account-help').textContent = `Sign in to open ${pendingLessonDetail.event} · ${pendingLessonDetail.title}. Your progress saves after you start.`;
+    } else {
+      $('account-help').textContent = registrationOpen ? 'Sign in to practice and save your progress.' : 'Use your existing account. Ask your coach if you need one.';
+    }
     signout.hidden = !signedIn;
     const showTestDrive = Boolean(pendingLesson && onTestDriveEligible?.(pendingLesson) && !signedIn);
     if (testDrive) testDrive.hidden = !showTestDrive;
@@ -52,11 +67,12 @@ export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) 
     submit.disabled = mode.disabled = signout.disabled = busy;
   }
 
-  function update(result) {
+  function update(result, meta = {}) {
+    if (typeof meta.guestOnlyHost === 'boolean') guestOnlyHost = meta.guestOnlyHost;
     if (typeof result.registrationOpen === 'boolean') registrationOpen = result.registrationOpen;
     account = result;
     render();
-    onChange(account, account.username && pendingLesson);
+    onChange(account, account.username && pendingLesson, meta);
     if (account.username) pendingLesson = undefined;
   }
 
@@ -81,8 +97,11 @@ export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) 
   }
 
   let pendingLesson;
-  function showAccount(lesson, illustration) {
+  let pendingLessonDetail;
+  function showAccount(lesson, illustration, {creating: startCreating = false} = {}) {
+    if (guestOnlyHost && !lesson) return;
     pendingLesson = lesson?.id;
+    pendingLessonDetail = lesson;
     const preview = $('lesson-preview');
     preview.hidden = !lesson;
     preview.replaceChildren();
@@ -94,14 +113,23 @@ export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) 
       detail.textContent = lesson.setup;
       preview.append(title, detail);
     }
-    creating = false;
+    creating = Boolean(startCreating);
     form.reset();
     render();
     dialog.showModal();
     if (!account.username) username.focus();
   }
-  open.addEventListener('click', () => showAccount());
-  dialog.addEventListener('close', () => { pendingLesson = undefined; });
+  function showCreateAccount() {
+    showAccount(undefined, undefined, {creating: true});
+  }
+  open.addEventListener('click', () => {
+    if (guestOnlyHost) return;
+    showAccount();
+  });
+  dialog.addEventListener('close', () => {
+    pendingLesson = undefined;
+    pendingLessonDetail = undefined;
+  });
   $('account-close').addEventListener('click', () => dialog.close());
   testDrive?.addEventListener('click', () => {
     if (!pendingLesson || !onTestDriveEligible?.(pendingLesson)) return;
@@ -118,16 +146,35 @@ export function setupAccount(onChange, {onTestDrive, onTestDriveEligible} = {}) 
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    changeAccount(creating ? '/register' : '/login', {username:username.value.trim(), password:password.value});
+    void (async () => {
+      if (creating && beforeRegister && !(await beforeRegister())) return;
+      changeAccount(creating ? '/register' : '/login', {username:username.value.trim(), password:password.value});
+    })();
   });
   signout.addEventListener('click', () => changeAccount('/logout'));
 
-  request('').then(result => {
-    if (!revision) update(result);
-  }).catch(() => {});
+  async function runBootstrap() {
+    const probe = await probeAccountApi();
+    if (probe.kind === 'guest-only') {
+      if (!revision) {
+        update(signedOutAccountForGuestOnlyHost(), { guestOnlyHost: true, bootstrap: true });
+      }
+      return;
+    }
+    if (probe.kind === 'unavailable') {
+      onBootstrapError?.(probe.message);
+      return;
+    }
+    if (!revision) update(probe.account, { guestOnlyHost: false, bootstrap: true });
+  }
+
+  void runBootstrap();
 
   return {
     showAccount,
+    showCreateAccount,
+    isGuestOnlyHost: () => guestOnlyHost,
+    retryBootstrap: runBootstrap,
     async saveProgress(progress) {
       if (!account.username || busy) return;
       const version = revision;

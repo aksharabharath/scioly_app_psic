@@ -4,28 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171725">
-  <title>Science Olympiad Lab · Jr. Explorer</title>
+  <meta name="description" content="Pip — Science Olympiad Learning Coach. Division B practice with guided lessons and an interactive Circuit Lab demo.">
+  <title>Pip — Science Olympiad Learning Coach</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/dashboard.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
 <main>
-  <header class="masthead"><strong>JR. EXPLORER</strong><div><span>SCIENCE OLYMPIAD PRACTICE</span><button id="privacy-open" type="button">Privacy &amp; Safety</button><button id="account-open" type="button">Sign in</button></div></header>
-  <h1>Science Olympiad Lab</h1>
+  <header class="masthead">
+    <div class="masthead-brand">
+      <span class="masthead-wordmark">Pip</span>
+      <p class="masthead-tag">Science Olympiad Learning Coach</p>
+    </div>
+    <div class="masthead-actions">
+      <button id="privacy-open" type="button">Privacy &amp; Safety</button>
+      <button id="account-open" type="button">Sign in</button>
+    </div>
+  </header>
+  <h1>Pip</h1>
+  <p class="intro" id="page-intro">Science Olympiad Learning Coach — practice for Division B with Pip beside you.</p>
   <div id="dashboard" hidden></div>
   <section id="lab" class="lab" aria-label="Science Olympiad Lab" hidden>
     <header class="lab-bar">
-      <div><span class="dot" aria-hidden="true"></span><button id="all-lessons" type="button">← All lessons</button><strong id="lesson-event-title"></strong></div>
+      <div><span class="dot" aria-hidden="true"></span><button id="all-lessons" type="button">← Back</button><strong id="lesson-event-title"></strong></div>
       <button type="button" id="session" class="primary">Start session</button>
     </header>
-    <p id="test-drive-banner" class="test-drive-banner" role="status" hidden>Test drive — tap answers only. Progress is not saved. Sign in to keep your notebook and use voice.</p>
+    <p id="test-drive-banner" class="test-drive-banner" role="status" hidden><span id="test-drive-banner-text">Guest demo — Series Circuits only. Nothing is saved to an account.</span> <button type="button" id="guest-sign-in" class="guest-inline-sign-in">Sign in</button> <span id="test-drive-banner-suffix">for all lessons, voice, and progress.</span></p>
+    <div class="lab-body">
     <div class="workspace">
       <section class="panel experiment" aria-labelledby="scene-title">
         <div id="explore" hidden></div>
         <div id="lesson-view">
         <h2 id="scene-title">Where is the current higher?</h2>
         <p id="scene-detail" class="muted">Compare A before the 20 Ω resistor with B just after it.</p>
+        <p id="circuit-guest-hint" class="circuit-guest-hint" hidden></p>
+        <p id="circuit-reading" class="circuit-reading" aria-live="polite" hidden></p>
         <div id="diagram-frame">
           <div id="diagram"></div>
           <div id="pip-cue" hidden aria-hidden="true">Pip</div>
@@ -44,17 +58,25 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="sound" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
           </button>
         </div>
-        <div class="tutor-line"><div><strong>Pip</strong> <small>Tutor</small></div><span id="status" class="badge">Ready</span></div>
-        <div id="caption-box">
-          <div class="caption-label" id="caption-label">TUTOR CAPTION</div>
-          <p id="caption" role="status">Start a session, then speak when Pip finishes.</p>
+        <div class="tutor-line"><div><strong>Pip</strong> <small>Tutor</small></div><span id="status" class="badge" aria-live="polite">Ready</span></div>
+        <div id="tutor-prompt-box" class="tutor-prompt-box">
+          <div class="caption-label" id="caption-label">What to do</div>
+          <p id="caption" class="tutor-prompt-text" role="status" aria-live="polite">Start a session, then speak when Pip finishes.</p>
         </div>
+        <div id="student-explanation-block" class="dialogue-block student-explanation-block" hidden>
+          <h3 class="dialogue-heading" id="student-explanation-heading">Your explanation</h3>
+          <p id="student-explanation-text" class="dialogue-body"></p>
+        </div>
+        <div id="pip-feedback-block" class="dialogue-block pip-feedback-block" hidden>
+          <h3 class="dialogue-heading" id="pip-feedback-heading">Pip&rsquo;s feedback</h3>
+          <p id="pip-feedback-text" class="dialogue-body" role="status" aria-live="polite"></p>
+        </div>
+        <p id="feedback" class="interpretation-note" role="status" aria-live="polite"></p>
         <div id="input-level" hidden><span id="device"></span><meter id="level" aria-label="Mic level" min="0" max="1" value="0"></meter></div>
-        <p id="last-heard" class="muted" role="status"></p>
-        <p id="feedback" class="muted" role="status"></p>
+        <p id="last-heard" class="muted legacy-heard" hidden aria-hidden="true"></p>
       </aside>
     </div>
-    <form id="turn" class="turn">
+    <form id="turn" class="turn" aria-label="Explain your reasoning">
       <div class="voice-controls">
         <button type="button" id="mic" aria-pressed="false" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/><path class="slash" d="M2 2l20 20"/></svg>
@@ -62,18 +84,29 @@
         </button>
         <button type="button" id="replay" disabled>Replay</button>
       </div>
-      <input id="answer" aria-label="Ask Pip" name="answer" maxlength="500" autocomplete="off" placeholder="Answer or ask Pip to draw something" disabled>
+      <label id="answer-label" class="answer-label" for="answer">Your explanation</label>
+      <textarea id="answer" name="answer" maxlength="500" autocomplete="off" rows="4" placeholder="Answer or ask Pip to draw something" disabled aria-describedby="answer-hint"></textarea>
+      <p id="answer-hint" class="answer-hint">Press Send when finished. Use Enter for a new line.</p>
       <button type="button" id="captions" aria-pressed="true">Captions</button>
-      <button type="submit" id="send" class="primary" disabled>Send</button>
+      <button type="submit" id="send" class="primary send-explanation" disabled>Send explanation</button>
     </form>
+    </div>
   </section>
-  <template id="welcome">
-    <section class="welcome">
+  <template id="landing-signed-out">
+    <section class="welcome landing-signed-out" aria-label="Pip public homepage">
       <div>
-        <strong>2027 DIVISION B &nbsp; / &nbsp; 23 EVENTS</strong>
-        <h2>What do you predict?</h2>
-        <p>Trace a raindrop, investigate an outbreak or change a circuit. Tell Pip what you think will happen, explore the evidence together, then try a new case on your own.</p>
-        <nav aria-label="Lesson categories"></nav>
+        <strong>2027 Division B · 23 events</strong>
+        <h2>Pip</h2>
+        <p class="landing-tagline">Science Olympiad Learning Coach</p>
+        <p class="landing-hero-intro">Practice Division B with a tutor beside you — guided lessons, saved progress, and optional voice after you sign in. New here? Try the interactive <strong>Series Circuits</strong> lab first with no account.</p>
+        <div class="landing-actions">
+          <button type="button" class="primary landing-cta" data-action="guest-circuit">Try Circuit Lab (guest)</button>
+          <button type="button" class="primary landing-sign-in" data-action="sign-in">Sign in</button>
+          <button type="button" class="landing-secondary" data-action="create-account">Create account</button>
+        </div>
+        <p class="landing-privacy"><button type="button" data-action="privacy">Privacy &amp; Safety</button></p>
+        <p class="landing-host-notice" hidden></p>
+        <p class="landing-note">Guest demo: Series Circuits only. Nothing is saved to your account. Meter readings are calculated by Pip’s code; explanation checking may use optional AI when the server is configured.</p>
       </div>
       <div class="pip-portrait" aria-hidden="true"><img src="/pip-character.png" alt=""></div>
     </section>
@@ -87,8 +120,8 @@
   <form id="account-form">
     <div class="account-heading"><h2 id="account-title">Sign in</h2><button type="button" id="account-close">Close</button></div>
     <div id="lesson-preview" hidden></div>
-    <button type="button" id="account-test-drive" class="primary account-test-drive" hidden>Take for test drive</button>
-    <p id="account-test-drive-note" class="account-test-drive-note" hidden>No account needed. Tap-to-answer practice for this lesson only.</p>
+    <button type="button" id="account-test-drive" class="primary account-test-drive" hidden>Try Series Circuits (guest)</button>
+    <p id="account-test-drive-note" class="account-test-drive-note" hidden>No account needed. Interactive Circuit Lab demo only — progress is not saved.</p>
     <div id="account-fields">
       <p id="account-help">Sign in to practice and save your progress.</p>
       <label for="username">Username</label>
@@ -110,7 +143,9 @@
     <button type="button" id="privacy-close">Close</button>
   </div>
   <div class="privacy-body" tabindex="-1">
-    <p id="privacy-intro">Science Olympiad Lab (Pip) is a practice tool. Please read this notice before using voice or AI features.</p>
+    <p id="privacy-intro"><strong>Pip — Science Olympiad Learning Coach</strong> is a practice tool. Please read this notice before using voice or AI features.</p>
+    <h3>Guest Circuit Lab (no account)</h3>
+    <p>Without signing in you may use the <strong>Series Circuits</strong> guest demo only. Guest text you submit for explanation checking may be sent to <strong>Fireworks/DeepSeek</strong> when the server is configured — otherwise Pip uses local rules. Guest sessions are <strong>not</strong> saved to the account database. Voice and Deepgram features are off in guest mode; type your answers instead.</p>
     <h3>Data stored by this application</h3>
     <p>On the server’s local SQLite database, the app stores:</p>
     <ul>
@@ -153,21 +188,33 @@
 </dialog>
 <dialog id="test-drive-dialog" aria-labelledby="test-drive-title" aria-describedby="test-drive-intro">
   <div class="privacy-heading">
-    <h2 id="test-drive-title">Test drive notice</h2>
+    <h2 id="test-drive-title">Guest Circuit Lab notice</h2>
     <button type="button" id="test-drive-close">Close</button>
   </div>
   <div class="privacy-body">
-    <p id="test-drive-intro">You are trying one lesson without signing in. Your answers are not saved to an account.</p>
+    <p id="test-drive-intro">You are exploring <strong>Series Circuits</strong> without signing in. Nothing is saved to an account.</p>
     <ul>
-      <li>Use the on-screen choices (A, B, C). Voice and microphone are off in test drive.</li>
-      <li>Optional <strong>Ask for a hint</strong> may send your question to the coach AI when the server allows it.</li>
+      <li><strong>Guest mode is text-only:</strong> type your prediction and reasoning in the box below and press Send. Microphone and hosted voice are not used in this demo.</li>
+      <li><strong>Meter readings (A)</strong> come from Pip’s physics code. <strong>Interpretation</strong> of your explanation may use AI when enabled, or local rules when it is not.</li>
       <li>Do not enter your name or other personal information.</li>
-      <li>AI can be wrong — check important science with a coach or official sources.</li>
+      <li>AI can be wrong — verify science with a coach or official sources.</li>
     </ul>
   </div>
   <p class="privacy-ack-note">This is not parental consent or a privacy agreement for a full account.</p>
   <div class="actions privacy-actions">
-    <button type="button" id="test-drive-continue" class="primary">Continue test drive</button>
+    <button type="button" id="test-drive-continue" class="primary">Continue guest demo</button>
+  </div>
+</dialog>
+<dialog id="guest-only-lesson-dialog" aria-labelledby="guest-only-lesson-title">
+  <div class="privacy-heading">
+    <h2 id="guest-only-lesson-title">Sign-in not available here</h2>
+    <button type="button" id="guest-only-lesson-close">Close</button>
+  </div>
+  <div class="privacy-body">
+    <p id="guest-only-lesson-body"></p>
+  </div>
+  <div class="actions privacy-actions">
+    <button type="button" id="guest-only-lesson-guest" class="primary">Try Circuit Lab (guest)</button>
   </div>
 </dialog>
 </body>
