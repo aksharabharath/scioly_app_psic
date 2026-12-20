@@ -4,10 +4,34 @@ This document describes how Pip handles data for the **2027 Presidential Super I
 
 ## Summary for students and coaches
 
-- Use a **non-identifying username** and avoid personal information in prompts.
+- Pip runs in **two deployment modes**; data handling depends on which one you use (see below).
+- Use a **non-identifying username** on the full local server and avoid personal information in prompts.
 - **AI and voice features can be wrong**; verify science with coaches and official Science Olympiad materials.
 - Pip is **practice**, not an official score or a replacement for adult instruction.
-- The in-app **Privacy & Safety** dialog explains what is stored locally and what may be sent to external providers.
+- The in-app **Privacy & Safety** dialog and the separate **Guest Circuit Lab notice** explain what applies to each mode.
+
+## Two deployment modes
+
+### Vercel guest Circuit Lab (no account)
+
+Public demo hosts (for example `pipscioly.vercel.app`) serve static UI plus `/api/guest/config` and `/api/guest/diagnose` only:
+
+| Topic | Guest deployment |
+|-------|------------------|
+| Lessons | **Series Circuits** guest demo only; catalog previews for other events |
+| Accounts / SQLite | **Not available** — no sign-in, registration, or saved progress |
+| Input | **Text-only** — no microphone, Deepgram transcription, or hosted TTS |
+| Meter readings | Computed locally by Pip’s circuit code in the browser |
+| Explanation checking | **Local** `grading.mjs` rules by default; optional **Fireworks/DeepSeek** when `FIREWORKS_API_KEY` is set on Vercel |
+| Deepgram | **Not used** on this deployment |
+
+Guest explanation text **may** be sent to Fireworks when that key is configured; it is **not** implied that guest text is never transmitted externally.
+
+### Full local Node server (accounts and optional voice)
+
+When you run `node server.mjs` (or a equivalent full-stack host), Pip can use SQLite accounts, saved progress, `/api/coach`, explore routes, and optional Deepgram voice. **Those capabilities do not apply to the Vercel guest-only deployment.**
+
+See sections below for SQLite contents, Fireworks, and Deepgram on the full server.
 
 ## Architecture overview
 
@@ -130,7 +154,9 @@ Configure **provider-side budgets, alerts, and keys with least privilege** for a
 
 ## In-app disclosure
 
-Students see a **Privacy & Safety** button in the header and a first-use gate before **Start session** (microphone) for that page visit. Acknowledgement is kept in memory only and is **not** legal or parental consent.
+- **Privacy & Safety** (`#privacy-dialog` in `public/index.html`) — compares guest vs full-server handling (sections A–F).
+- **Guest Circuit Lab notice** (`#test-drive-dialog`) — short acknowledgement before the guest demo only; unchanged copy, separate from the general privacy dialog.
+- On the full server, a first-use gate may appear before **Start session** (microphone) for that page visit. Acknowledgement is kept in memory only and is **not** legal or parental consent.
 
 ## Operational checklist — public demos
 
@@ -167,3 +193,4 @@ Students see a **Privacy & Safety** button in the header and a first-use gate be
 | Date | Change |
 |------|--------|
 | 2026-12-17 | Initial safety documentation (PSIC Priority 1) |
+| 2026-12-20 | Split guest (Vercel) vs full local server in docs and in-app Privacy & Safety dialog |

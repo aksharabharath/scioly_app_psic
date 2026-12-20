@@ -143,42 +143,65 @@
     <button type="button" id="privacy-close">Close</button>
   </div>
   <div class="privacy-body" tabindex="-1">
-    <p id="privacy-intro"><strong>Pip — Science Olympiad Learning Coach</strong> is a practice tool. Please read this notice before using voice or AI features.</p>
-    <h3>Guest Circuit Lab (no account)</h3>
-    <p>Without signing in you may use the <strong>Series Circuits</strong> guest demo only. Guest text you submit for explanation checking may be sent to <strong>Fireworks/DeepSeek</strong> when the server is configured — otherwise Pip uses local rules. Guest sessions are <strong>not</strong> saved to the account database. Voice and Deepgram features are off in guest mode; type your answers instead.</p>
-    <h3>Data stored by this application</h3>
-    <p>On the server’s local SQLite database, the app stores:</p>
+    <p id="privacy-intro"><strong>Pip — Science Olympiad Learning Coach</strong> is a practice tool for Science Olympiad Division B. Pip is offered in <strong>two deployment modes</strong>; what is stored and what may be sent to outside services depends on which mode you are using.</p>
+
+    <h3 id="privacy-guest-heading">A. Vercel guest Circuit Lab (no account)</h3>
+    <p><strong>This section describes the public guest demo</strong> (for example at <code>pipscioly.vercel.app</code>).</p>
     <ul>
-      <li>Usernames</li>
-      <li>Salted password hashes (not plain-text passwords)</li>
-      <li>Hashed session tokens (in HTTP-only cookies)</li>
-      <li>Lesson completion and progress flags</li>
+      <li>Only the <strong>Series Circuits</strong> guest interactive demo is available. Other lessons are previews only.</li>
+      <li><strong>No sign-in, account creation, or saved account progress</strong> on this deployment.</li>
+      <li><strong>Text-only:</strong> type your explanation and press Send. Microphone, Deepgram transcription, and hosted voice are <strong>not</strong> used.</li>
+      <li><strong>Meter readings</strong> are calculated by Pip’s physics code in your browser—they are not read from an external service.</li>
+      <li><strong>Explanation checking</strong> uses Pip’s deterministic local grading rules unless optional <strong>Fireworks AI</strong> is configured on the server.</li>
+      <li>When Fireworks <strong>is</strong> enabled, text you submit for explanation checking and relevant lesson context may be sent to <strong>Fireworks/DeepSeek</strong> for interpretation.</li>
+      <li>This guest deployment does <strong>not</strong> use the SQLite account database.</li>
     </ul>
-    <h3>External AI and voice processing</h3>
-    <p>Depending on how your coach or demo host configured the server:</p>
+
+    <h3 id="privacy-fullserver-heading">B. Full local server only (accounts and voice)</h3>
+    <p><strong>This section applies only when you run the full Node server locally</strong> (or another host that serves accounts and voice APIs). It does <strong>not</strong> apply to the Vercel guest-only deployment above.</p>
+    <p>That version can, when configured:</p>
     <ul>
-      <li><strong>Fireworks AI</strong> — When configured, student answers and relevant lesson context can be sent to Fireworks for DeepSeek-generated tutoring, classification, or diagram coaching.</li>
-      <li><strong>Deepgram transcription</strong> — When configured, voice recordings from a lesson are sent to Deepgram to produce a transcript.</li>
-      <li><strong>Deepgram speech</strong> — When configured, Pip’s generated reply text is sent to Deepgram to create spoken audio.</li>
-      <li><strong>Browser speech recognition</strong> — If used as a fallback, audio may be processed by your browser’s own speech service.</li>
+      <li>Store <strong>usernames</strong> in SQLite.</li>
+      <li>Store <strong>salted password hashes</strong> (not plain-text passwords).</li>
+      <li>Store <strong>hashed session tokens</strong> in HTTP-only cookies.</li>
+      <li>Store <strong>lesson completion and progress flags</strong> in SQLite.</li>
+      <li>Use <strong>Fireworks/DeepSeek</strong> for tutoring, classification, or diagram coaching when an API key is set.</li>
+      <li>Send <strong>voice recordings</strong> to Deepgram for transcription when Deepgram is configured.</li>
+      <li>Send Pip’s <strong>generated reply text</strong> to Deepgram for speech synthesis when Deepgram is configured.</li>
+      <li>Use <strong>browser speech recognition</strong> as a fallback, which may process audio through your browser vendor’s service.</li>
     </ul>
-    <p>External providers handle submitted content under their own terms and privacy policies. This app does not control whether they retain or further process that data.</p>
-    <h3>What this application does not store</h3>
-    <p>Based on the current implementation, the SQLite account database does <strong>not</strong> persist student voice recordings, transcripts, model predictions, or tutoring conversation text. Some audio may stay temporarily in your browser tab’s memory for replay until you reload or sign out.</p>
-    <h3>Safe use</h3>
+
+    <h3 id="privacy-providers-heading">C. External providers</h3>
     <ul>
-      <li>Choose a <strong>non-identifying username</strong>.</li>
+      <li><strong>Fireworks</strong> receives answers and relevant lesson context only when the provider is configured and that feature is used (guest explanation checking or full-server tutoring).</li>
+      <li><strong>Deepgram</strong> receives audio or generated speech text only on the <strong>full local server</strong> when voice features are configured and used.</li>
+      <li>External providers apply their own terms and privacy policies. Pip does not control whether they retain or further process submitted content.</li>
+    </ul>
+
+    <h3 id="privacy-storage-heading">D. What the application stores</h3>
+    <ul>
+      <li><strong>Guest mode (Vercel demo):</strong> no SQLite account database and no saved account progress.</li>
+      <li><strong>Full local server:</strong> SQLite stores account and progress information as described in section B.</li>
+      <li><strong>SQLite does not persist</strong> (in the current implementation) student answer text, model predictions, transcripts, or submitted voice recordings—whether or not those items were processed by an external provider.</li>
+      <li>Some audio may stay temporarily in your browser tab’s memory for replay until you reload or sign out (full server with voice).</li>
+    </ul>
+
+    <h3 id="privacy-safeuse-heading">E. Safe use</h3>
+    <ul>
+      <li>When accounts are available, choose a <strong>non-identifying username</strong>.</li>
       <li>Do <strong>not</strong> enter full names, addresses, phone numbers, email addresses, passwords, school schedules, or other personal information into conversations.</li>
       <li>AI explanations can be <strong>incorrect</strong>. Verify important science information with a coach, teacher, or official Science Olympiad sources.</li>
       <li>Pip is an <strong>educational practice tool</strong>, not an official tournament score or a substitute for a teacher or coach.</li>
       <li>Do <strong>not</strong> use Pip for medical advice or emergencies.</li>
       <li>Follow your parent, guardian, and school or team rules when using the app.</li>
     </ul>
-    <h3>Transparency limitations</h3>
+
+    <h3 id="privacy-limits-heading">F. Transparency limitations</h3>
     <ul>
-      <li>External AI and voice providers may process content you submit while features are enabled.</li>
-      <li>There is currently <strong>no self-service account deletion</strong> in the app.</li>
-      <li>The SQLite database is stored on the machine running the server; a public demo may run on hardware controlled by the project team.</li>
+      <li>External AI and voice providers may process content you submit while those features are enabled.</li>
+      <li>On the <strong>full local server only</strong>, there is currently <strong>no self-service account deletion</strong> in the app (guest mode has no accounts to delete).</li>
+      <li>On the full local server, the SQLite database file lives on the machine running the server.</li>
+      <li>Acknowledgement of this notice is for <strong>this browser visit</strong> only (in memory—not stored as consent).</li>
     </ul>
   </div>
   <p class="privacy-ack-note">Choosing <strong>I understand — continue</strong> means you have read this notice for this browser visit. It is <strong>not</strong> legal consent, parental consent, or regulatory compliance.</p>

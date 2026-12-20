@@ -10,45 +10,43 @@ Concise overview for judges; **not** legal advice and **not** a claim of COPPA, 
 - **Practice tool** for Science Olympiad Division B preparation — not official scoring, not a replacement for coaches or guardians.
 - **AI and speech can be wrong**; learners should verify with adults and official materials.
 
+## Two deployment modes (match in-app Privacy & Safety)
+
+| | **Vercel guest demo** | **Full local server** (`node server.mjs`) |
+|--|------------------------|-------------------------------------------|
+| **Scope** | Series Circuits guest demo + catalog previews | Full lesson catalog, accounts, voice (when configured) |
+| **SQLite / progress** | **No** | Yes (usernames, password hashes, sessions, progress) |
+| **Input** | **Text-only** | Text + optional microphone / Deepgram |
+| **Meter math** | Pip’s local physics code | Pip’s local physics code |
+| **Explanation check** | Local `grading.mjs`; optional Fireworks if keyed | Local rules + optional Fireworks coach/diagnose |
+| **Deepgram** | **Not used** | Optional STT/TTS when keyed |
+
+Guest text **can** be sent to Fireworks when the server has `FIREWORKS_API_KEY`; guest mode does **not** mean zero external transmission.
+
 ## Data flows (high level)
 
 ```
-Browser → optional microphone → Deepgram transcribe (signed-in server)
-       → lesson answers → local classifiers + optional Fireworks (coach/diagnose)
-       → SQLite (accounts, sessions, progress) on full local server only
+Guest (Vercel):  typed answer → /api/guest/diagnose → local grading (+ optional Fireworks)
+Full server:     mic (optional) → Deepgram; answers → diagnose/coach; SQLite ← accounts/progress only
 ```
-
-## Guest vs authenticated
-
-| Capability | Guest (incl. Vercel demo) | Signed-in (local `server.mjs`) |
-|------------|---------------------------|--------------------------------|
-| Circuit Lab UI | Yes | Yes |
-| Local `grading.mjs` diagnose | Yes (`/api/guest/diagnose`) | Yes (`/api/diagnose`) |
-| SQLite accounts & saved progress | **No** | Yes |
-| `/api/coach`, explore, transcribe, TTS | **No** on Vercel guest deploy | Yes (with API keys) |
-
-Vercel hosts **static assets + guest APIs only**; no student database on that deployment path.
 
 ## Implemented protections (selected)
 
 | Protection | Where |
 |------------|--------|
-| In-app **Privacy & Safety** disclosure | `public/index.html` |
-| Microphone / session acknowledgement gate | `public/privacy-gate.mjs` |
+| In-app **Privacy & Safety** (guest vs full server) | `public/index.html` `#privacy-dialog` |
+| **Guest Circuit Lab notice** (guest demo only) | `#test-drive-dialog` |
+| Microphone / session acknowledgement gate | `public/privacy-gate.mjs` (full server sessions) |
 | Origin / rate limits for public demo | `access.mjs`, `lib/origin.mjs` |
-| Password hashing, session tokens | `accounts.mjs` |
+| Password hashing, session tokens | `accounts.mjs` (full server only) |
 
-## External services (when enabled)
+## What SQLite does not persist (full server)
 
-| Provider | Use |
-|----------|-----|
-| **Fireworks** (optional) | Coach / some classification |
-| **Deepgram** (optional) | Speech on full server |
+Per current implementation: answer text, model predictions, transcripts, and voice recordings are **not** written to SQLite (external providers may still process them when enabled).
 
 ## Research and interviews
 
 - **Qualitative interview syntheses are not published** in `docs/evidence/` until explicit public-use permission is verified; see [interview_inventory.md](interview_inventory.md).
-- Consent artifacts and raw transcripts stay **out of band** (not in this public package).
 
 ## Research integrity (public metrics)
 
