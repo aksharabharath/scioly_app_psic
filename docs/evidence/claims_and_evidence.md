@@ -1,0 +1,248 @@
+# Claims and evidence — Presidential SI Challenge (Standard Track)
+
+**Audit date:** 2026-12-21  
+**Branch / HEAD:** `main` / `f65b04657c187d9014e2631a4c0906b41c841cc2`  
+**Purpose:** Trace PSIC-ready claims to verifiable evidence. **Not** a submission draft, video script, or legal opinion.
+
+## Methodology
+
+1. Read implementation (`grading.mjs`, `public/app.js`, `public/diagram.js`, guest/account APIs).
+2. Cross-link existing evidence reports under `docs/evidence/` and `docs/validation/`.
+3. Record **git HEAD per artifact** when reports cite different commits (classifier, physics, privacy audits ran at earlier SHAs).
+4. Run `npm test` at audit HEAD → **170 passed, 0 failed**.
+5. Treat **untracked** `docs/psic_submission/` as draft competition copy — not committed evidence unless separately verified.
+
+**Integrity rules:** No invented tests, interviews, or metrics. Synthetic benchmarks ≠ student performance. Wave-1 re-score after regression authoring ≠ untouched independence.
+
+---
+
+## Evidence inventory (by category)
+
+| ID | Type | Source | Commit / date | Establishes | Does **not** establish |
+|----|------|--------|---------------|-------------|------------------------|
+| E-SRC-01 | SRC | `grading.mjs` — `classifyLocally`, `allowedClassifications` | HEAD `f65b046` | Deterministic regex/keyword labels; `unclear` on conflict | ML training; semantic “understanding” |
+| E-SRC-02 | SRC | `public/diagram.js` — `calculateCurrent` | HEAD | \(I = V/(R_1+R_2)\); open switch → 0 A | Real-world wire/battery models |
+| E-SRC-03 | SRC | `public/app.js` — guest submit, feedback branches | HEAD | POST diagnose; classification drives feedback & stage | Learning outcomes |
+| E-SRC-04 | SRC | `lib/diagnose.mjs` — `buildDiagnosePayload` | HEAD | Local default; Fireworks only if gated + `useAi` | Provider retention |
+| E-SRC-05 | SRC | `lib/guest-handlers.mjs` | HEAD | Guest APIs; no account DB import | Platform logs |
+| E-TEST-01 | TEST | `npm test` (full suite) | 2026-12-21 @ `f65b046` | **170** automated tests pass | Production env; E2E unless run separately |
+| E-TEST-02 | TEST | `tests/circuit-physics.test.mjs` | Added @ `0fbf9a7` per [physics_accuracy_review.md](validation/physics_accuracy_review.md) | Ohm’s law, swap invariance, equal loop current | SVG pixel parity |
+| E-TEST-03 | TEST | `tests/grading.test.mjs` | HEAD | 44 dev + 16 diagnostic + 30 reviewed-regression cases | New unseen wording |
+| E-TEST-04 | TEST | `tests/classifier-independent-eval.test.mjs` | HEAD | Wave-2 no string overlap; wave-1 audit snapshot 27/30 | Independent generalization |
+| E-BENCH-01 | BENCH | `scripts/grading-benchmark-cases.mjs` | HEAD | **44** synthetic dev cases | Student accuracy |
+| E-BENCH-02 | BENCH | `scripts/grading-holdout-cases.mjs` | HEAD | **16** synthetic diagnostic cases | Untouched holdout after pattern fixes |
+| E-BENCH-03 | BENCH | [accuracy_benchmark.md](accuracy_benchmark.md) | Baseline `01bd627` | 44/44 and 16/16 after iteration; FP on expected-`unclear` = 0 | Generalization |
+| E-BENCH-04 | BENCH | `docs/validation/independent_evaluation/` (Wave 1, N001–N030) | Labels locked 2026-12-20 | **First pass:** 10/30 @ `01bd627`/`57606f8`; 100% abstention | Post-tuning “90%” as independent |
+| E-BENCH-05 | BENCH | [classifier_evaluation.md](validation/classifier_evaluation.md) | Re-score @ `21c90f8`–`d8fc928` | **27/30** frozen labels; 0 FP on expected-`unclear` | Untouched independence |
+| E-BENCH-06 | BENCH | `docs/evidence/validation/independent_eval_wave2_candidates.csv` | 2026-12-21 | **35** pending candidates (I2-001–I2-035) | Any accuracy metric |
+| E-PROD-01 | PROD | `GET https://pipscioly.vercel.app/api/guest/config` | 2026-12-21 | `aiAvailable: false`; guest voice flags false | Env var values |
+| E-PROD-02 | PROD | `POST …/api/guest/diagnose` + `Origin` | 2026-12-21 | `source: "local"` for sample misconception | All future deploys |
+| E-PROD-03 | PROD | `GET …/api/account` | 2026-12-21 | Combined host: accounts API present; `registrationOpen: false` | Guest-only deployment model |
+| E-DOC-01 | DOC | [privacy_safety_audit.md](validation/privacy_safety_audit.md) | HEAD `d8fc928` at audit | Guest data path summary | COPPA/FERPA |
+| E-DOC-02 | DOC | [guest_data_flow.md](validation/guest_data_flow.md) | 2026-12-21 | Step-by-step guest lifecycle | Legal compliance |
+| E-DOC-03 | DOC | [privacy_claims_matrix.md](validation/privacy_claims_matrix.md) | 2026-12-21 | Claim-level privacy statuses | Infrastructure logging |
+| E-DOC-04 | DOC | [research_to_features.md](research_to_features.md) | HEAD | Engineering traceability; disclaims learning gains | Interview publication |
+| E-LIT-01 | LIT | README / `package.json` → OpenStax Physics Ch. 19.2 | — | Series circuit **reference** for meter math | Pip efficacy |
+| E-LIT-02 | LIT | SOINC 2027 Division B events URL in `tests/catalog-lessons.test.mjs` | HEAD | Catalog aligned to **23** official events | Lesson count “25” in README |
+| E-INT-01 | INT | `docs/research/findings/educator_interview_findings.md` | — | **Not present** in tracked repo at HEAD | — |
+| E-INT-02 | INT | `docs/evidence/interview_inventory.md` | Referenced in [testing_summary.md](testing_summary.md) | **Not present** in tracked repo; materials **withheld** | Representative findings |
+| E-INT-03 | DOC | Untracked `docs/psic_submission/Pip_PSIC_Draft_2.md` (workspace) | Draft only | Describes n=1 coach paraphrase + n=1 student retrospective themes | Permission for public quote until verified |
+
+---
+
+## Commit reference map (avoid mixing audits)
+
+| Work | HEAD / commit cited in report |
+|------|-------------------------------|
+| This claims audit | `f65b046` |
+| Physics validation report | `0fbf9a72adec13b9a88ffc46cce92bc471d2428d` |
+| Classifier evaluation evidence | `21c90f8` (text); wave-1 JSON also `d8fc928` |
+| Privacy audit | `d8fc928613f9a7ee1e364284e8d16f48671aa4e3` |
+| Classifier baseline / first independent pass | `01bd627`, `57606f8` |
+| `testing_summary.md` test count | 155 @ 2026-12-20 (stale vs **170** today) |
+
+Re-run benchmarks at submission SHA before citing exact metrics in PSIC PDF.
+
+---
+
+## Claims verification matrix
+
+### A. Problem and objective
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-03 (draft narrative); coach paraphrase in draft only | DOC/INT | **Supported with qualification** | n=1 each; not in tracked repo | “Qualitative interviews (n=2, de-identified) suggested students sometimes skip revisiting reasoning; not a measured rate.” |
+| A2 | Pip elicits free-text explanations before revealing meters (predict stage) | E-SRC-03 `stage === 'predict'`; guest flow | SRC | **Supported** | Series guest path only | “In the Series Circuits guest demo, students predict before compare-stage meters appear.” |
+| A3 | Pip targets conceptual patterns, not only MC correctness | E-SRC-01, E-SRC-03 | SRC | **Supported with qualification** | Circuit Lab explanation labels only | “Pip classifies explanation **patterns** for the Circuit Lab local ruleset—not all 23 catalog lessons.” |
+
+### B. Research foundation
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| B1 | Self-explanation can support learning | General LIT (cite in written submission only if author adds peer-reviewed sources) | LIT | **Partially supported** | Not pip-specific; add citations you hold | “Research on self-explanation motivates eliciting reasoning; Pip has **not** measured learning gains.” |
+| B2 | Current “consumption” is a known series-circuit misconception | E-SRC-01 `USES_CURRENT_PATTERNS`; E-BENCH-01 cases | SRC+BENCH | **Supported** | Synthetic examples | “Pip’s classifier explicitly targets common ‘current is used up’ wording seen in physics education.” |
+| B3 | Published research proves Pip works | — | — | **Unsupported** | — | Do not claim. |
+
+### C. Solution and originality
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| C1 | Pip classifies recognizable explanation patterns | E-SRC-01; E-BENCH-01–03 | SRC+BENCH | **Supported** | Synthetic coverage only | “On **developer-written** synthetic suites, local rules achieve documented regression scores.” |
+| C2 | Different explanations → different feedback | E-SRC-03 (`uses-current` vs `near-battery` vs `same-path` branches); demo strings in README walkthrough | SRC+DOC | **Supported** | Demo path | Show live: ‘uses up current’ vs ‘closer to battery’ vs ‘same at both’.” |
+| C3 | Classification tied to interactive circuit | E-SRC-03 compare stage + `renderDiagram` | SRC | **Supported** | Guest Series | “Feedback advances to meter compare and resistor controls in the Series lab.” |
+| C4 | Guest diagnosis uses rule-based classifier by default | E-SRC-04; E-PROD-01–02 | SRC+PROD | **Supported** | Operator can enable AI | “Public guest config shows local classification with external AI off (audited 2026-12-21).” |
+| C5 | Pip is entirely AI-powered | E-SRC-01, E-SRC-04 | SRC | **Contradicted** | Optional Fireworks | “Guest demo path is **deterministic rules**; optional cloud AI is separately gated.” |
+
+### D. Technical and physics accuracy
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| D1 | Ohm’s law for ideal series loop | E-SRC-02; E-TEST-02 | SRC+TEST | **Supported** | Ideal DC model | “Ideal series: I = V/(R₁+R₂).” |
+| D2 | Equal current at both meters | E-SRC-02 single `current` for A & B | SRC+TEST | **Supported** | Ideal model | “Both meters display the same computed loop current.” |
+| D3 | Swap resistors → same total current | E-SRC-02 commutative sum; E-TEST-02 | SRC+TEST | **Supported** | — | As implemented in `calculateCurrent`. |
+| D4 | 0.20 A and 0.15 A demo values correct | E-TEST-02; `tests/guest-circuit.test.mjs` | TEST | **Supported** | 6 V, 10+20 / 10+30 Ω | “Default 6 V, 10 Ω + 20 Ω → 0.20 A; 30 Ω second → 0.15 A.” |
+| D5 | Meters computed in browser without server round-trip | E-SRC-02; E-DOC-02 | SRC | **Supported** | After initial classify | “Ampere labels update client-side via `calculateCurrent`.” |
+
+### E. Classifier performance
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| E1 | 44-case development benchmark | E-BENCH-01 | BENCH | **Supported** | Synthetic | State suite size + regression role. |
+| E2 | 16-case diagnostic suite | E-BENCH-02 | BENCH | **Supported** | Used for fixes | “Diagnostic suite—not untouched after pattern iteration.” |
+| E3 | Wave 1: 30 reviewer-labeled synthetic cases | E-BENCH-04 | BENCH | **Supported** | One reviewer pass | Label lock 2026-12-20. |
+| E4 | Wave 1 **first** independent pass: 10/30 | E-BENCH-04 `evaluation_results.md` | BENCH | **Supported** | 100% abstention | “Initial independent scoring before iteration-2 patterns.” |
+| E5 | Wave 1 **current** 27/30 at HEAD | E-BENCH-05; JSON @ `d8fc928` | BENCH | **Supported with qualification** | **Not** untouched independent | “Frozen reviewer labels re-scored after regression cases incorporated wave-1 miss **wording**.” |
+| E6 | “90% accurate with students” | — | — | **Unsupported** | Synthetic only | Use “27/30 on synthetic reviewer-labeled set.” |
+| E7 | Wave 2: 35 pending candidates | E-BENCH-06 | BENCH | **Supported** | No labels | “Pending independent labeling—no metrics.” |
+| E8 | Pip abstains on unclear explanations | E-SRC-01; E-BENCH-03 FP=0 on expected-`unclear` | SRC+BENCH | **Supported** | Conservative abstentions N002,N005,N027 vs reviewer | “Abstains when patterns conflict or are insufficient.” |
+
+### F. Student and educator feedback
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| F1 | Student said feedback matched their reasoning | E-INT-03 draft quotes | DOC | **Partially supported** | Untracked draft; verify consent | Only if interview release allows verbatim quote in submission. |
+| F2 | Coach wants misconception-aware tools | E-INT-03 paraphrase | DOC | **Partially supported** | n=1 paraphrase | “One coach interview (paraphrase) informed requirements.” |
+| F3 | Representative sample or learning gain | — | — | **Unsupported** | — | Do not claim. |
+
+### G. Privacy and safety
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| G1 | Guest without account | E-SRC-03, E-SRC-05; E-DOC-03 | SRC+DOC | **Supported** | — | As stated in guest notice. |
+| G2 | Explanations sent to server | E-SRC-03 POST; E-DOC-02 | SRC | **Supported** | HTTPS to deployment | Disclose in video briefly. |
+| G3 | Not saved to student DB | E-SRC-05; `account.js` saveProgress guard; E-DOC-03 | SRC | **Supported** | App DB only | “Not stored in Pip’s account database.” |
+| G4 | Local classify when AI off | E-PROD-01–02; E-SRC-04 | PROD+SRC | **Supported** | Spot-check date | “Observed `source: local` on pipscioly.vercel.app (2026-12-21).” |
+| G5 | Guest voice unavailable (audited prod) | E-PROD-01; CSS `guest-text-only` | PROD+SRC | **Supported** | — | Text-only guest demo. |
+| G6 | All data on device | E-DOC-03 | DOC | **Contradicted** | — | Do not use. |
+| G7 | COPPA/FERPA compliant | E-DOC-01 disclaimers | DOC | **Contradicted** as claim | Explicit disclaimers | “Not claimed; schools need own policies.” |
+| G8 | Supportive / clarifying feedback | E-SRC-03 unclear branch | SRC | **Supported** | Subjective tone | Show `unclear` follow-up prompts. |
+
+### H. Feasibility and future work
+
+| ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
+|----|----------------|----------|------|--------|-------------|---------------------|
+| H1 | Public guest demo works | E-PROD-01–02; deployment URL in README | PROD | **Supported** | Series only | “Live Series Circuits guest loop at pipscioly.vercel.app.” |
+| H2 | 23 event-aligned catalog lessons | E-TEST catalog test; `olympiad.js` count | TEST | **Supported** | README “25 lessons” is **stale** | “23 lessons across 23 Division B events.” |
+| H3 | Guest interactive on all 23 lessons | E-TEST `GUEST_INTERACTIVE = ['series']` | TEST | **Contradicted** | — | “Guest **interactive** = Series Circuits only.” |
+| H4 | Full interactive Circuit Lab (switch lesson) | E-TEST `INTERACTIVE_IDS = series, switches` | TEST | **Supported with qualification** | Signed-in / local server | Not on standard guest-only API deployment. |
+| H5 | Learning gains established | — | — | **Future goal** | — | “Further study needed.” |
+
+---
+
+## Video-specific claims (≤4 minutes, evidence-backed)
+
+Priority order for **show, don’t tell**:
+
+| Priority | Narration (concise) | On screen | Evidence | Live demo? | Qualification |
+|----------|---------------------|-----------|----------|------------|---------------|
+| 1 | “Practice keys fix facts, not always the reasoning behind a wrong idea.” | Split: key vs explanation box | A1 draft INT; problem framing in PSIC drafts | Optional text slide | Not measured prevalence |
+| 2 | “Pip asks you to explain before the meters appear.” | Predict stage, no meters | A2 E-SRC-03 | **Yes** | Guest Series |
+| 3 | “Same wrong letter, different explanations get different responses.” | Two submissions: uses-current vs near-battery | C2 E-SRC-03; E-PROD-02 | **Yes** | Local `source` on prod |
+| 4 | “Both ammeters match—one loop, one current.” | 0.20 A; swap resistors | D1–D4 E-TEST-02 | **Yes** | Ideal physics |
+| 5 | “Rules in code, not a black-box chatbot for the guest demo.” | `grading.mjs` snippet or architecture fig | C4–C5 E-SRC-01 | Slide or brief IDE | AI optional |
+| 6 | “Tested with automated suites; limits on real classrooms.” | Text: 44/44, 16/16 regression; 10/30 first independent | E-BENCH-03–04 | Slide | Not 90% independent |
+| 7 | “Guest: no account; text sent for check, not saved to gradebook DB.” | Guest notice + network tab POST | G1–G3 E-DOC-02 | **Yes** | Server processes text |
+| 8 | “Next: labeled student work & learning measures.” | Closing text | H5 | Slide | Future goal |
+
+Do **not** pack COPPA, full classifier math, or 23-lesson tour into 4 minutes.
+
+---
+
+## Written-submission claims (detail belongs in PDF, not video)
+
+Use these sections in the long-form write-up with links to evidence files:
+
+1. **Research citations (LIT)** — Add peer-reviewed sources you cite for self-explanation and conceptual change; state they motivate design only (rule B3).
+2. **Architecture** — Guest: `app.js` → `/api/guest/diagnose` → `buildDiagnosePayload` → `classifyLocally` ([guest_data_flow.md](validation/guest_data_flow.md)). Signed-in: Turso/SQLite ([privacy_safety_audit.md](validation/privacy_safety_audit.md) §B).
+3. **Physics** — Full report: [physics_accuracy_review.md](validation/physics_accuracy_review.md) @ `0fbf9a7`; tests `tests/circuit-physics.test.mjs`.
+4. **Classifier methodology** — [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md), [classifier_evaluation_protocol.md](validation/classifier_evaluation_protocol.md), [classifier_evaluation.md](validation/classifier_evaluation.md); contamination note (wave-1 → `grading-reviewed-regression-cases.mjs`).
+5. **Privacy** — [privacy_safety_audit.md](validation/privacy_safety_audit.md), [privacy_claims_matrix.md](validation/privacy_claims_matrix.md).
+6. **Interviews** — Methodology and permission status via team records; **tracked repo does not include** `educator_interview_findings.md` / `interview_inventory.md` at HEAD (E-INT-01/02). Cite de-identified summaries only per project IRB/consent.
+7. **Future evaluation** — Complete wave-2 labeling; pre/post study; fresh independent set.
+
+---
+
+## Unsupported or risky claims (do not use without new evidence)
+
+| Claim | Why | Safer alternative |
+|-------|-----|-------------------|
+| “Pip improves student learning / retention” | No controlled outcome data | “Designed to elicit reasoning; learning not measured.” |
+| “Pip understands student reasoning” | Pattern matching, not semantics | “Classifies text against authored misconception families.” |
+| “90% accurate with students” | 27/30 = synthetic reviewer labels, post-exposure | “27/30 on frozen **synthetic** reviewer set after documented regression work.” |
+| “Independently validated on unseen student responses” | Wave 1 contaminated; wave 2 pending | “First independent pass 10/30; new set needed.” |
+| “Entirely AI-powered” | Rules default | “Rule-based guest classifier; optional gated AI.” |
+| “All data stays on device” | POST `/api/guest/diagnose` | “Explanations transmitted for classification; meters local.” |
+| “No data transmitted” | Contradicted | Guest notice + privacy matrix |
+| “COPPA / FERPA compliant” | Disclaimed in UI | “Not claimed.” |
+| “Interactive practice on all 23 events on public guest site” | Only `series` guest interactive | “Browse 23; guest interact = Series.” |
+| “155 automated tests” (without update) | Stale [testing_summary.md](testing_summary.md) | “170 tests at HEAD `f65b046` (re-run before submit).” |
+| “25 lessons” (README) | **23** in `olympiad.js` / catalog test | “23 lessons, 23 events.” |
+
+---
+
+## Stale or conflicting documentation (flag before PSIC)
+
+| Location | Issue | Authoritative source |
+|----------|-------|---------------------|
+| `README.md` | “25 lessons” | `tests/catalog-lessons.test.mjs` → **23** |
+| `testing_summary.md` | 155 tests | `npm test` → **170** @ 2026-12-21 |
+| `physics_accuracy_review.md` | 165 tests in report | Suite grew to **170** |
+| `README.md` / `VERCEL_GUEST_DEPLOY.md` | Guest-only deployment vs prod `api/account` 200 | [privacy_safety_audit.md](validation/privacy_safety_audit.md) combined host |
+| `index.html` privacy §A | “guest deployment does not use … database” | Guest **path** only on combined host |
+
+---
+
+## Evidence gaps and recommended next steps
+
+1. **Complete wave-2 independent labeling** (`independent_eval_wave2_candidates.csv`) before any new “independent accuracy” claim.
+2. **Pre/post or transfer study** for learning (even small n) with consent documentation in repo or private ethics packet.
+3. **Publish or attach** de-identified interview inventory to tracked repo if PSIC cites quotes (E-INT-02).
+4. **Re-run** `npm test`, benchmarks, and `run_classifier_independent_eval.mjs` at submission git SHA; update counts in PDF.
+5. **Playwright** guest E2E on recorded video commit (`npm run test:circuit-lab-ui`) — MANUAL evidence for UI.
+6. **Sync README** lesson/test counts with catalog tests.
+
+---
+
+## Related evidence documents (do not duplicate full content)
+
+- [validation/physics_accuracy_review.md](validation/physics_accuracy_review.md)
+- [validation/classifier_evaluation.md](validation/classifier_evaluation.md)
+- [validation/classifier_evaluation_protocol.md](validation/classifier_evaluation_protocol.md)
+- [validation/privacy_safety_audit.md](validation/privacy_safety_audit.md)
+- [validation/guest_data_flow.md](validation/guest_data_flow.md)
+- [validation/privacy_claims_matrix.md](validation/privacy_claims_matrix.md)
+- [accuracy_benchmark.md](accuracy_benchmark.md)
+- [accuracy_progress.md](accuracy_progress.md)
+- [testing_summary.md](testing_summary.md)
+- [research_to_features.md](research_to_features.md)
+- [safety_and_privacy_summary.md](safety_and_privacy_summary.md)
+- [../validation/independent_evaluation/evaluation_results.md](../validation/independent_evaluation/evaluation_results.md)
+
+---
+
+## Verification performed for this document
+
+- Confirmed paths above exist under `scioly_app_psic/` except **missing** `docs/research/findings/educator_interview_findings.md` and `docs/evidence/interview_inventory.md` (referenced but absent).
+- `npm test` @ `f65b046`: **170 pass**.
+- No secrets, raw interviews, or consent forms added.
+- **Only new file:** `docs/evidence/claims_and_evidence.md`.
