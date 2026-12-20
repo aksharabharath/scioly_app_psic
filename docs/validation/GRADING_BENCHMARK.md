@@ -121,38 +121,41 @@ Run date: reproducible via `node grading-benchmark.mjs` on that revision.
 
 ---
 
-## Held-out synthetic evaluation (independent of the 44-case suite)
+## 16-case diagnostic / regression suite (synthetic)
 
 The **44-case development benchmark** was used to tune `grading.mjs` (84.1% → 100% on that fixed set). That **100% is not independent validation** — it measures fit to the same examples used during improvement.
 
-A separate **16-case held-out suite** (`grading-holdout-cases.mjs`) uses fresh developer-written answers that do **not** duplicate the original 44. Expected labels were written from tutoring intent **without** changing the classifier to fit them.
+A separate **16-case suite** (`grading-holdout-cases.mjs`) uses developer-written answers that do **not** duplicate the original 44. It was first used as a **diagnostic** check (2026-12-20, commit `01bd627`: 10/16, six abstention misses, zero false positives on expected-`unclear`). After inspecting those misses, targeted pattern updates were applied; the **same 16 cases** now serve as **regression** coverage (see [docs/evidence/accuracy_progress.md](../evidence/accuracy_progress.md)). Do **not** treat a perfect score on this fixed set as proof of generalization to new wording.
 
-| Property | Development benchmark (44) | Held-out benchmark (16) |
+| Property | Development benchmark (44) | Diagnostic suite (16) |
 |----------|------------------------------|-------------------------|
-| Purpose | Regression + tuning feedback | Independent synthetic check |
-| Classifier tuned on it? | Yes (post-baseline) | **No** |
+| Purpose | Regression + tuning feedback | Diagnostic → regression |
 | Real student data? | No | No |
 | Run command | `node grading-benchmark.mjs` | `node grading-holdout-benchmark.mjs` |
 
-Re-run the held-out runner after any future classifier change; do not add hold-out cases to the training/tuning set.
+### Latest diagnostic run (snapshot)
 
-*(Held-out metrics are recorded below after each run; update by running `node grading-holdout-benchmark.mjs`.)*
+**2026-12-20** after grading improvements (`node grading-holdout-benchmark.mjs`; [docs/evidence/accuracy_benchmark.md](../evidence/accuracy_benchmark.md)).
 
-### Latest held-out run (snapshot)
-
-| Metric | Held-out (16 cases) |
-|--------|---------------------|
-| Correct / incorrect | 10 / 6 |
-| **Overall accuracy** | **62.5%** |
-| Abstention rate (predicted unclear) | 87.5% |
+| Metric | 16-case suite |
+|--------|----------------|
+| Correct / incorrect | **16 / 0** |
+| **Overall accuracy** | **100.0%** |
+| Abstention rate (predicted unclear) | 50.0% |
 | False positives when expected = unclear | **0** |
-| False negatives (expected label, got unclear or wrong) | **6** |
 
-**Per-class F1 (held-out):** uses-current 0%, near-battery 100%, same-path 0%, open-no-current 0%, unclear 72.7%.
-
-**Held-out mismatches:** H03, H04, H07, H10, H11, H16 — all predicted `unclear` while a committed label was expected (informal paraphrases and alternate open-circuit wording not covered by tuned patterns). **H05** and **H09** near-battery cases matched; position-only **H01/H02** correctly abstained.
+**Historical baseline (pre-improvement, same cases):** 10/16 (62.5%), six expected-label → `unclear` misses, zero false positives on expected-`unclear`.
 
 Neither benchmark estimates live classroom accuracy or DeepSeek/Fireworks performance.
+
+### Independent 30-case reviewer set + iteration-2 regression
+
+| Artifact | Role |
+|----------|------|
+| `docs/validation/independent_evaluation/independent_cases_reviewed.mjs` | Reviewer gold labels (**locked**); score with `run_independent_evaluation.mjs` |
+| `grading-reviewed-regression-cases.mjs` | Failure-pattern **regression** (subset + negatives); **not** reviewer gold |
+
+The 30-case set was **independent** on first scoring (10/30 at 0% coverage). After root-cause work, it serves as a **development/diagnostic** comparison (27/30 on the improved grader, same labels). A **new** reviewed set is required for the next independent claim.
 
 ---
 

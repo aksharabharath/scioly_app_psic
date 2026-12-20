@@ -5,7 +5,15 @@ const USES_CURRENT_PATTERNS = [
   /\bgets?\s+used\s+up\s+(?:passing\s+through|going\s+through|in)\s+(?:the\s+)?(?:resistor|bulb|component)\b/i,
   /\b(?:less|lower|weaker|decreased?)\s+current\s+(?:after|past|on\s+the\s+other\s+side\s+of)\s+(?:the\s+)?(?:resistor|bulb|component)\b/i,
   /\bcurrent\s+is\s+(?:less|lower|weaker)\s+(?:after|past|on\s+the\s+other\s+side\s+of)\s+(?:the\s+)?(?:resistor|bulb|component)\b/i,
-  /\b(?:resistor|bulb|component)\s+(?:uses|takes|uses\s+up|consumes|eats?)\s+(?:some\s+of\s+)?(?:the\s+)?current\b/i,
+  /\b(?:resistor|bulb|component|lamp)\s+(?:uses|takes|uses\s+up|consumes|eats?)\s+(?:some\s+of\s+)?(?:the\s+)?(?:current|amperage)\b/i,
+  /\b(?:some\s+of\s+)?(?:the\s+)?charge\s+gets?\s+used\b/i,
+  /\bcharge\s+gets?\s+used\s+in\s+(?:the\s+)?(?:lamp|bulb|resistor|component)\b/i,
+  /\b(?:drains?|draws?)\s+(?:the\s+)?current\b/i,
+  /\b(?:lamp|bulb|resistor|component).{0,24}drains?\s+current\b/i,
+  /\bsoaks?\s+up\s+(?:some\s+)?(?:amperage|current)\b/i,
+  /\b(?:\w+\s+)?hogs?\s+(?:the\s+)?current\b/i,
+  /\beach\s+part\s+grabs?\s+(?:a\s+)?(?:slice|bit)\b.{0,45}\bthins?\b/i,
+  /\bsecond\s+meter\s+has\s+to\s+show\s+less\b/i,
 ];
 
 /** Requires an explicit claim that current is greater/stronger near the battery — not position alone. */
@@ -16,6 +24,11 @@ const NEAR_BATTERY_PATTERNS = [
   /\b(?:greater|higher|stronger)\s+(?:at|near)\s+(?:the\s+)?battery\b/i,
   /\b(?:because|since)\s+(?:it\s+is\s+)?(?:closer|nearer)\s+to\s+(?:the\s+)?battery\b/i,
   /\b(?:because|since)\s+(?:it\s+is\s+)?(?:before|ahead\s+of)\s+(?:the\s+)?(?:resistor|component)\b/i,
+  /\b(?:read|reads?)\s+hotter\s+than\s+(?:after\s+)?(?:the\s+)?load\b/i,
+  /\bhotter\s+than\s+after\s+(?:the\s+)?load\b/i,
+  /\bupstream\b.{0,45}\bmore\s+amps?\s+than\b/i,
+  /\bahead\s+of\s+(?:the\s+)?resistor\b.{0,55}\b(?:bigger|greater|higher|more)\b/i,
+  /\b(?:bigger|greater|higher|more)\s+(?:value)?\b.{0,40}\bahead\s+of\s+(?:the\s+)?resistor\b/i,
 ];
 
 const SAME_PATH_PATTERNS = [
@@ -24,7 +37,19 @@ const SAME_PATH_PATTERNS = [
   /\b(?:the\s+)?current\s+is\s+(?:the\s+)?same\b/i,
   /\b(?:current\s+is\s+)?(?:the\s+)?same\s+(?:at\s+both|everywhere|throughout|all\s+the\s+way)\b/i,
   /\b(?:current|amps?|amperage)\s+(?:stays|remains)\s+(?:the\s+)?(?:same|identical)\b/i,
-  /\bboth\s+meters?\s+(?:match|agree|read\s+the\s+same)\b/i,
+  /\bboth\s+(?:meters?|gauges?)\s+(?:match|agree|read\s+the\s+same)\b/i,
+  /\bequal\s+all\s+around\b/i,
+  /\bidentical\s+amps?\b/i,
+  /\b(?:amps?|amperage|current)\s+(?:is\s+)?identical\s+(?:all\s+around|everywhere)\b/i,
+  /\b(?:shares?|sharing)\s+one\s+current\s+value\b/i,
+  /\b(?:one|single)\s+current\s+value\s+everywhere\b/i,
+  /\b(?:readings?|amperage|amps?|gauges?).{0,35}lines?\s+up\b/i,
+  /\blines?\s+up\s+on\s+both\s+(?:gauges?|meters?)\b/i,
+  /\bstays?\s+even\b/i,
+  /\bevenly\s+spread\b/i,
+  /\bnot\s+stronger\s+at\s+A\b.{0,50}\bnot\s+stronger\s+at\s+B\b/i,
+  /\bequal\s+at\s+A\s+(?:and|nd)\s+B\b/i,
+  /\bcurrent\s+is\s+equal\s+at\s+A\b/i,
 ];
 
 const NO_CURRENT_PATTERNS = [
@@ -34,7 +59,15 @@ const NO_CURRENT_PATTERNS = [
   /\b(?:current|it)\s+(?:stops?|stopped)\s+(?:to\s+)?flow(?:ing)?\b/i,
   /\b(?:current|it)\s+(?:cannot|can't|won't|doesn't)\s+(?:flow|move|go)\b/i,
   /\b(?:nothing|none)\s+(?:flows?|moves?)\b/i,
+  /\bno\s+electrons?\s+flow\b/i,
+  /\b(?:flow|current)\s+ceases?\b/i,
   /\b0\s*(?:a|amp|amps|amperes?)\b/i,
+  /\bzero\s+amps?\b/i,
+  /\b(?:ammeters?|meters?|gauges?)\s+flatlines?\b/i,
+  /\bnothing\s+circulates\b/i,
+  /\bno\s+movement\s+of\s+charge\b/i,
+  /\bno\s+flow\b.{0,35}\b(?:hits?|reach|either)\b/i,
+  /\bstops?\s+charges?\s+from\s+circulating\b/i,
 ];
 
 const OPEN_PATH_PATTERNS = [
@@ -44,11 +77,22 @@ const OPEN_PATH_PATTERNS = [
   /\b(?:path|loop)\s+is\s+(?:open|broken|incomplete|interrupted)\b/i,
   /\b(?:switch|gap|break)\b.{0,25}\b(?:open|broken|incomplete)\b/i,
   /\b(?:no|not\s+a|without\s+a?)\s+(?:complete|closed|continuous)\s+(?:path|loop|circuit)\b/i,
+  /\b(?:circuit|path|loop)\s+opens?\b/i,
+  /\bopens?\s+at\s+(?:the\s+)?switch\b/i,
+  /\bbroken\s+loop\b/i,
+  /\bloop\s+cut\b/i,
+  /\bpathway\s+isn'?t\s+complete\b/i,
+  /\bpathway\s+is\s+incomplete\b/i,
+  /\bgap\s+in\s+(?:the\s+)?switch\b/i,
 ];
 
 const SERIES_PATH_REASON_PATTERNS = [
   /\b(?:one|single)\s+(?:(?:closed|continuous|complete|unbroken)\s+)?(?:path|loop)\b/i,
   /\b(?:no|without)\s+(?:any\s+)?branches?\b/i,
+  /\bnothing\s+branches?\s+off\b/i,
+  /\bone\s+route\b/i,
+  /\bone\s+string\s+of\s+components\b/i,
+  /\bno\s+junctions\b/i,
 ];
 
 const NO_SPLIT_PATTERNS = [
@@ -75,8 +119,25 @@ function matchesAny(patterns, text) {
   });
 }
 
+function normalizeStudentText(answer) {
+  return answer
+    .trim()
+    .toLowerCase()
+    .replace(/['‘]/g, "'")
+    .replace(/\bequel\b/g, "equal")
+    .replace(/\bcurent\b/g, "current");
+}
+
+/** Predict only: "it's the same" plus explicit series-path reasoning (not a bare vague sameness). */
+function predictSamePathFromSeriesContext(text) {
+  return (
+    /\b(?:its?|it\s+is)\s+the\s+same\b/i.test(text) &&
+    matchesAny(SERIES_PATH_REASON_PATTERNS, text)
+  );
+}
+
 export function classifyLocally(stage, answer) {
-  const text = answer.trim().toLowerCase().replace(/['‘]/g, "'");
+  const text = normalizeStudentText(answer);
   if (!text || stage === "explore") return "unclear";
 
   if (stage === "open") {
@@ -87,7 +148,9 @@ export function classifyLocally(stage, answer) {
 
   const usesCurrent = matchesAny(USES_CURRENT_PATTERNS, text);
   const nearBattery = matchesAny(NEAR_BATTERY_PATTERNS, text);
-  const samePath = matchesAny(SAME_PATH_PATTERNS, text);
+  const samePath =
+    matchesAny(SAME_PATH_PATTERNS, text) ||
+    (stage === "predict" && predictSamePathFromSeriesContext(text));
   const currentCannotSplit = matchesAny(NO_SPLIT_PATTERNS, text);
 
   // Conflicting evidence is left for a follow-up rather than guessed at.

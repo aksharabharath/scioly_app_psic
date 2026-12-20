@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {classifyLocally, allowedClassifications} from './grading.mjs';
 import {BENCHMARK_CASES} from './grading-benchmark-cases.mjs';
+import {HOLDOUT_CASES} from './grading-holdout-cases.mjs';
+import {REVIEWED_REGRESSION_CASES} from './grading-reviewed-regression-cases.mjs';
 import {evaluateBenchmark} from './grading-benchmark.mjs';
 
 test('allowed classifications by stage', () => {
@@ -106,6 +108,60 @@ test('open-stage paraphrases and contradictions', () => {
 test('very short ambiguous answers remain unclear', () => {
   assert.equal(classifyLocally('predict', 'A'), 'unclear');
   assert.equal(classifyLocally('transfer', 'Same'), 'unclear');
+});
+
+test('held-out diagnostic regressions (synthetic cases)', () => {
+  assert.equal(
+    classifyLocally('predict', 'Bulbs do not eat amperage; both gauges agree.'),
+    'same-path',
+  );
+  assert.equal(
+    classifyLocally('predict', 'Some of the charge gets used in the lamp.'),
+    'uses-current',
+  );
+  assert.equal(
+    classifyLocally('transfer', 'Identical amps all around because nothing branches off.'),
+    'same-path',
+  );
+  assert.equal(
+    classifyLocally('open', 'Flow ceases when the incomplete circuit opens at the switch.'),
+    'open-no-current',
+  );
+  assert.equal(
+    classifyLocally('open', 'No electrons flow; the loop is interrupted.'),
+    'open-no-current',
+  );
+  assert.equal(
+    classifyLocally('predict', 'Equal all around — not stronger at the battery end.'),
+    'same-path',
+  );
+  assert.equal(
+    classifyLocally('predict', 'Equal all around but the lamp drains current downstream.'),
+    'unclear',
+  );
+  assert.equal(classifyLocally('transfer', 'Just a single series loop.'), 'unclear');
+  assert.equal(classifyLocally('open', 'There is no current.'), 'unclear');
+  assert.equal(classifyLocally('predict', 'Probe A sits upstream of the first resistor.'), 'unclear');
+});
+
+test('reviewed-dataset failure-pattern regressions', () => {
+  for (const item of REVIEWED_REGRESSION_CASES) {
+    assert.equal(
+      classifyLocally(item.stage, item.answer),
+      item.expected,
+      `${item.id}: got ${classifyLocally(item.stage, item.answer)}, expected ${item.expected}`,
+    );
+  }
+});
+
+test('held-out benchmark cases match expected labels', () => {
+  for (const item of HOLDOUT_CASES) {
+    assert.equal(
+      classifyLocally(item.stage, item.answer),
+      item.expected,
+      `${item.id}: got ${classifyLocally(item.stage, item.answer)}, expected ${item.expected}`,
+    );
+  }
 });
 
 test('full synthetic benchmark expects match classifier output', () => {

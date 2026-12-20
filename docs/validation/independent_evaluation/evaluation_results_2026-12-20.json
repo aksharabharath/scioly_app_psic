@@ -1,0 +1,31 @@
+{
+  "evaluationDate": "2026-12-20",
+  "reviewLabelsFile": "reviewer_labels_final_2026-12-20.csv",
+  "graderCommits": {
+    "baseline": "01bd6279afdd2a22cb0e391c69b753f2d6398041",
+    "improved": "57606f8daa68b6b8c5bc6be7c000618d28227c6f"
+  },
+  "baseline": {
+    "total": 30,
+    "correct": 10,
+    "incorrect": 20,
+    "accuracy": 0.3333333333333333,
+    "abstentions": 30,
+    "abstentionRate": 1,
+    "coverage": 0,
+    "selectiveAccuracy": 0,
+    "falsePositivesOnExpectedUnclear": 0
+  },
+  "improved": {
+    "total": 30,
+    "correct": 10,
+    "incorrect": 20,
+    "accuracy": 0.3333333333333333,
+    "abstentions": 30,
+    "abstentionRate": 1,
+    "coverage": 0,
+    "selectiveAccuracy": 0,
+    "falsePositivesOnExpectedUnclear": 0
+  },
+  "note": "Both graders abstained on every case with a committed reviewer label; only the 10 reviewer-unclear cases matched. Synthetic data; not real students."
+}
