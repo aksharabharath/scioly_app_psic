@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/guest/*.mjs": {
+      "maxDuration": 15
+    }
+  }
+}

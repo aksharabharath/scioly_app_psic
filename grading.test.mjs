@@ -35,6 +35,22 @@ test('transfer requires path reasoning for same-current alone', () => {
   assert.equal(classifyLocally('transfer', 'Same at both because there is one closed path.'), 'same-path');
 });
 
+test('transfer stage guest fresh-circuit explanations (correct, incorrect, uncertain)', () => {
+  const reported =
+    'The current is the same at A and B because there is still only one continuous path.';
+  assert.equal(classifyLocally('transfer', reported), 'same-path');
+  assert.equal(
+    classifyLocally('transfer', 'The current is the same at both points because the circuit has one continuous path.'),
+    'same-path',
+  );
+  assert.equal(
+    classifyLocally('transfer', 'The first resistor uses up some of the current, so less reaches B.'),
+    'uses-current',
+  );
+  assert.equal(classifyLocally('transfer', "I don't know why the readings would match."), 'unclear');
+  assert.equal(classifyLocally('transfer', 'There is only one continuous path.'), 'unclear');
+});
+
 test('open stage requires both no-current and open-path', () => {
   assert.equal(classifyLocally('open', 'No current at either meter.'), 'unclear');
   assert.equal(classifyLocally('open', 'Neither point has current because the open switch breaks the path.'), 'open-no-current');

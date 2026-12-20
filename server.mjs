@@ -10,21 +10,23 @@ import { createAccounts } from "./accounts.mjs";
 import { transcribe } from "./transcribe.mjs";
 import { practiceLessons } from "./public/olympiad.js";
 import {interpretCoachGradingPayload} from "./public/practice-grading.mjs";
-import {classifyLocally, allowedClassifications} from "./grading.mjs";
+import { buildDiagnosePayload, cleanDisplayText, fireworksChat } from "./lib/diagnose.mjs";
+import { HttpError, readJson, sendError, sendJson, setCommonHeaders } from "./lib/http.mjs";
+import { createOriginGuard, parsePort } from "./lib/origin.mjs";
+import {
+  createGuestRuntime,
+  handleGuestConfig,
+  handleGuestDiagnose,
+  slowDown,
+} from "./lib/guest-handlers.mjs";
 
 const ROOT_DIR = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const PUBLIC_DIR = resolve(ROOT_DIR, "public");
 const HOST = "127.0.0.1";
 const PORT = parsePort(process.env.PORT);
-const MAX_BODY_BYTES = 8 * 1024;
 const REQUEST_TIMEOUT_MS = 12_000;
-const CONTEXT_STAGES = new Set(["predict", "transfer", "open", "explore"]);
-const ALLOWED_ORIGINS = new Set(
-  [`http://${HOST}:${PORT}`, `http://localhost:${PORT}`, process.env.CIRCUIT_LAB_HTTPS_ORIGIN]
-    .filter(Boolean)
-    .map((origin) => new URL(origin).origin),
-);
-const ALLOWED_HOSTS = new Set([...ALLOWED_ORIGINS].map(origin => new URL(origin).host));
+const guestRuntime = createGuestRuntime(process.env);
+const { isAllowedHost, isAllowedLocalOrigin } = guestRuntime.origin;
 const DATABASE_PATH = process.env.CIRCUIT_LAB_DB === ":memory:"
   ? ":memory:"
   : process.env.CIRCUIT_LAB_DB
@@ -37,270 +39,13 @@ const accounts = createAccounts({
 });
 const PAID_ROUTES = new Set(["/api/transcribe", "/api/diagnose", "/api/speech", "/api/coach"]);
 
-function slowDown(req, res) {
-  req.resume();
-  res.setHeader("Retry-After", "60");
-  sendError(res, 429, "Too many requests. Please wait a minute.");
+function isAllowedLocalOriginForAccount(req) {
+  return isAllowedLocalOrigin(req, policy);
 }
 
-function parsePort(value) {
-  if (value === undefined || value === "") return 4317;
-  const port = Number(value);
-  if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-    throw new Error("PORT must be an integer between 1 and 65535.");
-  }
-  return port;
-}
-
-function setCommonHeaders(res) {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
-  res.setHeader("Cache-Control", "no-store");
-}
-
-function sendJson(res, status, value) {
-  setCommonHeaders(res);
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify(value));
-}
-
-function sendError(res, status, message) {
-  sendJson(res, status, { error: message });
-}
-
-function isAllowedLocalOrigin(req) {
-  const originHeader = req.headers.origin;
-  if (!originHeader) return !policy.publicDemo;
-  try {
-    const origin = new URL(originHeader);
-    const requestOrigin = new URL(`${origin.protocol}//${req.headers.host}`).origin;
-    return ALLOWED_ORIGINS.has(origin.origin) && origin.origin === requestOrigin;
-  } catch {
-    return false;
-  }
-}
-
-class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
-
-async function readJson(req) {
-  const contentType = req.headers["content-type"] ?? "";
-  if (!/^application\/(?:[a-z0-9.+-]+\+)?json(?:\s*;|\s*$)/i.test(contentType)) {
-    throw new HttpError(415, "Content-Type must be application/json.");
-  }
-
-  const chunks = [];
-  let byteLength = 0;
-  let tooLarge = false;
-  for await (const chunk of req) {
-    byteLength += chunk.length;
-    if (byteLength > MAX_BODY_BYTES) {
-      tooLarge = true;
-      continue;
-    }
-    chunks.push(chunk);
-  }
-
-  if (tooLarge) throw new HttpError(413, "Request body is too large.");
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw new HttpError(400, "Request body must be valid JSON.");
-  }
-}
-
-
-function validateCircuit(value) {
-  if (value === undefined) return undefined;
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new HttpError(400, "circuit must be an object with valid scene values.");
-  }
-  const { voltage, first, second, probeB } = value;
-  if (
-    !SCENE_VALUES.voltage.has(voltage) ||
-    !Number.isInteger(first) || first < 1 || first > 100 ||
-    !Number.isInteger(second) || second < 1 || second > 100 ||
-    (probeB !== undefined && !SCENE_VALUES.probeB.has(probeB))
-  ) {
-    throw new HttpError(400, "circuit must include allowed voltage, resistor, and probe values.");
-  }
-  return { voltage, first, second, probeB: probeB ?? "side" };
-}
-
-const DISPLAY_LIMITS = { title: 70, detail: 150, reply: 420 };
-const PRESENTATION_FOCUS = new Set(["a", "b", "first", "second", "switch"]);
-const SCENE_VALUES = {
-  voltage: new Set([3, 6, 9, 12]),
-  first: new Set([5, 10, 15, 20, 30]),
-  second: new Set([10, 20, 30, 40, 45, 60]),
-  probeB: new Set(["before", "after", "side"]),
-};
-const CURRENT_READOUT = /\b\d+(?:\.\d+)?\s*(?:m?amps?|m?a|amperes?)\b/i;
-
-function cleanDisplayText(value, limit) {
-  if (typeof value !== "string" || CURRENT_READOUT.test(value)) return undefined;
-  const cleaned = value
-    .replace(/<[^>]*>/g, " ")
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const truncated = Array.from(cleaned).slice(0, limit).join("").trim();
-  return truncated || undefined;
-}
-
-function cleanScene(value, stage) {
-  if (stage !== "explore" || !value || typeof value !== "object" || Array.isArray(value)) {
-    return undefined;
-  }
-  const scene = {};
-  for (const key of Object.keys(SCENE_VALUES)) {
-    if (SCENE_VALUES[key].has(value[key])) scene[key] = value[key];
-  }
-  return Object.keys(scene).length ? scene : undefined;
-}
-
-function cleanPresentation(value, stage) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const presentation = {};
-  for (const [key, limit] of Object.entries(DISPLAY_LIMITS)) {
-    const cleaned = cleanDisplayText(value[key], limit);
-    if (cleaned) presentation[key] = cleaned;
-  }
-  if (PRESENTATION_FOCUS.has(value.focus)) presentation.focus = value.focus;
-  const scene = cleanScene(value.scene, stage);
-  if (scene) presentation.scene = scene;
-  return Object.keys(presentation).length ? presentation : undefined;
-}
-
-function parseModelResponse(content, stage) {
-  if (typeof content !== "string" || content.length > 8_000) return null;
-  try {
-    const parsed = JSON.parse(content);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    const classification = stage === "explore"
-      ? "unclear"
-      : allowedClassifications(stage).includes(parsed.classification)
-        ? parsed.classification
-        : null;
-    if (!classification) return null;
-    return {
-      classification,
-      presentation: cleanPresentation(parsed.presentation, stage),
-    };
-  } catch {
-    // A malformed provider response falls back to the deterministic local classifier.
-  }
-  return null;
-}
-
-async function fireworksChat(messages, apiKey, maxTokens = 420) {
-  const response = await fetch("https://api.fireworks.ai/inference/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    body: JSON.stringify({
-      model: "accounts/fireworks/models/deepseek-v4p1-flash-1017",
-      messages,
-      response_format: { type: "json_object" },
-      reasoning_effort: "none",
-      temperature: 0,
-      max_tokens: maxTokens,
-      stream: false,
-    }),
-  });
-
-  if (!response.ok) return null;
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    return null;
-  }
-  return payload?.choices?.[0]?.message?.content ?? null;
-}
-
-async function classifyWithDeepSeek(stage, answer, circuit, apiKey) {
-  const categories = allowedClassifications(stage).join(", ");
-  const messages = [
-        {
-          role: "system",
-          content: [
-            "Classify a student's short answer about current in a series circuit.",
-            "Return one JSON object with classification and, only when useful, an optional presentation object.",
-            "Presentation may contain only title (70 chars), detail (150 chars), reply (420 chars), focus (a|b|first|second|switch), and scene (voltage|first|second|probeB).",
-            "Allowed scene values: voltage 3, 6, 9, 12; first resistor 5, 10, 15, 20, 30; second resistor 10, 20, 30, 40, 45, 60; probeB before, after, side.",
-            `The classification must be one of: ${categories}.`,
-            "Circuit science: in one closed series path current is equal at every point; adding resistance changes current throughout the loop; a resistor does not consume current; an open or broken circuit has no current.",
-            "Use uses-current only when the student says a resistor or component consumes current or current is lower after it.",
-            "Use near-battery only when the student says current is greater near/before the battery or before a component.",
-            "For stage transfer, use same-path only when the student says current is equal at both points and gives a single-path/no-branch reason, or clearly says current cannot split. 'Same at both' alone and 'one path' alone are unclear.",
-            "For stage predict, same-path means the student clearly predicts equal current at the compared points.",
-            "For stage open, use open-no-current only when the student says there is no current and explains that the path/circuit/switch is open, broken, or incomplete. 'No current' alone is unclear.",
-            "For stage explore, this is a non-graded comparison turn: classification must be unclear. Give a short explanation or one clarifying question. You may suggest a valid scene change, but never claim it has been applied; the app decides whether to apply it.",
-            "Do not put numerical current or meter readouts in title, detail, or reply. The circuit renderer computes readouts.",
-            "Use the supplied circuit state as ground truth. Incoming resistor values may be any positive integer from 1 to 100 ohms; an omitted probeB means side. If no circuit state is supplied, ask a clarifying question instead of inventing one.",
-            "Examples: 'A, because the resistor uses up some current.' => uses-current; 'A because it is closer to the battery.' => near-battery; 'Same at both. It is one path.' at transfer => same-path; 'Same at both.' alone at transfer => unclear; 'Neither point has current because the open switch breaks the path.' at open => open-no-current.",
-            'Example JSON: {"classification":"uses-current","presentation":{"title":"Let us test that idea","detail":"A resistor changes current through the whole loop, not only one side.","reply":"What do you predict at both points?","focus":"second"}}',
-            'Explore example JSON: {"classification":"unclear","presentation":{"title":"Compare both sides","reply":"Move point B after the second resistor to compare the readings.","focus":"b","scene":{"voltage":9,"first":30,"second":30,"probeB":"after"}}}',
-            "Use unclear when evidence is missing, ambiguous, conflicting, or outside the stage's concept.",
-            "For direct questions, use unclear and answer the question plainly in reply. Define terms first. Do not respond with another question.",
-            "Classify the student's final stated idea. Do not include extra keys in either object.",
-          ].join(" "),
-        },
-        {
-          role: "user",
-          content: JSON.stringify({ stage, answer, ...(circuit ? { circuit } : {}) }),
-        },
-      ];
-  return parseModelResponse(await fireworksChat(messages, apiKey), stage);
-}
-
-async function diagnose(req, res) {
-  const body = await readJson(req);
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new HttpError(400, "Request body must be a JSON object.");
-  }
-
-  const { answer, useAi, stage } = body;
-  if (typeof answer !== "string" || answer.length > 500) {
-    throw new HttpError(400, "answer must be a string of at most 500 characters.");
-  }
-  if (typeof useAi !== "boolean") {
-    throw new HttpError(400, "useAi must be a boolean.");
-  }
-  if (typeof stage !== "string" || !CONTEXT_STAGES.has(stage)) {
-    throw new HttpError(400, "stage must be predict, transfer, open, or explore.");
-  }
-  const circuit = validateCircuit(body.circuit);
-
-  const localClassification = classifyLocally(stage, answer);
-  if (useAi && process.env.FIREWORKS_API_KEY) {
-    try {
-      const result = await classifyWithDeepSeek(
-        stage,
-        answer,
-        circuit,
-        process.env.FIREWORKS_API_KEY,
-      );
-      if (result) {
-        const payload = { classification: result.classification, source: "deepseek" };
-        if (result.presentation) payload.presentation = result.presentation;
-        sendJson(res, 200, payload);
-        return;
-      }
-    } catch {
-      // Provider/network errors use the same local path as requests without opt-in.
-    }
-  }
-
-  sendJson(res, 200, { classification: localClassification, source: "local" });
+async function diagnose(_req, res, body = undefined) {
+  const payload = await buildDiagnosePayload(body ?? await readJson(_req), process.env);
+  sendJson(res, 200, payload);
 }
 
 const MIME_TYPES = new Map([
@@ -376,8 +121,6 @@ async function serveStatic(req, res, pathname) {
     throw error;
   }
 }
-
-const GUEST_TEST_DRIVE_LESSON_ID = "botany-b";
 
 async function coachPracticeFromBody(body, res) {
   const circuit = ["series","switches"].includes(body?.lessonId) && body.mode === "explore";
@@ -512,7 +255,7 @@ const server = createServer(async (req, res) => {
   res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
   res.setHeader("Permissions-Policy", "microphone=(self), camera=(), geolocation=()");
   res.setHeader("X-Frame-Options", "DENY");
-  if (!ALLOWED_HOSTS.has(req.headers.host)) {
+  if (!isAllowedHost(req)) {
     req.resume();
     sendError(res, 403, "Unrecognized app address.");
     return;
@@ -525,7 +268,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
-    if (requestUrl.pathname.startsWith("/api/account") && req.method !== "GET" && !isAllowedLocalOrigin(req)) {
+    if (requestUrl.pathname.startsWith("/api/account") && req.method !== "GET" && !isAllowedLocalOriginForAccount(req)) {
       req.resume();
       sendError(res, 403, "Use this site to manage your account.");
       return;
@@ -539,41 +282,11 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (requestUrl.pathname === "/api/guest/config" && req.method === "GET") {
-    sendJson(res, 200, {
-      lessonId: GUEST_TEST_DRIVE_LESSON_ID,
-      aiAvailable: Boolean(process.env.FIREWORKS_API_KEY),
-      transcriptionAvailable: false,
-      ttsAvailable: false,
-    });
+    await handleGuestConfig(req, res, guestRuntime);
     return;
   }
-  if (requestUrl.pathname === "/api/guest/coach" && req.method === "POST") {
-    if (!isAllowedLocalOrigin(req)) {
-      req.resume();
-      sendError(res, 403, "Tutor requests must come from this demo.");
-      return;
-    }
-    if (!policy.allowGuest(req)) {
-      return slowDown(req, res);
-    }
-    try {
-      const body = await readJson(req);
-      if (body?.lessonId !== GUEST_TEST_DRIVE_LESSON_ID) {
-        sendError(res, 403, "Guest tutoring is only available for the Botany test drive.");
-        return;
-      }
-      if (body?.mode === "explore") {
-        sendError(res, 403, "Diagram exploration requires signing in.");
-        return;
-      }
-      await coachPracticeFromBody(body, res);
-    } catch (error) {
-      if (error instanceof HttpError) {
-        sendError(res, error.status, error.message);
-        return;
-      }
-      sendError(res, 500, "Unable to classify this answer.");
-    }
+  if (requestUrl.pathname === "/api/guest/diagnose" && req.method === "POST") {
+    await handleGuestDiagnose(req, res, guestRuntime);
     return;
   }
   if (requestUrl.pathname === "/api/config" || PAID_ROUTES.has(requestUrl.pathname)) {
@@ -596,7 +309,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (requestUrl.pathname === "/api/speech" && req.method === "POST") {
-    if (!isAllowedLocalOrigin(req)) {
+    if (!isAllowedLocalOriginForAccount(req)) {
       req.resume();
       sendError(res, 403, "Speech requests must come from this demo.");
       return;
@@ -616,7 +329,7 @@ const server = createServer(async (req, res) => {
       res.end();
       return;
     }
-    if (!isAllowedLocalOrigin(req)) {
+    if (!isAllowedLocalOriginForAccount(req)) {
       sendError(res, 403, "Transcription requests must come from this demo.");
       return;
     }
@@ -630,7 +343,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (["/api/diagnose", "/api/coach"].includes(requestUrl.pathname) && req.method === "POST") {
-    if (!isAllowedLocalOrigin(req)) {
+    if (!isAllowedLocalOriginForAccount(req)) {
       req.resume();
       sendError(res, 403, "Tutor requests must come from this demo.");
       return;

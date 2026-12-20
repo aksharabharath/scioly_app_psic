@@ -1,17 +1,19 @@
-# Science Olympiad Lab
+# Pip — Science Olympiad Learning Coach
 
-An interactive Jr. Explorer prototype based on the [five-screen tutor storyboard](../melania-superintelligence-award/tutor-mockups.pdf). The lessons practice series circuits, Ohm’s law, and open switches for [Science Olympiad Division B Circuit Lab](https://www.soinc.org/circuit-lab-b). The circuit math follows [OpenStax Physics](https://openstax.org/books/physics/pages/19-2-series-circuits).
+Browser + Node app for **Science Olympiad Division B** practice, with an interactive **Series Circuits** lab (deterministic meter math) and guided lessons across official-style events. Circuit math follows [OpenStax Physics](https://openstax.org/books/physics/pages/19-2-series-circuits).
 
 ## Run locally
 
 Use **Node.js 22.13 or newer**. The browser frontend, Node HTTP server, and SQLite accounts run without installing dependencies.
 
 ```sh
-cd circuit-lab
+cd scioly_app_psic
 node server.mjs
 ```
 
-Open [Circuit Lab](http://127.0.0.1:4317) and choose a lesson from the illustrated catalog. Sign in or create an account in the preview, select **Start session** and allow microphone access. Progress is saved on this machine. The default SQLite database lives at `.data/circuit-lab.sqlite` inside this folder. Set `CIRCUIT_LAB_DB` to use a different path or `PORT` to change the port. The server listens on loopback.
+Open [http://127.0.0.1:4317](http://127.0.0.1:4317). **Signed-out visitors** can use **Try Circuit Lab (guest)** (or `/#guest/circuit`) without an account. **Sign in** to open the full lesson catalog, saved progress, and optional Deepgram/Fireworks features. Progress is stored in `.data/circuit-lab.sqlite` unless you set `CIRCUIT_LAB_DB`. Set `PORT` to change the port. The server listens on loopback.
+
+**Note:** Local development uses `node server.mjs`. **Vercel** can host the static UI plus guest APIs (`/api/guest/config`, `/api/guest/diagnose`) without SQLite accounts — see [docs/process/VERCEL_GUEST_DEPLOY.md](docs/process/VERCEL_GUEST_DEPLOY.md). Full sign-in, progress, and coach routes still require the local server.
 
 ## Progress and practice
 

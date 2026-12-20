@@ -1,4 +1,5 @@
 import {createPrivacyGate} from './privacy-gate.mjs';
+import {isGuestNoticeAckedInTab, setGuestNoticeAckedInTab} from './guest-demo.mjs';
 
 const $ = (id) => document.getElementById(id);
 
@@ -49,14 +50,19 @@ export function requestPrivacyAcknowledgement() {
   return showPrivacyDialog({gate: true});
 }
 
-export function resetTestDriveAcknowledgement() {
+export function resetTestDriveAcknowledgement({clearTabAck = false} = {}) {
   testDriveGate.reset();
+  if (clearTabAck) setGuestNoticeAckedInTab(false);
   if (testDriveDialog?.open) testDriveDialog.close();
 }
 
 export function requestTestDriveAcknowledgement() {
   if (!testDriveDialog || !testDriveContinue) return Promise.resolve(true);
   if (testDriveGate.isAcknowledged()) return Promise.resolve(true);
+  if (isGuestNoticeAckedInTab()) {
+    testDriveGate.complete(true);
+    return Promise.resolve(true);
+  }
   const {promise, shouldOpenDialog} = testDriveGate.requestGated();
   if (shouldOpenDialog) testDriveDialog.showModal();
   testDriveContinue.focus();
@@ -75,17 +81,17 @@ export function initPrivacy() {
 
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
-    finishGate(false);
+    if (gate.hasPendingGate()) finishGate(false);
     dialog.close();
   });
 
   closeButton.addEventListener('click', () => {
-    finishGate(false);
+    if (gate.hasPendingGate()) finishGate(false);
     dialog.close();
   });
 
   continueButton.addEventListener('click', () => {
-    finishGate(true);
+    if (gate.hasPendingGate()) finishGate(true);
     dialog.close();
   });
 
@@ -106,6 +112,7 @@ export function initPrivacy() {
     });
 
     testDriveContinue.addEventListener('click', () => {
+      setGuestNoticeAckedInTab(true);
       finishTestDriveGate(true);
       testDriveDialog.close();
     });

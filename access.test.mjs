@@ -33,6 +33,15 @@ test('public demo separates login and per-user provider budgets', () => {
   assert.ok(policy.allowProvider(2));
 });
 
+test('guest diagnose rate limits are separate from guest coach', () => {
+  const policy = accessPolicy();
+  const req = {headers:{}, socket:{remoteAddress:'10.0.0.1'}};
+  for (let i = 0; i < 30; i++) assert.ok(policy.allowGuestDiagnose(req));
+  assert.equal(policy.allowGuestDiagnose(req), false);
+  const other = {headers:{}, socket:{remoteAddress:'10.0.0.2'}};
+  assert.ok(policy.allowGuestDiagnose(other));
+});
+
 test('private registration and session lifecycle, public registration closed', async () => {
   for (const registrationOpen of [false,true]) {
     const accounts = createAccounts({databasePath:':memory:',registrationOpen});

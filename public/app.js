@@ -8,17 +8,37 @@ import { createVoice } from './voice.js';
 import { setupAccount } from './account.js';
 import { createHostedVoice } from './hosted-voice.js';
 import {isExplanatoryRequest, pickAnswer, practiceLessons, resolveCoachChoice} from './olympiad.js';
-import { drawDashboard } from './dashboard.js';
+import { drawDashboard, drawSignedOutHome } from './dashboard.js';
 import { drawEvidence } from './lesson-evidence.js';
 import {
   initPrivacy,
+  showPrivacyDialog,
   requestPrivacyAcknowledgement,
   requestTestDriveAcknowledgement,
   resetPrivacyAcknowledgement,
   resetTestDriveAcknowledgement,
 } from './privacy.js';
 import {createSessionStartGate} from './session-start-gate.mjs';
-import {isTestDriveLesson} from './test-drive.mjs';
+import {
+  GUEST_CIRCUIT_HASH,
+  guestHashActive,
+  setGuestHash,
+  isGuestCircuitLesson,
+  setGuestNoticeAckedInTab,
+  isGuestNoticeAckedInTab,
+} from './guest-demo.mjs';
+import {
+  guestBannerText,
+  guestOpenCaption,
+  guestReadyStatusLabel,
+  guestInputPlaceholder,
+  guestSendButtonLabel,
+  guestAnswerHint,
+} from './guest-copy.mjs';
+
+let guestEntryInFlight = false;
+let syncingGuestRoute = false;
+let guestOnlyHost = false;
 
 const sessionStartGate = createSessionStartGate();
 
@@ -65,6 +85,47 @@ function lessonAccess() {
 
 function coachApiPath() {
   return testDriveMode ? '/api/guest/coach' : '/api/coach';
+}
+
+function diagnoseApiPath() {
+  return testDriveMode ? '/api/guest/diagnose' : '/api/diagnose';
+}
+
+const GUEST_CIRCUIT_HINTS = {
+  predict: 'Step 1: Predict whether current is higher at A, at B, or the same at both — and say why. Type your answer below, then press Send.',
+  compare: 'Step 2: Both meters show the calculated current (amperes). Change resistor 2 or swap resistors to test your idea. Meters update instantly from Pip’s code.',
+  transfer: 'New wire layout — predict again before you rely on memory.',
+  open: 'What happens to current when the switch opens? Explain the broken path.',
+  switch: 'Toggle the switch and watch both meters.',
+  explore: 'Try resistor buttons or ask Pip to describe the diagram.',
+};
+
+function updateGuestCircuitHint() {
+  const el = $('circuit-guest-hint');
+  if (!el) return;
+  if (!testDriveMode || practiceLessons.get(lessonId)) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.textContent = GUEST_CIRCUIT_HINTS[stage] || GUEST_CIRCUIT_HINTS.predict;
+}
+
+function updateCircuitReading(source) {
+  const el = $('circuit-reading');
+  if (!el || practiceLessons.get(lessonId)) {
+    if (el) el.hidden = true;
+    return;
+  }
+  const showMeters = stage === 'compare' || stage === 'switch';
+  if (!showMeters) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.textContent = `Calculated loop current: ${readout()} A (both meters)`;
+  if (source) el.dataset.source = source;
+  else delete el.dataset.source;
 }
 
 function invalidateSessionStartup() {
@@ -114,9 +175,10 @@ function pauseInput() {
   if (mic) voice.stop();
 }
 function resumeInput() {
+  if (testDriveMode) return;
   clearTimeout(resumeTimer);
   resumeTimer = setTimeout(() => {
-    if (!active || muted || turn || document.hidden || status !== 'idle') return;
+    if (!active || muted || turn || document.hidden || status !== 'idle' || testDriveMode) return;
     if (recorderAvailable) recorder.listen();
     else if (voice.supported) voice.start();
   }, 220);
@@ -126,14 +188,14 @@ let presentation;
 const voice = createVoice({
   onMouth: pip.setMouth,
   onPartial(text) {
+    if (testDriveMode) return;
     if (active && text) setCaption(text, 'YOU · LIVE');
   },
   onAnswer(text) {
-    if (active) {
-      $('last-heard').textContent = `You said: ${text}`;
-      $('feedback').textContent = '';
-      handleAnswer(text, true).finally(resumeInput);
-    }
+    if (testDriveMode || !active) return;
+    $('last-heard').textContent = `You said: ${text}`;
+    $('feedback').textContent = '';
+    handleAnswer(text, true).finally(resumeInput);
   },
   onInterrupt() {
     if (active) interrupt();
@@ -157,17 +219,16 @@ const recorderOptions = {
     recorderState = state;
     $('input-level').hidden = !['listening','recording'].includes(state);
     paintVoice();
-    if (!active) return;
+    if (!active || testDriveMode) return;
     if (state === 'listening' || state === 'recording') paintStatus('listening');
     if (state === 'transcribing') paintStatus('thinking');
     if (state === 'off' && !turn && ['listening', 'thinking'].includes(status)) paintStatus('idle');
   },
   onAnswer(text) {
-    if (active && text) {
-      $('last-heard').textContent = `You said: ${text}`;
-      $('feedback').textContent = '';
-      handleAnswer(text, true).finally(resumeInput);
-    }
+    if (testDriveMode || !active || !text) return;
+    $('last-heard').textContent = `You said: ${text}`;
+    $('feedback').textContent = '';
+    handleAnswer(text, true).finally(resumeInput);
   },
   onError(message) {
     $('feedback').textContent = message?.message || String(message || 'Could not transcribe that recording.');
@@ -178,7 +239,7 @@ const recorder = createRecorder(recorderOptions);
 
 function paintVoice() {
   const micButton = $('mic');
-  micButton.disabled = !active || (!recorderAvailable && !voice.supported);
+  micButton.disabled = testDriveMode || !active || (!recorderAvailable && !voice.supported);
   micButton.setAttribute('aria-pressed', String(muted));
   $('mic-label').textContent = muted ? 'Unmute' : 'Mute';
   micButton.title = muted ? 'Unmute microphone' : 'Mute microphone';
@@ -193,17 +254,54 @@ function paintVoice() {
 
 function paintStatus(state) {
   status = state;
-  const animation = state === 'idle' && active && mic ? 'listening' : state;
-  pip.setState(animation);
+  const animation = testDriveMode
+    ? (state === 'thinking' ? 'thinking' : 'idle')
+    : state === 'idle' && active && mic ? 'listening' : state;
+  pip.setState(testDriveMode && state === 'idle' ? 'idle' : animation);
+  const idleLabel = stage === 'recap'
+    ? 'Complete'
+    : testDriveMode && state === 'idle'
+      ? guestReadyStatusLabel()
+      : active && muted && !testDriveMode
+        ? 'Mic muted'
+        : 'Ready';
   $('status').textContent = {
-    idle: stage === 'recap' ? 'Complete' : active && muted ? 'Mic muted' : 'Ready',
-    listening: recorderState === 'recording' ? 'Hearing you' : 'Listening', thinking: recorderState === 'transcribing' ? 'Transcribing' : 'Thinking', speaking: 'Speaking', pointing: 'Speaking',
+    idle: idleLabel,
+    listening: recorderState === 'recording' ? 'Hearing you' : 'Listening',
+    thinking: recorderState === 'transcribing' ? 'Transcribing' : 'Thinking',
+    speaking: 'Speaking',
+    pointing: 'Speaking',
   }[animation];
 }
 
 function setCaption(text, label = 'TUTOR CAPTION') {
   $('caption-label').textContent = label;
   $('caption').textContent = text;
+}
+
+function clearGuestDialogue() {
+  $('student-explanation-text').textContent = '';
+  $('pip-feedback-text').textContent = '';
+  $('student-explanation-block').hidden = true;
+  $('pip-feedback-block').hidden = true;
+  $('tutor-prompt-box').hidden = false;
+}
+
+function deliverGuestTutorText(text, {asPrompt = false} = {}) {
+  if (asPrompt) {
+    $('tutor-prompt-box').hidden = false;
+    $('pip-feedback-block').hidden = true;
+    setCaption(text, 'What to do');
+    return;
+  }
+  $('tutor-prompt-box').hidden = true;
+  $('pip-feedback-block').hidden = false;
+  $('pip-feedback-text').textContent = text;
+}
+
+function showGuestStudentExplanation(text) {
+  $('student-explanation-text').textContent = text;
+  $('student-explanation-block').hidden = false;
 }
 
 function interrupt() {
@@ -245,6 +343,15 @@ function say(text, gesture = false, part) {
   hostedVoice.cancel();
   clearTimeout(animationTimer);
   clearTimeout(cueHideTimer);
+  if (testDriveMode) {
+    const asPrompt = $('student-explanation-block').hidden
+      && $('pip-feedback-block').hidden
+      && stage === 'predict';
+    deliverGuestTutorText(text, {asPrompt});
+    paintStatus(gesture ? 'pointing' : 'idle');
+    moveCue(gesture ? part || ({compare:'second', open:'switch', switch:'switch'})[stage] || 'a' : undefined);
+    return;
+  }
   setCaption(text);
   paintStatus(gesture ? 'pointing' : 'speaking');
   moveCue(gesture ? part || ({compare:'second', open:'switch', switch:'switch'})[stage] || 'a' : undefined);
@@ -472,15 +579,57 @@ function handleHelp(text) {
     beginTutorial();
     return true;
   }
-  if (lost.test(text) && !asking.test(text) && !/^(?:teach me about|help me (?:understand|draw|compare)) /i.test(text)) {
+  if (!testDriveMode && lost.test(text) && !asking.test(text)
+      && !/^(?:teach me about|help me (?:understand|draw|compare)) /i.test(text)) {
     offerTutorial();
     return true;
   }
   return false;
 }
 
-function openLessonShell(id) {
-  if (active || sessionStartGate.isLocked()) return false;
+function updateGuestBanner() {
+  if (!testDriveMode) return;
+  const custom = guestBannerText({guestOnlyHost});
+  const textEl = $('test-drive-banner-text');
+  const signIn = $('guest-sign-in');
+  const suffix = $('test-drive-banner-suffix');
+  if (custom && textEl) {
+    textEl.textContent = custom;
+    signIn?.setAttribute('hidden', '');
+    suffix?.setAttribute('hidden', '');
+  } else {
+    signIn?.removeAttribute('hidden');
+    suffix?.removeAttribute('hidden');
+  }
+}
+
+function applyGuestTextInputMode() {
+  if (!testDriveMode) {
+    $('lab')?.classList.remove('guest-text-only');
+    answer.placeholder = 'Answer or ask Pip to draw something';
+    return;
+  }
+  $('lab')?.classList.add('guest-text-only');
+  muted = true;
+  mic = false;
+  voice.stop();
+  recorder.close();
+  $('input-level').hidden = true;
+  answer.placeholder = guestInputPlaceholder();
+  const sendBtn = $('send');
+  if (sendBtn) sendBtn.textContent = guestSendButtonLabel();
+  const hint = $('answer-hint');
+  if (hint) hint.textContent = guestAnswerHint();
+  paintVoice();
+}
+
+function openLessonShell(id, {allowReopen = false} = {}) {
+  if (sessionStartGate.isLocked()) return false;
+  if (active && !allowReopen) return false;
+  if (active && allowReopen) {
+    active = false;
+    started = false;
+  }
   interrupt();
   started = false;
   lessonId = id;
@@ -495,70 +644,217 @@ function openLessonShell(id) {
   $('feedback').textContent = '';
   caption = '';
   $('test-drive-banner').hidden = !testDriveMode;
+  updateGuestBanner();
+  applyGuestTextInputMode();
   setCaption(testDriveMode
-    ? 'Tap A, B, or C to answer. Progress is not saved.'
-    : 'I’ll read the question, then listen for your answer.');
+    ? guestOpenCaption()
+    : 'Start a session, then speak or type when Pip is ready.');
+  updateGuestCircuitHint();
   draw();
   $('session').focus();
   return true;
 }
 
-function selectLesson(id, lesson, illustration) {
-  if (!signedInUser) return account.showAccount(lesson, illustration);
+async function selectLesson(id, lesson, illustration) {
+  if (!signedInUser) {
+    account.showAccount(lesson, illustration);
+    return;
+  }
+  if (!(await requestPrivacyAcknowledgement())) return;
   testDriveMode = false;
   $('test-drive-banner').hidden = true;
   if (!openLessonShell(id)) return;
 }
 
-async function beginTestDrive(lesson) {
-  if (!isTestDriveLesson(lesson)) return;
-  if (!(await requestTestDriveAcknowledgement())) return;
-  testDriveMode = true;
+function setMainHeadlineVisible(visible) {
+  const h1 = document.querySelector('main > h1');
+  if (h1) h1.hidden = !visible;
+  const intro = $('page-intro');
+  if (intro) intro.hidden = !visible;
+}
+
+function setPublicShellMode(publicHome) {
+  const accountOpen = $('account-open');
+  if (accountOpen) accountOpen.hidden = publicHome || guestOnlyHost;
+}
+
+function showGuestOnlyLessonGate(lesson) {
+  const dialog = $('guest-only-lesson-dialog');
+  const body = $('guest-only-lesson-body');
+  if (!dialog || !body) return;
+  body.textContent = `${lesson.event} · ${lesson.title} needs the full Pip server with accounts. This preview supports the Series Circuits guest demo only.`;
+  dialog.showModal();
+}
+
+function signedOutHomeHandlers() {
+  return {
+    guestOnlyHost,
+    onGuestCircuit: () => void beginGuestCircuitDemo(),
+    onSignIn: () => {
+      if (!guestOnlyHost) account.showAccount();
+    },
+    onCreateAccount: () => {
+      if (!guestOnlyHost) account.showCreateAccount();
+    },
+    onPrivacy: () => { void showPrivacyDialog({gate: false}); },
+    onSignInLesson: (lesson, illustration) => {
+      if (guestOnlyHost) showGuestOnlyLessonGate(lesson);
+      else account.showAccount(lesson, illustration);
+    },
+  };
+}
+
+function showBootstrapError(message) {
+  hideExploration();
+  testDriveMode = false;
+  $('test-drive-banner').hidden = true;
+  active = false;
+  $('lab').hidden = $('lab-footer').hidden = true;
+  $('dashboard').hidden = false;
+  setMainHeadlineVisible(false);
+  setPublicShellMode(false);
+  const section = document.createElement('section');
+  section.className = 'welcome landing-signed-out';
+  section.setAttribute('aria-label', 'Connection problem');
+  const p = document.createElement('p');
+  p.textContent = message;
+  const actions = document.createElement('div');
+  actions.className = 'landing-actions';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'primary landing-cta';
+  retry.textContent = 'Try again';
+  retry.addEventListener('click', () => { void account.retryBootstrap(); });
+  actions.append(retry);
+  section.append(p, actions);
+  $('dashboard').replaceChildren(section);
+}
+
+function showLanding() {
+  if (testDriveMode || guestEntryInFlight || guestHashActive()) return;
+  hideExploration();
+  testDriveMode = false;
+  resetTestDriveAcknowledgement();
+  setGuestHash(false);
+  $('test-drive-banner').hidden = true;
+  active = false;
+  voice.stop();
+  interrupt();
+  $('lab').hidden = $('lab-footer').hidden = true;
+  $('dashboard').hidden = false;
+  setMainHeadlineVisible(false);
+  setPublicShellMode(true);
+  drawSignedOutHome($('dashboard'), signedOutHomeHandlers());
+}
+
+async function loadGuestConfig() {
   aiAvailable = false;
   $('ai-notice').hidden = true;
-  if (!openLessonShell(lesson.id)) {
-    testDriveMode = false;
-    return;
-  }
-  muted = true;
-  audio = false;
-  pauseInput();
-  active = started = true;
-  practicePhase = 'first';
-  misses = 0;
-  $('session').textContent = 'End test drive';
-  $('session').disabled = false;
-  answer.disabled = true;
-  $('send').disabled = true;
   try {
     const response = await fetch('/api/guest/config');
-    if (response.ok) {
-      const config = await response.json();
-      aiAvailable = Boolean(config.aiAvailable);
-      $('ai-notice').hidden = !aiAvailable;
-      $('ai-notice').textContent = 'Optional hints may use Fireworks AI. Progress is not saved.';
-    }
+    if (!response.ok) return;
+    const config = await response.json();
+    aiAvailable = Boolean(config.aiAvailable);
+    $('ai-notice').hidden = !aiAvailable;
+    $('ai-notice').textContent = aiAvailable
+      ? 'Guest mode: optional AI may interpret explanations. Meters are always calculated locally.'
+      : 'Guest mode: local rules only. Meters are calculated locally.';
   } catch {
-    // Authored explanations still work offline.
-  }
-  const practice = practiceLessons.get(lesson.id);
-  draw();
-  if (practice) {
-    $('description').hidden = false;
-    $('description').textContent = practice.question;
-    setCaption(`${practice.setup} ${practice.question}`, 'TAP TO ANSWER');
   }
 }
 
-function endTestDrive() {
+async function startGuestSessionBody() {
+  active = started = true;
+  stage = lessonId === switchesId ? 'open' : 'predict';
+  presentation = undefined;
+  practicePhase = 'first';
+  answer.value = '';
+  $('feedback').textContent = '';
+  $('last-heard').textContent = '';
+  $('session').textContent = 'End guest demo';
+  $('session').disabled = false;
+  answer.disabled = false;
+  $('send').disabled = false;
+  $('replay').disabled = true;
+  audio = false;
+  applyGuestTextInputMode();
+  clearGuestDialogue();
+  $('feedback').textContent = '';
+  paintVoice();
+  paintStatus('idle');
+  draw();
+  deliverGuestTutorText(predictions[stage] || predictions.predict, {asPrompt: true});
+}
+
+function clearGuestLabChrome() {
+  $('last-heard').textContent = '';
+  clearGuestDialogue();
+  $('feedback').textContent = '';
+  setCaption('Start a session to explore the circuit with me.');
+  paintStatus('idle');
+  $('lab').hidden = $('lab-footer').hidden = true;
+  $('lab')?.classList.remove('guest-text-only');
+}
+
+function teardownGuestDemoUi() {
   testDriveMode = false;
-  resetTestDriveAcknowledgement();
   $('test-drive-banner').hidden = true;
   active = false;
   started = false;
   voice.stop();
   interrupt();
-  showDashboard();
+  clearGuestLabChrome();
+}
+
+async function beginGuestCircuitDemo({fromRoute = false} = {}) {
+  if (signedInUser) return;
+  if (testDriveMode && active && guestHashActive() && !fromRoute) return;
+  guestEntryInFlight = true;
+  try {
+    if (!fromRoute) setGuestHash(true);
+    else if (!guestHashActive()) setGuestHash(true, {replace: true});
+    if (!(await requestTestDriveAcknowledgement())) {
+      setGuestHash(false);
+      return;
+    }
+    testDriveMode = true;
+    lessonId = seriesId;
+    $('test-drive-banner').hidden = false;
+    $('lab-footer').hidden = false;
+    if (!openLessonShell(seriesId, {allowReopen: fromRoute})) {
+      testDriveMode = false;
+      setGuestHash(false);
+      return;
+    }
+    await loadGuestConfig();
+    await startGuestSessionBody();
+  } finally {
+    guestEntryInFlight = false;
+  }
+}
+
+function endGuestDemoFromHistory() {
+  resetTestDriveAcknowledgement({clearTabAck: true});
+  setGuestNoticeAckedInTab(false);
+  teardownGuestDemoUi();
+  $('dashboard').hidden = false;
+  setMainHeadlineVisible(false);
+  setPublicShellMode(true);
+  drawSignedOutHome($('dashboard'), signedOutHomeHandlers());
+  if (!started) draw();
+}
+
+function endGuestDemo() {
+  resetTestDriveAcknowledgement({clearTabAck: true});
+  setGuestNoticeAckedInTab(false);
+  teardownGuestDemoUi();
+  setGuestHash(false);
+  hideExploration();
+  $('dashboard').hidden = false;
+  setMainHeadlineVisible(false);
+  setPublicShellMode(true);
+  drawSignedOutHome($('dashboard'), signedOutHomeHandlers());
+  if (!started) draw();
 }
 
 function practicePrompt(lesson) {
@@ -737,10 +1033,10 @@ function draw() {
   link.hidden = false;
   link.href = lesson?.url || 'https://www.soinc.org/circuit-lab-b';
   $('session').disabled = requestingMic;
-  $('session').textContent = testDriveMode && active ? 'End test drive'
+  $('session').textContent = testDriveMode && active ? 'End guest demo'
     : active ? 'End session' : started ? 'Start over' : 'Start session';
-  answer.disabled = !active || testDriveMode;
-  $('send').disabled = !active || testDriveMode;
+  answer.disabled = !active;
+  $('send').disabled = !active || Boolean(turn) || status === 'thinking';
   if (lesson) {
     drawPractice(lesson);
     return;
@@ -794,6 +1090,8 @@ function draw() {
     controls.lastElementChild.setAttribute('aria-expanded', showingDescription);
     controls.lastElementChild.setAttribute('aria-controls', 'description');
   }
+  updateGuestCircuitHint();
+  updateCircuitReading();
   paintVoice();
 }
 
@@ -977,8 +1275,14 @@ function setSwitch(open, proposal) {
 }
 
 async function handleAnswer(text, spoken = false) {
+  if (spoken && testDriveMode) return;
   text = text.trim();
   if (!lessonAccess() || !active || !text) return;
+  if (testDriveMode) {
+    pauseInput();
+    voice.stop();
+    mic = false;
+  }
   if (!spoken) answer.value = '';
   if (handleHelp(text)) return;
   const lesson = practiceLessons.get(lessonId);
@@ -1064,14 +1368,15 @@ async function handleAnswer(text, spoken = false) {
     return;
   }
 
-  setCaption(text, 'YOU');
+  if (!testDriveMode) setCaption(text, 'YOU');
   paintStatus('thinking');
+  $('send').disabled = true;
   const controller = new AbortController();
   turn = controller;
   paintVoice();
   let result;
   try {
-    const response = await fetch('/api/diagnose', {
+    const response = await fetch(diagnoseApiPath(), {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({
@@ -1084,20 +1389,40 @@ async function handleAnswer(text, spoken = false) {
       location.reload();
       return;
     }
+    if (response.status === 429) {
+      $('feedback').textContent = 'Too many guest requests — wait about a minute, then try again.';
+      paintStatus('idle');
+      if (active) $('send').disabled = false;
+      return;
+    }
     if (!response.ok) throw new Error('Diagnosis unavailable');
     result = await response.json();
   } catch {
     if (!controller.signal.aborted) {
-      $('feedback').textContent = 'Could not check that answer. Try sending it again.';
+      $('feedback').textContent = testDriveMode
+        ? 'Could not check that explanation. Verify the guest server is running and try Send again.'
+        : 'Could not check that answer. Try sending it again.';
       answer.value = text;
       paintStatus('idle');
     }
+    if (active) $('send').disabled = false;
     return;
   } finally {
     if (turn === controller) { turn = undefined; paintVoice(); }
+    if (active && !turn) $('send').disabled = false;
   }
   if (controller.signal.aborted || !active) return;
-  const {classification, presentation: proposed} = result;
+  const {classification, presentation: proposed, source} = result;
+  if (testDriveMode) {
+    showGuestStudentExplanation(text);
+  }
+  if (source) {
+    $('feedback').textContent = source === 'deepseek'
+      ? 'Explanation interpretation used optional cloud AI. Ampere readings are calculated by Pip’s code.'
+      : 'Explanation interpretation used local rules. Ampere readings are calculated by Pip’s code.';
+  }
+  paintStatus('idle');
+  updateCircuitReading(source);
   if (exploring) {
     if (proposed) {
       applyPresentation(proposed, true);
@@ -1167,16 +1492,22 @@ function showDashboard() {
   invalidateSessionStartup();
   testDriveMode = false;
   resetTestDriveAcknowledgement();
+  setGuestHash(false);
   $('test-drive-banner').hidden = true;
   active = false;
   voice.stop();
   interrupt();
   $('lab').hidden = $('lab-footer').hidden = true;
   $('dashboard').hidden = false;
-  drawDashboard($('dashboard'), savedProgress, selectLesson);
+  if (signedInUser) {
+    setMainHeadlineVisible(true);
+    setPublicShellMode(false);
+    drawDashboard($('dashboard'), savedProgress, selectLesson);
+  } else showLanding();
 }
 
 $('all-lessons').addEventListener('click', () => {
+  if (testDriveMode) return endGuestDemo();
   showDashboard();
   // Refresh provider settings if their initial load was interrupted by navigation.
   configReady = loadConfig(accountGeneration);
@@ -1184,7 +1515,7 @@ $('all-lessons').addEventListener('click', () => {
   (previous || $('dashboard').querySelector('button'))?.focus();
 });
 $('session').addEventListener('click', () => {
-  if (testDriveMode && active) return endTestDrive();
+  if (testDriveMode && active) return endGuestDemo();
   return active ? endSession() : startSession();
 });
 $('mic').addEventListener('click', () => {
@@ -1221,9 +1552,18 @@ $('captions').addEventListener('click', event => {
   panel.hidden = !panel.hidden;
   event.currentTarget.setAttribute('aria-pressed', !panel.hidden);
 });
+answer.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    if (!$('send').disabled && active) $('turn').requestSubmit();
+  }
+});
 $('turn').addEventListener('submit', event => {
   event.preventDefault();
-  handleAnswer(answer.value).finally(resumeInput);
+  if (turn || $('send').disabled) return;
+  const text = answer.value;
+  if (!text.trim()) return;
+  handleAnswer(text).finally(resumeInput);
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseInput();
@@ -1236,9 +1576,19 @@ window.addEventListener('pagehide', () => {
   voice.stop();
   interrupt();
 });
-const account = setupAccount(({username, progress}, pendingLesson) => {
+$('guest-only-lesson-close')?.addEventListener('click', () => $('guest-only-lesson-dialog')?.close());
+$('guest-only-lesson-guest')?.addEventListener('click', () => {
+  $('guest-only-lesson-dialog')?.close();
+  void beginGuestCircuitDemo();
+});
+
+const account = setupAccount(({username, progress}, pendingLesson, meta) => {
+  if (meta?.bootstrap && typeof meta.guestOnlyHost === 'boolean') {
+    guestOnlyHost = meta.guestOnlyHost;
+  }
   savedProgress = progress;
   if (username !== signedInUser) {
+    if (username && testDriveMode) endGuestDemo();
     resetPrivacyAcknowledgement();
     hostedVoice.clearCache();
     signedInUser = username;
@@ -1262,20 +1612,73 @@ const account = setupAccount(({username, progress}, pendingLesson) => {
     $('ai-notice').hidden = true;
     if (username) configReady = loadConfig(accountGeneration);
   }
-  if (pendingLesson) return selectLesson(pendingLesson);
-  if (!$('dashboard').hidden) drawDashboard($('dashboard'), progress, selectLesson);
+  if (pendingLesson) {
+    void selectLesson(pendingLesson);
+    return;
+  }
+  if (!$('dashboard').hidden) {
+    if (username) {
+      setMainHeadlineVisible(true);
+      drawDashboard($('dashboard'), progress, selectLesson);
+    } else if (!guestHashActive() && !testDriveMode && !guestEntryInFlight) {
+      showLanding();
+    }
+  }
   if (!started) draw();
 }, {
-  onTestDrive(lessonId) {
-    const lesson = practiceLessons.get(lessonId);
-    if (lesson) beginTestDrive(lesson);
+  onBootstrapError(message) {
+    showBootstrapError(message);
   },
-  onTestDriveEligible: isTestDriveLesson,
+  onTestDrive() {
+    void beginGuestCircuitDemo();
+  },
+  onTestDriveEligible: isGuestCircuitLesson,
+  beforeRegister: () => requestPrivacyAcknowledgement(),
 });
+
+$('guest-sign-in')?.addEventListener('click', () => {
+  if (!guestOnlyHost) account.showAccount();
+});
+
+async function syncGuestRouteFromHash() {
+  if (signedInUser || syncingGuestRoute) return;
+  syncingGuestRoute = true;
+  try {
+    if (guestHashActive()) {
+      if (!testDriveMode) await beginGuestCircuitDemo({fromRoute: true});
+    } else if (testDriveMode) {
+      endGuestDemoFromHistory();
+    }
+  } finally {
+    syncingGuestRoute = false;
+  }
+}
+
+window.addEventListener('hashchange', () => { void syncGuestRouteFromHash(); });
+window.addEventListener('popstate', () => { void syncGuestRouteFromHash(); });
+window.addEventListener('pageshow', (event) => {
+  if (!guestHashActive() && !testDriveMode && !guestEntryInFlight) {
+    setGuestNoticeAckedInTab(false);
+  }
+  if (event.persisted) void reconcileGuestAfterHistoryRestore();
+});
+
+async function reconcileGuestAfterHistoryRestore() {
+  if (signedInUser) return;
+  if (guestHashActive()) {
+    if (!isGuestNoticeAckedInTab()) {
+      teardownGuestDemoUi();
+      testDriveMode = false;
+      await beginGuestCircuitDemo({fromRoute: true});
+    }
+    return;
+  }
+  if (testDriveMode) endGuestDemoFromHistory();
+}
 
 $('dashboard').hidden = false;
 initPrivacy();
-drawDashboard($('dashboard'), null, selectLesson);
+if (guestHashActive()) void syncGuestRouteFromHash();
 
 async function loadConfig(generation) {
   try {
