@@ -9,9 +9,19 @@ import {HOLDOUT_CASES} from '../scripts/grading-holdout-cases.mjs';
 import {REVIEWED_REGRESSION_CASES} from '../scripts/grading-reviewed-regression-cases.mjs';
 import {INDEPENDENT_CASES} from '../docs/validation/independent_evaluation/independent_cases_reviewed.mjs';
 import {classifyLocally} from '../grading.mjs';
+import {
+  loadWave2CandidatesFromCsv,
+  loadReviewerLabelRowsFromCsv,
+  mergeWave2WithReviewerLabels,
+  Wave2LabelJoinError,
+} from '../docs/evidence/validation/wave2_reviewer_labels.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const wave2Csv = resolve(repoRoot, 'docs/evidence/validation/independent_eval_wave2_candidates.csv');
+const wave2LockedLabels = resolve(
+  repoRoot,
+  '../PSIC_Private/07_Evidence_Package/wave2_independent_eval/reviewer_labels_wave2_LOCKED_2026-12-22.csv',
+);
 
 function normalizeAnswer(text) {
   return String(text).trim().toLowerCase();
@@ -81,4 +91,47 @@ test('independent evaluation runner: wave2 withholds accuracy', () => {
   assert.equal(payload.status, 'PENDING_INDEPENDENT_LABELING');
   assert.equal(payload.labeledCases, 0);
   assert.equal(payload.accuracy, undefined);
+});
+
+test('wave2 reviewer label join: locked file merges with canonical candidates', () => {
+  const candidates = loadWave2CandidatesFromCsv(readFileSync(wave2Csv, 'utf8'));
+  const labels = loadReviewerLabelRowsFromCsv(readFileSync(wave2LockedLabels, 'utf8'));
+  const merged = mergeWave2WithReviewerLabels(candidates, labels);
+  assert.equal(merged.length, 35);
+  assert.ok(merged.every((row) => row.expected && row.answer && row.stage));
+});
+
+test('wave2 reviewer label join: rejects duplicate and missing IDs', () => {
+  const candidates = loadWave2CandidatesFromCsv(readFileSync(wave2Csv, 'utf8'));
+  const labels = loadReviewerLabelRowsFromCsv(readFileSync(wave2LockedLabels, 'utf8'));
+  const dup = [...labels, {...labels[0], expected: 'unclear'}];
+  assert.throws(() => mergeWave2WithReviewerLabels(candidates, dup), Wave2LabelJoinError);
+  const missing = labels.filter((row) => row.id !== 'I2-035');
+  assert.throws(() => mergeWave2WithReviewerLabels(candidates, missing), Wave2LabelJoinError);
+});
+
+test('wave2 reviewer label join: rejects stage-incompatible classification', () => {
+  const candidates = loadWave2CandidatesFromCsv(readFileSync(wave2Csv, 'utf8'));
+  const labels = loadReviewerLabelRowsFromCsv(readFileSync(wave2LockedLabels, 'utf8'));
+  const bad = labels.map((row) =>
+    row.id === 'I2-001' ? {...row, expected: 'open-no-current'} : row,
+  );
+  assert.throws(() => mergeWave2WithReviewerLabels(candidates, bad), Wave2LabelJoinError);
+});
+
+test('independent evaluation runner: wave2 with locked labels produces COMPLETE report', () => {
+  const out = execSync(
+    `node docs/evidence/validation/run_classifier_independent_eval.mjs --dataset wave2 --labels ${wave2LockedLabels} --report-suffix reviewer_labels_locked`,
+    {cwd: repoRoot, encoding: 'utf8'},
+  );
+  const payload = JSON.parse(out);
+  assert.equal(payload.status, 'COMPLETE');
+  assert.equal(payload.total, 35);
+  assert.equal(payload.labeledCases, 35);
+  assert.ok(payload.macroF1 !== undefined);
+  assert.ok(payload.frozenChecksums);
+  assert.equal(
+    payload.frozenChecksums['docs/evidence/validation/independent_eval_wave2_candidates.csv'],
+    '7a3f1893b60a58ecf010bfe82ba813bd9d786268ab823fa5e6c72a0302d443be',
+  );
 });

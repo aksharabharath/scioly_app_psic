@@ -6,6 +6,7 @@
  * Usage:
  *   node docs/evidence/validation/run_classifier_independent_eval.mjs
  *   node docs/evidence/validation/run_classifier_independent_eval.mjs --dataset wave2
+ *   node docs/evidence/validation/run_classifier_independent_eval.mjs --dataset wave2 --labels /path/to/locked.csv --report-suffix reviewer_labels_locked
  *   node docs/evidence/validation/run_classifier_independent_eval.mjs --grading /path/to/grading.mjs
  */
 import {createHash} from 'node:crypto';
@@ -16,6 +17,10 @@ import {execSync} from 'node:child_process';
 import {evaluateBenchmark} from '../../../scripts/grading-benchmark.mjs';
 import {CLASSIFICATION_LABELS} from '../../../scripts/grading-benchmark-cases.mjs';
 import {INDEPENDENT_CASES, INDEPENDENT_REVIEW} from '../../validation/independent_evaluation/independent_cases_reviewed.mjs';
+import {
+  parseCsv,
+  loadAndMergeWave2ReviewerLabels,
+} from './wave2_reviewer_labels.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
@@ -37,58 +42,6 @@ function gitHead() {
   } catch {
     return 'unknown';
   }
-}
-
-/** Minimal CSV parse for evaluation sheets (quoted fields, commas inside quotes). */
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let i = 0;
-  let inQuotes = false;
-  while (i < text.length) {
-    const ch = text[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i += 2;
-          continue;
-        }
-        inQuotes = false;
-        i += 1;
-        continue;
-      }
-      field += ch;
-      i += 1;
-      continue;
-    }
-    if (ch === '"') {
-      inQuotes = true;
-      i += 1;
-      continue;
-    }
-    if (ch === ',') {
-      row.push(field);
-      field = '';
-      i += 1;
-      continue;
-    }
-    if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i += 1;
-      row.push(field);
-      if (row.some((c) => c.length)) rows.push(row);
-      row = [];
-      field = '';
-      i += 1;
-      continue;
-    }
-    field += ch;
-    i += 1;
-  }
-  row.push(field);
-  if (row.some((c) => c.length)) rows.push(row);
-  return rows;
 }
 
 function loadWave2Csv() {
@@ -118,6 +71,38 @@ function formatPct(n) {
   return `${(n * 100).toFixed(1)}%`;
 }
 
+/** Macro F1 averaged over classes with ground-truth support (tp + fn > 0). */
+function macroF1(perClass) {
+  const withSupport = CLASSIFICATION_LABELS.filter((label) => perClass[label].tp + perClass[label].fn > 0);
+  if (!withSupport.length) return null;
+  return withSupport.reduce((sum, label) => sum + perClass[label].f1, 0) / withSupport.length;
+}
+
+function byStageMetrics(results) {
+  const stages = ['predict', 'transfer', 'open', 'explore'];
+  const out = {};
+  for (const stage of stages) {
+    const subset = results.filter((r) => r.stage === stage);
+    if (!subset.length) continue;
+    const correct = subset.filter((r) => r.predicted === r.expected).length;
+    const abstentions = subset.filter((r) => r.predicted === 'unclear').length;
+    out[stage] = {
+      cases: subset.length,
+      correct,
+      accuracy: correct / subset.length,
+      abstentions,
+      abstentionRate: abstentions / subset.length,
+    };
+  }
+  return out;
+}
+
+function alwaysUnclearBaseline(labeled) {
+  const correct = labeled.filter((c) => c.expected === 'unclear').length;
+  const total = labeled.length;
+  return {correct, total, accuracy: total ? correct / total : 0};
+}
+
 function buildReport({datasetId, cases, classify, gradingPath, checksums, frozenMeta}) {
   const labeled = cases.filter((c) => c.expected);
   const pending = cases.length - labeled.length;
@@ -145,6 +130,7 @@ function buildReport({datasetId, cases, classify, gradingPath, checksums, frozen
   const report = evaluateBenchmark(labeled, classify);
   const nonUnclear = report.results.filter((r) => r.predicted !== 'unclear');
   const selectiveCorrect = nonUnclear.filter((r) => r.predicted === r.expected).length;
+  const baselineUnclear = alwaysUnclearBaseline(labeled);
   return {
     ...base,
     status: 'COMPLETE',
@@ -152,11 +138,14 @@ function buildReport({datasetId, cases, classify, gradingPath, checksums, frozen
     correct: report.correct,
     incorrect: report.incorrect,
     accuracy: report.accuracy,
+    macroF1: macroF1(report.perClass),
     abstentions: report.results.filter((r) => r.predicted === 'unclear').length,
     abstentionRate: report.abstentionRate,
     coverage: report.total ? nonUnclear.length / report.total : 0,
     selectiveAccuracy: nonUnclear.length ? selectiveCorrect / nonUnclear.length : null,
     falsePositivesOnExpectedUnclear: report.falsePositivesOnUnclear.length,
+    baselineAlwaysUnclear: baselineUnclear,
+    byStage: byStageMetrics(report.results),
     perClass: report.perClass,
     confusion: report.confusion,
     mismatches: report.mismatches.map((r) => ({
@@ -207,10 +196,24 @@ function markdownReport(payload) {
     `|--------|------:|`,
     `| Labeled cases | ${payload.total} |`,
     `| Exact-label accuracy | ${payload.correct}/${payload.total} (${formatPct(payload.accuracy)}) |`,
+    `| Macro F1 | ${payload.macroF1 === null ? 'n/a' : formatPct(payload.macroF1)} |`,
     `| Abstention rate (predicted unclear) | ${formatPct(payload.abstentionRate)} |`,
     `| Coverage (non-unclear predictions) | ${formatPct(payload.coverage)} |`,
     `| Selective accuracy | ${payload.selectiveAccuracy === null ? 'n/a' : formatPct(payload.selectiveAccuracy)} |`,
     `| False positives on expected unclear | ${payload.falsePositivesOnExpectedUnclear} |`,
+    `| Always-unclear baseline accuracy | ${payload.baselineAlwaysUnclear.correct}/${payload.baselineAlwaysUnclear.total} (${formatPct(payload.baselineAlwaysUnclear.accuracy)}) |`,
+    '',
+    '## By stage',
+    '',
+    '| Stage | Cases | Correct | Accuracy | Abstention rate |',
+    '|-------|------:|--------:|---------:|----------------:|',
+  );
+  for (const [stage, stats] of Object.entries(payload.byStage || {})) {
+    lines.push(
+      `| ${stage} | ${stats.cases} | ${stats.correct} | ${formatPct(stats.accuracy)} | ${formatPct(stats.abstentionRate)} |`,
+    );
+  }
+  lines.push(
     '',
     '## Ground-truth counts',
     '',
@@ -218,14 +221,15 @@ function markdownReport(payload) {
   for (const label of CLASSIFICATION_LABELS) {
     lines.push(`- \`${label}\`: ${payload.groundTruthCounts[label] ?? 0}`);
   }
-  lines.push('', '## Per-class precision / recall / F1', '', '| Class | P | R | F1 | tp | fp | fn |', '|-------|--:|--:|--:|---:|---:|---:|');
+  lines.push('', '## Per-class precision / recall / F1', '', '| Class | P | R | F1 | tp | fp | fn | support |', '|-------|--:|--:|--:|---:|---:|---:|--------:|');
   for (const label of CLASSIFICATION_LABELS) {
     const s = payload.perClass[label];
     const p = s.tp + s.fp ? s.precision : null;
     const r = s.tp + s.fn ? s.recall : null;
     const f1 = p !== null && r !== null && p + r ? s.f1 : null;
+    const support = s.tp + s.fn;
     lines.push(
-      `| ${label} | ${p === null ? 'n/a' : formatPct(p)} | ${r === null ? 'n/a' : formatPct(r)} | ${f1 === null ? 'n/a' : formatPct(f1)} | ${s.tp} | ${s.fp} | ${s.fn} |`,
+      `| ${label} | ${p === null ? 'n/a' : formatPct(p)} | ${r === null ? 'n/a' : formatPct(r)} | ${f1 === null ? 'n/a' : formatPct(f1)} | ${s.tp} | ${s.fp} | ${s.fn} | ${support} |`,
     );
   }
   lines.push('', '## Confusion matrix (rows = expected, cols = predicted)', '');
@@ -252,13 +256,18 @@ function markdownReport(payload) {
   return lines.join('\n');
 }
 
+function argValue(args, flag) {
+  const i = args.indexOf(flag);
+  return i >= 0 ? args[i + 1] : null;
+}
+
 async function main() {
   const args = process.argv.slice(2);
-  const datasetArg = args.includes('--dataset')
-    ? args[args.indexOf('--dataset') + 1]
-    : 'wave1';
-  const gradingPath = args.includes('--grading')
-    ? resolve(args[args.indexOf('--grading') + 1])
+  const datasetArg = argValue(args, '--dataset') ?? 'wave1';
+  const labelsPath = argValue(args, '--labels');
+  const reportSuffix = argValue(args, '--report-suffix');
+  const gradingPath = argValue(args, '--grading')
+    ? resolve(argValue(args, '--grading'))
     : resolve(repoRoot, 'grading.mjs');
 
   const grading = await import(pathToFileURL(gradingPath).href);
@@ -270,6 +279,10 @@ async function main() {
   let datasetId;
 
   if (datasetArg === 'wave1') {
+    if (labelsPath) {
+      console.error('--labels is only supported with --dataset wave2');
+      process.exit(1);
+    }
     datasetId = 'independent_wave1_N001_N030';
     cases = INDEPENDENT_CASES;
     checksums = Object.fromEntries(
@@ -277,11 +290,30 @@ async function main() {
     );
     frozenMeta = INDEPENDENT_REVIEW;
   } else if (datasetArg === 'wave2') {
-    datasetId = 'independent_wave2_candidates';
-    cases = loadWave2Csv();
     checksums = {
       [WAVE2_CSV.replace(`${repoRoot}/`, '')]: sha256File(WAVE2_CSV),
     };
+    if (labelsPath) {
+      const resolvedLabels = resolve(labelsPath);
+      cases = loadAndMergeWave2ReviewerLabels(WAVE2_CSV, resolvedLabels);
+      const relLabel =
+        resolvedLabels.startsWith(repoRoot)
+          ? resolvedLabels.replace(`${repoRoot}/`, '')
+          : resolvedLabels;
+      checksums[relLabel] = sha256File(resolvedLabels);
+      datasetId = 'independent_wave2_I2_001_I2_035_reviewer_locked';
+      frozenMeta = {
+        reviewerId: cases[0].reviewerId,
+        labelingDate: cases[0].labelingDate,
+        reviewerCount: 1,
+        labelFile: relLabel,
+        labelFileChecksum: checksums[relLabel],
+        joinMethod: 'case_id',
+      };
+    } else {
+      datasetId = 'independent_wave2_candidates';
+      cases = loadWave2Csv();
+    }
   } else {
     console.error(`Unknown dataset: ${datasetArg}`);
     process.exit(1);
@@ -299,15 +331,22 @@ async function main() {
   const outDir = resolve(here, 'results');
   mkdirSync(outDir, {recursive: true});
   const stamp = payload.evaluationDate;
-  const jsonPath = resolve(outDir, `classifier_eval_${datasetArg}_${stamp}.json`);
-  const mdPath = resolve(outDir, `classifier_eval_${datasetArg}_${stamp}.md`);
+  const baseName = reportSuffix
+    ? `classifier_eval_${datasetArg}_${stamp}_${reportSuffix}`
+    : `classifier_eval_${datasetArg}_${stamp}`;
+  const jsonPath = resolve(outDir, `${baseName}.json`);
+  const mdPath = resolve(outDir, `${baseName}.md`);
   writeFileSync(jsonPath, `${JSON.stringify(payload, null, 2)}\n`);
   writeFileSync(mdPath, `${markdownReport(payload)}\n`);
 
   console.log(JSON.stringify({...payload, reportJson: jsonPath, reportMarkdown: mdPath}, null, 2));
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+
+if (isMain) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

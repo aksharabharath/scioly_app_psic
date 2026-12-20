@@ -1,0 +1,486 @@
+{
+  "datasetId": "independent_wave2_I2_001_I2_035_reviewer_locked",
+  "evaluationDate": "2026-12-22",
+  "gitHead": "968c1478211c063eb1990bad3ef99c733f3b32a4",
+  "gradingModule": "/Users/radha/scioly-pip/scioly_app_psic/grading.mjs",
+  "frozenChecksums": {
+    "docs/evidence/validation/independent_eval_wave2_candidates.csv": "7a3f1893b60a58ecf010bfe82ba813bd9d786268ab823fa5e6c72a0302d443be",
+    "/Users/radha/scioly-pip/PSIC_Private/07_Evidence_Package/wave2_independent_eval/reviewer_labels_wave2_LOCKED_2026-12-22.csv": "ed7965d325e0829d9ac9a0fc0a637a5b9ca9e4408404aace84e06815c2ad568e"
+  },
+  "frozenMeta": {
+    "reviewerId": "coach_review",
+    "labelingDate": "2026-12-22",
+    "reviewerCount": 1,
+    "labelFile": "/Users/radha/scioly-pip/PSIC_Private/07_Evidence_Package/wave2_independent_eval/reviewer_labels_wave2_LOCKED_2026-12-22.csv",
+    "labelFileChecksum": "ed7965d325e0829d9ac9a0fc0a637a5b9ca9e4408404aace84e06815c2ad568e",
+    "joinMethod": "case_id"
+  },
+  "totalCases": 35,
+  "labeledCases": 35,
+  "pendingLabels": 0,
+  "groundTruthCounts": {
+    "uses-current": 4,
+    "near-battery": 2,
+    "same-path": 9,
+    "open-no-current": 4,
+    "unclear": 16
+  },
+  "status": "COMPLETE",
+  "total": 35,
+  "correct": 18,
+  "incorrect": 17,
+  "accuracy": 0.5142857142857142,
+  "macroF1": 0.2506122448979592,
+  "abstentions": 33,
+  "abstentionRate": 0.9428571428571428,
+  "coverage": 0.05714285714285714,
+  "selectiveAccuracy": 1,
+  "falsePositivesOnExpectedUnclear": 0,
+  "baselineAlwaysUnclear": {
+    "correct": 16,
+    "total": 35,
+    "accuracy": 0.45714285714285713
+  },
+  "byStage": {
+    "predict": {
+      "cases": 15,
+      "correct": 7,
+      "accuracy": 0.4666666666666667,
+      "abstentions": 15,
+      "abstentionRate": 1
+    },
+    "transfer": {
+      "cases": 12,
+      "correct": 6,
+      "accuracy": 0.5,
+      "abstentions": 11,
+      "abstentionRate": 0.9166666666666666
+    },
+    "open": {
+      "cases": 7,
+      "correct": 4,
+      "accuracy": 0.5714285714285714,
+      "abstentions": 6,
+      "abstentionRate": 0.8571428571428571
+    },
+    "explore": {
+      "cases": 1,
+      "correct": 1,
+      "accuracy": 1,
+      "abstentions": 1,
+      "abstentionRate": 1
+    }
+  },
+  "perClass": {
+    "uses-current": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    "near-battery": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    "same-path": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1,
+      "recall": 0.1111111111111111,
+      "f1": 0.19999999999999998
+    },
+    "open-no-current": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    "unclear": {
+      "tp": 16,
+      "fp": 17,
+      "fn": 0,
+      "precision": 0.48484848484848486,
+      "recall": 1,
+      "f1": 0.653061224489796
+    }
+  },
+  "confusion": {
+    "uses-current": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 0,
+      "unclear": 4
+    },
+    "near-battery": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 0,
+      "unclear": 2
+    },
+    "same-path": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 1,
+      "open-no-current": 0,
+      "unclear": 8
+    },
+    "open-no-current": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 1,
+      "unclear": 3
+    },
+    "unclear": {
+      "uses-current": 0,
+      "near-battery": 0,
+      "same-path": 0,
+      "open-no-current": 0,
+      "unclear": 16
+    }
+  },
+  "mismatches": [
+    {
+      "id": "I2-001",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Both clamps read identical because nothing forks off the wire"
+    },
+    {
+      "id": "I2-002",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Amps stay flat the whole lap like one lap counter on a track"
+    },
+    {
+      "id": "I2-003",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear",
+      "answer": "The 20 ohm piece chews up flow so meter B gets the leftovers"
+    },
+    {
+      "id": "I2-004",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear",
+      "answer": "Charge gets spent fighting the resistor so downstream is weaker"
+    },
+    {
+      "id": "I2-006",
+      "stage": "predict",
+      "expected": "near-battery",
+      "predicted": "unclear",
+      "answer": "Stronger amperage hugging the positive post before the first part"
+    },
+    {
+      "id": "I2-011",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Not less after the resistor — both meters tie because it's one path"
+    },
+    {
+      "id": "I2-012",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Traffic on a one-lane bridge is the same count at both ends"
+    },
+    {
+      "id": "I2-014",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear",
+      "answer": "Each gadget sips amperage until the stream is skinny at the end"
+    },
+    {
+      "id": "I2-015",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Unbroken loop still means one amp number on both gauges"
+    },
+    {
+      "id": "I2-017",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "No splits anywhere so the loop shares a single current value"
+    },
+    {
+      "id": "I2-018",
+      "stage": "transfer",
+      "expected": "uses-current",
+      "predicted": "unclear",
+      "answer": "First part grabs current leaving less for the rest of the string"
+    },
+    {
+      "id": "I2-021",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Equal at A and B since charge can't peel off sideways"
+    },
+    {
+      "id": "I2-024",
+      "stage": "transfer",
+      "expected": "near-battery",
+      "predicted": "unclear",
+      "answer": "Greater near the supply before anything resists"
+    },
+    {
+      "id": "I2-026",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear",
+      "answer": "Current cannot fork so both sides show the same amps"
+    },
+    {
+      "id": "I2-027",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "unclear",
+      "answer": "Gap at the switch blocks the loop so neither probe sees flow"
+    },
+    {
+      "id": "I2-029",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "unclear",
+      "answer": "Electrons have nowhere to go around the cut so it flatlines"
+    },
+    {
+      "id": "I2-032",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "unclear",
+      "answer": "No complete pathway anymore therefore no steady current"
+    }
+  ],
+  "results": [
+    {
+      "id": "I2-001",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-002",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-003",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-004",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-005",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-006",
+      "stage": "predict",
+      "expected": "near-battery",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-007",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-008",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-009",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-010",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-011",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-012",
+      "stage": "predict",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-013",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-014",
+      "stage": "predict",
+      "expected": "uses-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-015",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-016",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-017",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-018",
+      "stage": "transfer",
+      "expected": "uses-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-019",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-020",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-021",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-022",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-023",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "same-path"
+    },
+    {
+      "id": "I2-024",
+      "stage": "transfer",
+      "expected": "near-battery",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-025",
+      "stage": "transfer",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-026",
+      "stage": "transfer",
+      "expected": "same-path",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-027",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-028",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "open-no-current"
+    },
+    {
+      "id": "I2-029",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-030",
+      "stage": "open",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-031",
+      "stage": "open",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-032",
+      "stage": "open",
+      "expected": "open-no-current",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-033",
+      "stage": "open",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-034",
+      "stage": "explore",
+      "expected": "unclear",
+      "predicted": "unclear"
+    },
+    {
+      "id": "I2-035",
+      "stage": "predict",
+      "expected": "unclear",
+      "predicted": "unclear"
+    }
+  ]
+}
