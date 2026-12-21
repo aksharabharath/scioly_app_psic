@@ -3,6 +3,16 @@
   "installCommand": "npm ci",
   "buildCommand": "",
   "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/speech",
+      "destination": "/api/voice?__pip_route=speech"
+    },
+    {
+      "source": "/api/transcribe",
+      "destination": "/api/voice?__pip_route=transcribe"
+    }
+  ],
   "functions": {
     "api/**/*.mjs": {
       "maxDuration": 15

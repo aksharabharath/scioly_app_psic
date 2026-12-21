@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { readdir } from "node:fs/promises";
@@ -107,6 +108,18 @@ async function collectMjs(dir) {
   return files;
 }
 
+/** @returns {Promise<string[]>} */
+async function listVercelApiEntrypoints() {
+  const files = await collectMjs(join(root, "api"));
+  return files
+    .map((abs) => relative(root, abs).replace(/\\/g, "/"))
+    .filter((rel) => {
+      const name = basename(rel);
+      return !name.startsWith("_") && !name.startsWith(".");
+    })
+    .sort();
+}
+
 test("production lib and api account modules import without syntax errors", async () => {
   const modules = [
     "./lib/app-runtime.mjs",
@@ -118,6 +131,7 @@ test("production lib and api account modules import without syntax errors", asyn
     "./api/account/logout.mjs",
     "./api/account/progress.mjs",
     "./api/account/delete.mjs",
+    "./api/voice.mjs",
   ];
   for (const rel of modules) {
     const mod = await import(pathToFileURL(join(root, rel)).href);
@@ -164,4 +178,63 @@ test("every api/*.mjs and lib/*.mjs passes node --check", async () => {
   for (const file of files) {
     await execFileAsync(process.execPath, ["--check", file]);
   }
+});
+
+test("voice API entrypoints: rewrites, count, and dispatch", async () => {
+  assert.equal(existsSync(join(root, "api/speech.mjs")), false);
+  assert.equal(existsSync(join(root, "api/transcribe.mjs")), false);
+  assert.equal(existsSync(join(root, "api/voice.mjs")), true);
+
+  const config = JSON.parse(await readFile(join(root, "vercel.json"), "utf8"));
+  const rewrites = config.rewrites ?? [];
+  const speechRewrite = rewrites.find((rule) => rule.source === "/api/speech");
+  const transcribeRewrite = rewrites.find((rule) => rule.source === "/api/transcribe");
+  assert.equal(speechRewrite?.destination, "/api/voice?__pip_route=speech");
+  assert.equal(transcribeRewrite?.destination, "/api/voice?__pip_route=transcribe");
+  assert.ok(
+    !rewrites.some((rule) => rule.source === "/api/voice"),
+    "do not rewrite /api/voice recursively",
+  );
+
+  const entrypoints = await listVercelApiEntrypoints();
+  assert.equal(entrypoints.length, 12, entrypoints.join(", "));
+  assert.ok(entrypoints.length <= 12);
+  assert.ok(entrypoints.includes("api/voice.mjs"));
+  assert.ok(!entrypoints.includes("api/speech.mjs"));
+  assert.ok(!entrypoints.includes("api/transcribe.mjs"));
+
+  const publicPaths = ["/api/speech", "/api/transcribe"];
+  assert.ok(
+    publicPaths.every(
+      (path) =>
+        rewrites.some((rule) => rule.source === path) &&
+        rewrites.some((rule) => String(rule.destination).startsWith("/api/voice?__pip_route=")),
+    ),
+    "public speech and transcribe URLs remain mapped through rewrites",
+  );
+
+  const voiceSource = await readFile(join(root, "api/voice.mjs"), "utf8");
+  assert.match(voiceSource, /await handleApiSpeech\(req, res\)/);
+  assert.match(voiceSource, /await handleApiTranscribe\(req, res\)/);
+  assert.doesNotMatch(voiceSource, /readJson\s*\(/);
+  assert.doesNotMatch(voiceSource, /req\.on\s*\(/);
+
+  const { default: voiceHandler } = await import(
+    pathToFileURL(join(root, "api/voice.mjs")).href
+  );
+
+  const resMissing = {
+    statusCode: 0,
+    body: "",
+    setHeader() {},
+    end(body) {
+      this.body = body;
+    },
+  };
+  await voiceHandler({ query: {}, url: "/api/voice", headers: {} }, resMissing);
+  assert.equal(resMissing.statusCode, 404);
+
+  const resBad = { statusCode: 0, body: "", setHeader() {}, end(b) { this.body = b; } };
+  await voiceHandler({ query: { __pip_route: "other" }, url: "/api/voice", headers: {} }, resBad);
+  assert.equal(resBad.statusCode, 404);
 });
