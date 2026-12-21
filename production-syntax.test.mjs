@@ -213,6 +213,10 @@ test("voice API entrypoints: rewrites, count, and dispatch", async () => {
     "public speech and transcribe URLs remain mapped through rewrites",
   );
 
+  const speechHandlers = await readFile(join(root, "lib/speech-handlers.mjs"), "utf8");
+  assert.match(speechHandlers, /model=aura-2-helena-en/);
+  assert.doesNotMatch(speechHandlers, /aura-asteria-en/);
+
   const voiceSource = await readFile(join(root, "api/voice.mjs"), "utf8");
   assert.match(voiceSource, /await handleApiSpeech\(req, res\)/);
   assert.match(voiceSource, /await handleApiTranscribe\(req, res\)/);
