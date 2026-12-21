@@ -9,7 +9,7 @@ import {
   isExplanatoryRequest,
   answerLetterIndexes,
   isConciseLetterAnswer,
-} from './public/practice-grading.mjs';
+} from '../public/practice-grading.mjs';
 
 const BOTANY = ['Phloem', 'Epidermis', 'Xylem'];
 

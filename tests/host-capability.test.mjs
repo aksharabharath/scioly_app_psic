@@ -4,7 +4,7 @@ import {
   probeAccountApi,
   signedOutAccountForGuestOnlyHost,
   isGuestOnlyProbe,
-} from './public/host-capability.mjs';
+} from '../public/host-capability.mjs';
 
 test('404 on /api/account means guest-only host (not a network failure)', async () => {
   const result = await probeAccountApi(async () => new Response('NOT_FOUND', { status: 404 }));

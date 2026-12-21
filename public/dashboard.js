@@ -154,9 +154,17 @@ function appendCatalogSections(container, { mode, progress, openLesson, onGuestC
       const cardClasses = ['lesson-card'];
       if (complete) cardClasses.push('is-complete');
       if (availability.featured) cardClasses.push('is-guest-featured');
+      const publicBrowseOnly = mode === 'public' && lesson.id !== 'series';
+      if (publicBrowseOnly) cardClasses.push('is-catalog-browse-only');
       const card = node('button', '', cardClasses.join(' '));
       card.type = 'button';
       card.dataset.lessonId = lesson.id;
+      if (publicBrowseOnly) {
+        card.setAttribute(
+          'aria-label',
+          `${lesson.event}: ${lesson.title}. Browse only here — open Series Circuits guest demo or sign in on the full server to practice.`,
+        );
+      }
       const cover = node('span', '', 'lesson-cover');
       if (availability.featured && mode === 'public') {
         const chip = node('span', 'Guest demo', 'catalog-feature-chip');
@@ -176,6 +184,9 @@ function appendCatalogSections(container, { mode, progress, openLesson, onGuestC
       if (mode === 'authenticated') {
         status.textContent = complete ? 'Completed' : 'Explore lesson';
         status.className = complete ? 'lesson-status is-done' : 'lesson-status';
+      } else if (publicBrowseOnly) {
+        status.textContent = 'Browse only — not a guest session';
+        status.className = 'lesson-status is-catalog-browse-only';
       }
       content.append(status);
       card.append(cover, content);

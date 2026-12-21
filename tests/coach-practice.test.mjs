@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {interpretCoachGradingPayload} from './public/practice-grading.mjs';
+import {interpretCoachGradingPayload} from '../public/practice-grading.mjs';
 
 /**
  * Simulates coachPractice's answer-mode branch after JSON.parse(content)

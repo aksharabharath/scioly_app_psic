@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {classifyLocally, allowedClassifications} from './grading.mjs';
-import {BENCHMARK_CASES} from './grading-benchmark-cases.mjs';
-import {HOLDOUT_CASES} from './grading-holdout-cases.mjs';
-import {REVIEWED_REGRESSION_CASES} from './grading-reviewed-regression-cases.mjs';
-import {evaluateBenchmark} from './grading-benchmark.mjs';
+import {classifyLocally, allowedClassifications} from '../grading.mjs';
+import {BENCHMARK_CASES} from '../scripts/grading-benchmark-cases.mjs';
+import {HOLDOUT_CASES} from '../scripts/grading-holdout-cases.mjs';
+import {REVIEWED_REGRESSION_CASES} from '../scripts/grading-reviewed-regression-cases.mjs';
+import {evaluateBenchmark} from '../scripts/grading-benchmark.mjs';
 
 test('allowed classifications by stage', () => {
   assert.deepEqual(allowedClassifications('open'), ['open-no-current', 'unclear']);

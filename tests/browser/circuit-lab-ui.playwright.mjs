@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Circuit Lab UI, layout, and interaction matrix (Playwright).
- * Run: node circuit-lab-ui.playwright.mjs
+ * Run: npm run test:circuit-lab-ui
  */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { calculateCurrent } from './public/diagram.js';
+import { calculateCurrent } from '../../public/diagram.js';
 
 const BASE = process.env.PIP_BASE_URL || 'http://127.0.0.1:4317';
 

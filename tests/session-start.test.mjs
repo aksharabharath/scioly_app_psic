@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSessionStartGate} from './public/session-start-gate.mjs';
+import {createSessionStartGate} from '../public/session-start-gate.mjs';
 
 test('A: concurrent acquisition rejects a second attempt', () => {
   const gate = createSessionStartGate();

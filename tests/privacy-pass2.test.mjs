@@ -4,18 +4,18 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { createAccounts } from "./accounts.mjs";
-import { resolveRegistrationOpen } from "./access.mjs";
-import { buildDiagnosePayload } from "./lib/diagnose.mjs";
-import { guestConfigPayload } from "./lib/guest-handlers.mjs";
+import { createAccounts } from "../accounts.mjs";
+import { resolveRegistrationOpen } from "../access.mjs";
+import { buildDiagnosePayload } from "../lib/diagnose.mjs";
+import { guestConfigPayload } from "../lib/guest-handlers.mjs";
 import {
   deepgramProcessingAllowed,
   externalAiProcessingAllowed,
   fireworksProcessingAllowed,
   hostedVoiceProcessingAllowed,
   browserSpeechRecognitionAllowed,
-} from "./lib/privacy-features.mjs";
-import { clearPrivacyAckedForUser, isPrivacyAckedForUser, setPrivacyAckedForUser } from "./public/privacy-account.mjs";
+} from "../lib/privacy-features.mjs";
+import { clearPrivacyAckedForUser, isPrivacyAckedForUser, setPrivacyAckedForUser } from "../public/privacy-account.mjs";
 
 const memoryEnv = { CIRCUIT_LAB_DB: ":memory:" };
 const prodLike = {

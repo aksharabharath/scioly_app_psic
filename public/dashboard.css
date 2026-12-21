@@ -215,6 +215,15 @@
   pointer-events: none;
   box-shadow: 0 2px 8px #143d2d44;
 }
+.lesson-card.is-catalog-browse-only {
+  cursor: pointer;
+  border-style: dashed;
+  opacity: 0.92;
+}
+.lesson-card.is-catalog-browse-only .lesson-status.is-catalog-browse-only {
+  color: #5a6d66;
+  font-weight: 600;
+}
 .lesson-card.is-guest-featured {
   border-color: #5cb894;
   box-shadow: 0 8px 28px #28745222;

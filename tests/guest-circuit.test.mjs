@@ -7,9 +7,9 @@ import {
   guestHashActive,
   isGuestNoticeAckedInTab,
   setGuestNoticeAckedInTab,
-} from './public/guest-demo.mjs';
-import {calculateCurrent} from './public/diagram.js';
-import {TEST_DRIVE_LESSON_ID, isTestDriveLesson} from './public/test-drive.mjs';
+} from '../public/guest-demo.mjs';
+import {calculateCurrent} from '../public/diagram.js';
+import {TEST_DRIVE_LESSON_ID, isTestDriveLesson} from '../public/test-drive.mjs';
 
 test('guest circuit lesson id is interactive series lab', () => {
   assert.equal(GUEST_CIRCUIT_LESSON_ID, 'series');
@@ -63,7 +63,7 @@ test('calculateCurrent updates when resistance changes', () => {
 });
 
 test('empty explanation classify path does not throw (local grading)', async () => {
-  const {classifyLocally} = await import('./grading.mjs');
+  const {classifyLocally} = await import('../grading.mjs');
   assert.equal(classifyLocally('predict', ''), 'unclear');
   assert.equal(classifyLocally('predict', '   '), 'unclear');
 });

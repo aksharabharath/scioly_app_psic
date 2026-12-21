@@ -34,10 +34,16 @@ const groups = [
   ]],
 ];
 
+/** Internal lesson ids that differ from soinc.org event page slugs. */
+const SOINC_URL_SLUG = {
+  'scrambler-b-0': 'scrambler-b',
+};
+
 export const eventGroups = groups.map(([group, entries]) => ({
   group,
   lessons: entries.map(([event, id, title, setup, question, choices, correct, explanation, transfer]) => ({
-    event, id, title, setup, question, choices, correct, explanation, transfer, url: `https://www.soinc.org/${id}`,
+    event, id, title, setup, question, choices, correct, explanation, transfer,
+    url: `https://www.soinc.org/${SOINC_URL_SLUG[id] ?? id}`,
   })),
 }));
 

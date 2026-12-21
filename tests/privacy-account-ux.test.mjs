@@ -1,22 +1,22 @@
-import "./privacy-test-storage-setup.mjs";
+import "./helpers/privacy-test-storage-setup.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-import { createPrivacyGate } from "./public/privacy-gate.mjs";
+import { dirname, join, resolve } from "node:path";
+import { createPrivacyGate } from "../public/privacy-gate.mjs";
 import {
   clearPrivacyAckedForUser,
   isPrivacyAckedForUser,
   setPrivacyAckedForUser,
-} from "./public/privacy-account.mjs";
+} from "../public/privacy-account.mjs";
 import {
   hasPrivacyAcknowledgement,
   resetPrivacyAcknowledgement,
   syncPrivacyAckForAccount,
-} from "./public/privacy.js";
+} from "../public/privacy.js";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function mockStorage() {
   /** @type {Map<string, string>} */

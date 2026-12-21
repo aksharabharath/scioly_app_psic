@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveRegistrationOpen } from "./access.mjs";
+import { resolveRegistrationOpen } from "../access.mjs";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 async function readSource(rel) {
   return readFile(join(root, rel), "utf8");

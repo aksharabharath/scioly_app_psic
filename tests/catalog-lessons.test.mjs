@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { eventGroups, practiceLessons } from './public/olympiad.js';
-import { lessonAvailabilityMeta } from './public/dashboard.js';
+import { eventGroups, practiceLessons } from '../public/olympiad.js';
+import { lessonAvailabilityMeta } from '../public/dashboard.js';
 
 const INTERACTIVE_IDS = new Set(['series', 'switches']);
 const GUEST_INTERACTIVE = new Set(['series']);
@@ -19,6 +19,12 @@ test('Division B catalog exposes 23 events with valid lesson metadata', () => {
     assert.equal(lesson.choices.length, 3);
     assert.ok(lesson.url.startsWith('https://www.soinc.org/'));
   }
+});
+
+test('Scrambler official resource link uses soinc.org scrambler-b slug', () => {
+  const scrambler = practiceLessons.get('scrambler-b-0');
+  assert.ok(scrambler);
+  assert.equal(scrambler.url, 'https://www.soinc.org/scrambler-b');
 });
 
 test('every catalog lesson except guest series has a sign-in-required or guided label', () => {

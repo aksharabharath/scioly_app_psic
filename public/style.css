@@ -358,7 +358,7 @@ dialog:not([open]){display:none!important}
 .compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
 .prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .prompts button{text-align:left;border-radius:16px;font-size:.9rem;color:var(--mint)}
-@media(max-width:560px){#explore svg{width:100%;min-width:420px}#explore{overflow-x:auto}#explore .scroll-graph{overflow-x:auto}}
+@media(max-width:560px){#explore{overflow-x:auto;-webkit-overflow-scrolling:touch}#explore svg{width:100%;max-width:100%;min-width:0;height:auto}#explore .scroll-graph{overflow-x:auto;max-width:100%}}
 
 #explore .node-detail span{display:block}
 #explore .prompts + small{margin-top:8px}

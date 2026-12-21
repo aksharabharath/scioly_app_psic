@@ -5,7 +5,7 @@ import {
   hostNoticeText,
   guestBannerText,
   guestReadyStatusLabel,
-} from './public/guest-copy.mjs';
+} from '../public/guest-copy.mjs';
 
 test('guest-only copy avoids account and voice promises', () => {
   assert.match(landingHeroIntroHtml(true), /guest tutoring without creating an account/i);

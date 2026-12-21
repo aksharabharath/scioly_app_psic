@@ -7,7 +7,7 @@ import { readdir } from "node:fs/promises";
 import { basename, join, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** @returns {string[]} Non-comment ignore patterns from `.vercelignore`. */
 function parseVercelIgnorePatterns(text) {
@@ -151,7 +151,7 @@ test(".vercelignore keeps shared backend modules and excludes local-only artifac
   assert.equal(hasPattern("*.sqlite"), true);
   assert.equal(hasPattern("*.sqlite-shm"), true);
   assert.equal(hasPattern("*.sqlite-wal"), true);
-  assert.equal(hasPattern("guest-navigation.playwright.mjs"), true);
+  assert.equal(hasPattern("tests/"), true, "tests/ stays local-only on Vercel static deploy");
 });
 
 test("api/ and lib/ static import closure is not excluded by .vercelignore", async () => {

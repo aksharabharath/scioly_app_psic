@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { browserSpeechRecognitionAllowed } from "./lib/privacy-features.mjs";
-import { createVoice } from "./public/voice.js";
+import { browserSpeechRecognitionAllowed } from "../lib/privacy-features.mjs";
+import { createVoice } from "../public/voice.js";
 
 test("browser speech recognition gate defaults off on production-like env", () => {
   assert.equal(

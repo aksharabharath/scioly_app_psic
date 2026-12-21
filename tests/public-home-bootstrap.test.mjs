@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { publicCatalogIntro } from './public/guest-copy.mjs';
-import { probeAccountApi } from './public/host-capability.mjs';
+import { publicCatalogIntro } from '../public/guest-copy.mjs';
+import { probeAccountApi } from '../public/host-capability.mjs';
 
 test('guest-only catalog intro mentions preview host limits', () => {
   const intro = publicCatalogIntro(true);

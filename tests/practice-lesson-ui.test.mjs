@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-import { practiceLessons } from "./public/olympiad.js";
-import { signedInProviderNotice } from "./public/provider-notice.mjs";
+import { dirname, join, resolve } from "node:path";
+import { practiceLessons } from "../public/olympiad.js";
+import { signedInProviderNotice } from "../public/provider-notice.mjs";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 test("Trace gas exchange lesson includes a student-facing question in catalog data", () => {
   const anatomy = practiceLessons.get("anatomy-and-physiology-b");

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPrivacyGate} from './public/privacy-gate.mjs';
+import {createPrivacyGate} from '../public/privacy-gate.mjs';
 
 test('concurrent gated requests share one session and all settle together', async () => {
   const gate = createPrivacyGate();

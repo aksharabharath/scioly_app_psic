@@ -183,14 +183,16 @@ Self-service **account deletion** is available in the account dialog. Signed-in 
 |----------|----------------------------|
 | `CIRCUIT_LAB_HTTPS_ORIGIN` | Enables public-demo mode detection; required for correct Secure cookies behind HTTPS |
 | `CIRCUIT_LAB_REGISTRATION` | `open` — allow signup; `closed` — block signup; unset — open on loopback, **closed** on public HTTPS |
-| `PIP_EXTERNAL_AI` | Must be `enabled` to allow Fireworks processing (default off) |
-| `PIP_HOSTED_VOICE` | Must be `enabled` to allow Deepgram STT/TTS (default off) |
+| `PIP_EXTERNAL_AI` | Must be `enabled` to allow Fireworks processing (default off); API key alone is **not** enough |
+| `PIP_HOSTED_VOICE` | Must be `enabled` to allow Deepgram STT/TTS on `/api/transcribe` and `/api/speech` (default off) |
+| `PIP_BROWSER_SPEECH` | Must be `enabled` for in-browser `SpeechRecognition` in the client (vendor-dependent; **not** Deepgram hosted voice) |
 | `FIREWORKS_API_KEY` | Fireworks key (gated by `PIP_EXTERNAL_AI`) |
 | `DEEPGRAM_API_KEY` | Deepgram key (gated by `PIP_HOSTED_VOICE`) |
 | `CIRCUIT_LAB_DB` | Path to SQLite file (protect this file) |
 
 ## Related files
 
+- Repository root `.env.example` — copy to `.env.local` for local gates and credentials (never commit secrets)
 - `accounts.mjs` — persistence and cookies
 - `access.mjs` — public demo detection, registration policy, rate limits
 - `transcribe.mjs` — Deepgram STT proxy

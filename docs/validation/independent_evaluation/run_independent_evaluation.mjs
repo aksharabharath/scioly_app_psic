@@ -6,7 +6,7 @@
  */
 import {pathToFileURL, fileURLToPath} from 'node:url';
 import {dirname, resolve} from 'node:path';
-import {evaluateBenchmark} from '../../../grading-benchmark.mjs';
+import {evaluateBenchmark} from '../../../scripts/grading-benchmark.mjs';
 import {INDEPENDENT_CASES} from './independent_cases_reviewed.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

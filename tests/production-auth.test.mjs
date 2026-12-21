@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
-import { createAccounts } from './accounts.mjs';
-import { accountsStorageConfigured, isVercelRuntime } from './lib/db.mjs';
+import { createAccounts } from '../accounts.mjs';
+import { accountsStorageConfigured, isVercelRuntime } from '../lib/db.mjs';
 
 const memoryEnv = { CIRCUIT_LAB_DB: ':memory:' };
 

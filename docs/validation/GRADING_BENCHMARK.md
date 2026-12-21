@@ -131,7 +131,7 @@ A separate **16-case suite** (`grading-holdout-cases.mjs`) uses developer-writte
 |----------|------------------------------|-------------------------|
 | Purpose | Regression + tuning feedback | Diagnostic → regression |
 | Real student data? | No | No |
-| Run command | `node grading-benchmark.mjs` | `node grading-holdout-benchmark.mjs` |
+| Run command | `npm run benchmark` | `npm run benchmark:holdout` |
 
 ### Latest diagnostic run (snapshot)
 
@@ -202,8 +202,8 @@ After targeted rule updates (still synthetic benchmark only; **not** student or 
 ## How to rerun
 
 ```sh
-node grading-benchmark.mjs
-node --test grading.test.mjs
+npm run benchmark
+node --test tests/grading.test.mjs
 ```
 
 Implementation module: `grading.mjs`.

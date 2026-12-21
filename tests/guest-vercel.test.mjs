@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDiagnosePayload } from './lib/diagnose.mjs';
-import { createOriginGuard } from './lib/origin.mjs';
-import { createGuestRuntime, guestConfigPayload } from './lib/guest-handlers.mjs';
-import { accessPolicy } from './access.mjs';
+import { buildDiagnosePayload } from '../lib/diagnose.mjs';
+import { createOriginGuard } from '../lib/origin.mjs';
+import { createGuestRuntime, guestConfigPayload } from '../lib/guest-handlers.mjs';
+import { accessPolicy } from '../access.mjs';
 
 test('guest config marks AI off without Fireworks key', () => {
   const payload = guestConfigPayload({});

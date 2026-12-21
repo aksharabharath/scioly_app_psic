@@ -5,4 +5,5 @@ server.mjs
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
-guest-navigation.playwright.mjs
+tests/
+scripts/

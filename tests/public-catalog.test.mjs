@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lessonAvailabilityMeta } from './public/dashboard.js';
+import { lessonAvailabilityMeta } from '../public/dashboard.js';
 
 test('lessonAvailabilityMeta labels match product capabilities', () => {
   assert.deepEqual(lessonAvailabilityMeta('series'), {

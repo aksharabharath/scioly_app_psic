@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {fileURLToPath} from 'node:url';
-import {classifyLocally} from './grading.mjs';
+import {classifyLocally} from '../grading.mjs';
 import {BENCHMARK_CASES, CLASSIFICATION_LABELS} from './grading-benchmark-cases.mjs';
 
 export function evaluateBenchmark(cases = BENCHMARK_CASES, classify = classifyLocally) {

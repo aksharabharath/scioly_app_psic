@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {contextFor, visualSpec} from './exploration.mjs';
+import {contextFor, visualSpec} from '../exploration.mjs';
 
 test('follow-ups keep only four recent turns and the current view', () => {
   const context=contextFor({history:Array.from({length:8},(_,i)=>({student:String(i),pip:'reply'})),view:'stomata'});
@@ -19,7 +19,7 @@ test('a diagram accepts only bounded local geometry and valid edges', () => {
   assert.equal(visualSpec({}),null);
 });
 
-import {drawing,treeScene,treeRequest} from './exploration.mjs';
+import {drawing,treeScene,treeRequest} from '../exploration.mjs';
 
 test('tree correction keeps the airway analogy and can switch to a literal tree', () => {
   const context = {currentView:'Alveolus as a Tree Tip',history:[]};

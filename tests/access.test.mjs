@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accessPolicy, resolveRegistrationOpen} from './access.mjs';
-import {createAccounts} from './accounts.mjs';
+import {accessPolicy, resolveRegistrationOpen} from '../access.mjs';
+import {createAccounts} from '../accounts.mjs';
 import {Readable} from 'node:stream';
 
 test('registration defaults: local open, public demo closed, env overrides', () => {

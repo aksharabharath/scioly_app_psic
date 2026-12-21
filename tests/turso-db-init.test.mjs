@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {
   __testOnly_setTursoClientFactory,
   openAccountDatabase,
-} from "./lib/db.mjs";
-import { ACCOUNT_PRAGMAS_SQL, ACCOUNT_SCHEMA_SQL } from "./lib/schema.mjs";
+} from "../lib/db.mjs";
+import { ACCOUNT_PRAGMAS_SQL, ACCOUNT_SCHEMA_SQL } from "../lib/schema.mjs";
 
 const tursoEnv = {
   TURSO_DATABASE_URL: "libsql://example.turso.io",
@@ -92,7 +92,7 @@ test("local SQLite still applies PRAGMAs and schema", async () => {
 
 test("account deletion removes owned rows without relying on remote cascades", async () => {
   const source = await import("node:fs/promises").then((fs) =>
-    fs.readFile(new URL("./accounts.mjs", import.meta.url), "utf8"),
+    fs.readFile(new URL("../accounts.mjs", import.meta.url), "utf8"),
   );
   const deleteBlock = source.slice(source.indexOf('pathname === "/api/account/delete"'));
   assert.match(deleteBlock, /deleteUserSessions\.run/);

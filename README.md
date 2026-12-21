@@ -11,7 +11,9 @@ cd scioly_app_psic
 node server.mjs
 ```
 
-Open [http://127.0.0.1:4317](http://127.0.0.1:4317). **Signed-out visitors can browse the Division B lesson catalog** and use **Try Circuit Lab (guest)** (or `/#guest/circuit`) without an account. Sign in on the full local server to open lessons, save progress, and use optional Deepgram/Fireworks features. Progress is stored in `.data/circuit-lab.sqlite` unless you set `CIRCUIT_LAB_DB`. Set `PORT` to change the port. The server listens on loopback.
+Open [http://127.0.0.1:4317](http://127.0.0.1:4317). **Signed-out visitors can browse the Division B lesson catalog** and use **Try Circuit Lab (guest)** (or `/#guest/circuit`) without an account. Sign in on the full local server to open lessons, save progress, and use optional hosted voice or external AI when explicitly enabled (see **Privacy feature gates** below). Progress is stored in `.data/circuit-lab.sqlite` unless you set `CIRCUIT_LAB_DB`. Set `PORT` to change the port. The server listens on loopback.
+
+**Guest Circuit Lab with external AI off (recommended for demos):** run `node server.mjs` with no `PIP_EXTERNAL_AI` and no `FIREWORKS_API_KEY`. Guest explanation checking uses **local rules** (`grading.mjs`); meters always use Pip’s simulation code.
 
 ## Vercel guest preview
 
@@ -19,7 +21,7 @@ Vercel can host the static UI plus two guest APIs (`/api/guest/config` and `/api
 
 - Visitors can browse the public Division B catalog and use the **Series Circuits** guest demo.
 - Guest tutoring is text-first. Guest mode does not use the hosted Deepgram voice features.
-- Meter readings are calculated by Pip's code. Explanation checking uses local rules unless a server-side `FIREWORKS_API_KEY` is configured.
+- Meter readings are calculated by Pip's code. Explanation checking uses **local rules by default**. Cloud interpretation runs only when **`PIP_EXTERNAL_AI=enabled`** and **`FIREWORKS_API_KEY`** are both set on the server (see `.env.example`).
 - Sign-in, registration, authenticated lessons, and saved progress are **not available**.
 
 The other lesson cards remain browseable, but starting those lessons requires the full local Node server and an account. See [docs/process/VERCEL_GUEST_DEPLOY.md](docs/process/VERCEL_GUEST_DEPLOY.md) for deployment configuration and verification steps. Vercel Preview deployments may be protected by Deployment Protection; a browser or authenticated CLI request may be required to test them.
@@ -48,38 +50,72 @@ Try **What is an alveolus?** and **What surrounds it?** in Anatomy and Physiolog
 
 During an authenticated lesson say **Draw a cross section of a leaf** or choose **Draw this for me**. Tap a numbered part or a diagram node for details. Try **How does that work differently in cacti?** and then **Return to lesson**. While exploring, **Previous** revisits the prior visual. During a tutorial, **Move on to the next thing** advances one step. Exploring does not earn credit or replace a saved answer.
 
-With Fireworks configured, the app sends the visible context and up to four recent exploration turns with a follow-up. The last eight visuals stay in memory during exploration. The server accepts a limited set of shapes, connections and labels. The browser draws them locally. Generated sketches are approximate and can contain mistakes. Diagram exploration and authenticated coach routes are not part of the Vercel guest-only deployment.
+When external AI is enabled and configured, the app sends the visible context and up to four recent exploration turns with a follow-up. The last eight visuals stay in memory during exploration. The server accepts a limited set of shapes, connections and labels. The browser draws them locally. Generated sketches are approximate and can contain mistakes. Diagram exploration and authenticated coach routes are not part of the Vercel guest-only deployment.
 
-## Optional DeepSeek via Fireworks
+## Privacy feature gates (default off)
 
-Copy `.env.example` to `.env`, set `FIREWORKS_API_KEY` in that local file, then run:
+External processing is **disabled unless an operator explicitly enables it** (`lib/privacy-features.mjs`). Setting an API key alone does **not** turn features on.
+
+| Gate | Also requires | What it controls |
+|------|----------------|------------------|
+| `PIP_EXTERNAL_AI=enabled` | `FIREWORKS_API_KEY` | Fireworks/DeepSeek for `/api/coach`, `/api/diagnose`, `/api/guest/diagnose` when the client requests AI |
+| `PIP_HOSTED_VOICE=enabled` | `DEEPGRAM_API_KEY` | Server `/api/transcribe` and `/api/speech` (Deepgram Nova-3 STT, Aura-2 Helena TTS) |
+| `PIP_BROWSER_SPEECH=enabled` | (browser support) | Client Web Speech API recognition (`/api/config` exposes availability) |
+
+Copy `.env.example` to `.env`, uncomment only what you need, then:
 
 ```sh
 node --env-file=.env server.mjs
 ```
 
-On the full local server, Circuit Lab uses DeepSeek via Fireworks automatically when the key is configured. The Vercel guest API can also use Fireworks if `FIREWORKS_API_KEY` is configured in the Vercel project's server-side environment variables. Fireworks hosts DeepSeek V4.1 Flash for this app and receives the student's input, lesson stage, and current circuit. It can return a lesson classification along with a title, learner instructions, Pip's reply, a component to point to, and changes to valid circuit parameters. For example, after revealing the meters, try **Show me a 9 volt battery with two 30 ohm resistors.** The renderer owns the wiring and meter calculations. The built-in classifier handles the lesson without a key and takes over if the provider is unavailable. [Fireworks model card](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1017)
+With gates unset or `disabled`, Pip uses **authored keys**, **local Circuit Lab rules**, and authored fallbacks for coach routes. See [docs/safety/PRIVACY_AND_SAFETY.md](docs/safety/PRIVACY_AND_SAFETY.md).
+
+## Optional DeepSeek via Fireworks
+
+When **`PIP_EXTERNAL_AI=enabled`** and **`FIREWORKS_API_KEY`** are both set, authenticated Circuit Lab and coach routes may call Fireworks (**DeepSeek V4.1 Flash**). The Vercel guest API uses the same gate plus key. Fireworks receives lesson stage, student text, and circuit context for JSON classification or tutoring. The renderer still owns wiring and meter math; local `grading.mjs` remains the fallback. [Fireworks model card](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1017)
 
 ## Deepgram voice (authenticated local sessions)
 
-Set `DEEPGRAM_API_KEY` in the same local `.env` file and restart with the command above. For Tailscale Serve, set `CIRCUIT_LAB_HTTPS_ORIGIN` to the HTTPS origin. The server sends each recorded clip to [Nova-3](https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded) and Pip's lines to [Aura-2 Helena](https://developers.deepgram.com/reference/text-to-speech/speak-request) (`aura-2-helena-en`). The server streams 24 kHz mono PCM to Web Audio. Playback begins as samples arrive, while the browser queues later sentences. The tutor still waits for a complete Fireworks JSON response before synthesizing generated replies. Pip uses the returned waveform and estimated speech sounds to animate the mouth. Browser speech synthesis is a fallback if hosted playback fails. These hosted voice features are not enabled in guest mode or on the Vercel guest-only deployment.
+When **`PIP_HOSTED_VOICE=enabled`** and **`DEEPGRAM_API_KEY`** are both set, signed-in sessions can use hosted transcription and TTS ([Nova-3](https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded), [Aura-2 Helena](https://developers.deepgram.com/reference/text-to-speech/speak-request)). For Tailscale Serve, set `CIRCUIT_LAB_HTTPS_ORIGIN` to the HTTPS origin. Browser `speechSynthesis` is a separate fallback if hosted playback fails. **Guest mode and Vercel guest preview do not use hosted voice.**
 
 [Deepgram pay-as-you-go prices](https://deepgram.com/pricing) checked December 12, 2026 were $0.0043 per submitted minute for prerecorded Nova-3 English and published per-character rates for Aura-2 TTS (model `aura-2-helena-en`). Recent speech clips (up to 12) stay in tab memory for replay until eviction, account change or reload.
 
 ## Account and voice data (local server)
 
-Create a local username and password in **Sign in → Create account** when registration is open. The server stores salted password hashes, hashed session tokens, and per-account lesson completions in SQLite. The app does not persist predictions, transcripts, or recordings in that database. Browser speech recognition may process audio through the browser's speech service. DeepSeek via Fireworks and Deepgram send lesson input to their respective providers while those features are enabled. API keys and the database are excluded from Git. The Vercel guest-only deployment does not provide account creation or saved progress.
+Create a local username and password in **Sign in → Create account** when registration is open. The server stores salted password hashes, hashed session tokens, and per-account lesson completions in SQLite. The app does not persist predictions, transcripts, or recordings in that database. Browser speech recognition (when `PIP_BROWSER_SPEECH=enabled`) may process audio through the browser vendor. DeepSeek via Fireworks and Deepgram send lesson input only when their respective gates and keys are enabled. API keys and the database are excluded from Git. The Vercel guest-only deployment does not provide account creation or saved progress.
 
 Open **Privacy & Safety** in the header anytime. Before your first **Start session** in a visit, the app shows the same notice (in memory only—not stored as consent). See [docs/safety/PRIVACY_AND_SAFETY.md](docs/safety/PRIVACY_AND_SAFETY.md) for data flows, demo risks, and safe-use guidance.
 
-## Files
+## Testing and validation
 
-- `server.mjs` serves the frontend and handles answer interpretation.
-- `accounts.mjs` manages the SQLite database, sign-in, and progress.
-- `transcribe.mjs` forwards speech detected during active authenticated lessons to Deepgram.
-- `public/app.js` runs the lesson, and `public/diagram.js` renders the circuit.
-- `public/character.js` animates Pip and `public/voice.js` handles speech.
-- `api/guest/` contains the Vercel guest-only API entry points; shared handler logic lives in `lib/`.
+There is **no separate production build**—the app runs directly with Node 22.13+.
+
+```sh
+npm test                              # unit/integration tests under tests/ (node --test)
+npm run benchmark                     # 44-case Circuit Lab classifier (development suite)
+npm run benchmark:holdout             # 16-case diagnostic/regression suite
+
+# Browser E2E (requires `npm install` for Playwright once; server on 127.0.0.1:4317)
+npm run test:guest-nav
+npm run test:circuit-lab-ui
+```
+
+Playwright tests are **not** part of `npm test` so CI/local runs stay fast without a browser.
+
+## Repository layout
+
+| Path | Role |
+|------|------|
+| `server.mjs` | Local HTTP server (static `public/` + API); excluded from Vercel |
+| `accounts.mjs`, `access.mjs`, `grading.mjs`, `exploration.mjs`, `transcribe.mjs` | Shared backend modules also used by `lib/` and Vercel serverless |
+| `public/` | Browser assets and frontend modules |
+| `lib/` | Shared server handler logic (guest, coach, diagnose, voice) |
+| `api/` | Vercel serverless entry points |
+| `tests/` | `node --test` suites; `tests/browser/` Playwright E2E |
+| `scripts/` | Standalone grading benchmarks (`npm run benchmark`) |
+| `docs/` | Research, evidence, safety, submission, validation |
+
+Key frontend files: `public/app.js`, `public/diagram.js`, `public/character.js`, `public/voice.js`.
 
 ## Temporary full-server demo (Cloudflare Quick Tunnel)
 
@@ -97,7 +133,7 @@ The browser loads static files from `public/`. It renders the exercises and has 
 
 **Registration:** On local loopback (no public HTTPS origin), signup stays **open** by default. On a public HTTPS full-server demo (`CIRCUIT_LAB_HTTPS_ORIGIN` such as `*.trycloudflare.com`), signup is **closed** by default. Override with `CIRCUIT_LAB_REGISTRATION=open` or `closed` in any environment. Login always works for existing accounts when credentials are valid on a full-server deployment.
 
-Keep the Tailnet instance private and never publish it using Funnel. Each full server limits combined login and signup attempts to 8 per client and 60 total per minute, and paid provider routes to 60 per signed-in account and 180 total per minute. These in-memory limits reset when the server restarts. **They throttle request rate only; they do not cap Fireworks or Deepgram spending.** Set provider-side budgets and alerts for demos. Run `node --test access.test.mjs` to check the account and limit policies.
+Keep the Tailnet instance private and never publish it using Funnel. Each full server limits combined login and signup attempts to 8 per client and 60 total per minute, and paid provider routes to 60 per signed-in account and 180 total per minute. These in-memory limits reset when the server restarts. **They throttle request rate only; they do not cap Fireworks or Deepgram spending.** Set provider-side budgets and alerts for demos. Run `node --test tests/access.test.mjs` to check the account and limit policies.
 
 To restrict even the preview to named visitors, use a managed hostname with [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/).
 

@@ -5,8 +5,8 @@ This document summarizes **testing evidenced in the repository**: automated Node
 **How to reproduce automated checks** (from project practice):
 
 ```sh
-node --test access.test.mjs exploration.test.mjs privacy.test.mjs grading.test.mjs
-node grading-benchmark.mjs
+npm test
+npm run benchmark
 node grading-holdout-benchmark.mjs
 node --check server.mjs grading.mjs
 ```
@@ -73,7 +73,7 @@ This is **orthogonal** to Circuit Lab misconception labels in `grading.mjs`.
 
 ## 4. Grading validation — development benchmark (44 cases)
 
-**Artifacts:** `grading-benchmark-cases.mjs`, `grading-benchmark.mjs`, `grading.mjs`, `docs/validation/GRADING_BENCHMARK.md`
+**Artifacts:** `scripts/grading-benchmark-cases.mjs`, `scripts/grading-benchmark.mjs`, `grading.mjs`, `docs/validation/GRADING_BENCHMARK.md`
 
 **Nature:** Developer-written **synthetic** answers; **not** real student responses.
 
@@ -150,7 +150,7 @@ Do **not** claim measured learning gains without study data.
 ## 8. Suggested iteration loop (for team use)
 
 1. Run `node grading-holdout-benchmark.mjs` before changing `grading.mjs`.
-2. Change rules; run `node --test grading.test.mjs` and development benchmark.
+2. Change rules; run `node --test tests/grading.test.mjs` and `npm run benchmark`.
 3. Re-run held-out; **do not** add hold-out cases to the tuning set.
 4. Update metrics section in `docs/validation/GRADING_BENCHMARK.md` with dates.
 

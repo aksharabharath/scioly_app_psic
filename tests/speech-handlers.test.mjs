@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable, Writable } from "node:stream";
 import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { speakWithDeepgram } from "./lib/speech-handlers.mjs";
-import { HOSTED_VOICE_UNAVAILABLE } from "./lib/privacy-features.mjs";
+import { speakWithDeepgram } from "../lib/speech-handlers.mjs";
+import { HOSTED_VOICE_UNAVAILABLE } from "../lib/privacy-features.mjs";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const voiceEnv = {
   PIP_HOSTED_VOICE: "enabled",
   DEEPGRAM_API_KEY: "test-deepgram",

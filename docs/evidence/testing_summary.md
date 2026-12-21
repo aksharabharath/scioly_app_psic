@@ -8,9 +8,9 @@ This summarizes **software testing evidenced in the repo**. It does **not** clai
 
 ```sh
 cd scioly_app_psic
-node --test
-node grading-benchmark.mjs
-node grading-holdout-benchmark.mjs
+npm test
+npm run benchmark
+npm run benchmark:holdout
 node docs/validation/independent_evaluation/run_independent_evaluation.mjs
 node --check server.mjs grading.mjs
 ```
@@ -19,8 +19,8 @@ Optional browser E2E (local server required):
 
 ```sh
 npm ci
-npx playwright test guest-navigation.playwright.mjs
-npx playwright test circuit-lab-ui.playwright.mjs
+npm run test:guest-nav
+npm run test:circuit-lab-ui
 ```
 
 No Fireworks or Deepgram API keys are required for the Node test and benchmark commands above.
@@ -55,7 +55,7 @@ Details: [accuracy_benchmark.md](accuracy_benchmark.md) and [GRADING_BENCHMARK.m
 
 | Script | Purpose |
 |--------|---------|
-| `guest-navigation.playwright.mjs` | Guest navigation, privacy entry points |
+| `tests/browser/guest-navigation.playwright.mjs` | Guest navigation, privacy entry points |
 | `circuit-lab-ui.playwright.mjs` | Circuit Lab UI + grading paths |
 
 Playwright is **not** wired into `node --test`; run explicitly when validating UI.

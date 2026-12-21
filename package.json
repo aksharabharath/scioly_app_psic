@@ -7,8 +7,11 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test",
-    "test:guest-nav": "node guest-navigation.playwright.mjs"
+    "test": "node --test tests/",
+    "test:guest-nav": "node tests/browser/guest-navigation.playwright.mjs",
+    "test:circuit-lab-ui": "node tests/browser/circuit-lab-ui.playwright.mjs",
+    "benchmark": "node scripts/grading-benchmark.mjs",
+    "benchmark:holdout": "node scripts/grading-holdout-benchmark.mjs"
   },
   "repository": {
     "type": "git",

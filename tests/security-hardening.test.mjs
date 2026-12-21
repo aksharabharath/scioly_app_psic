@@ -2,17 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
-import { createAccounts } from "./accounts.mjs";
-import { cleanDisplayText } from "./lib/diagnose.mjs";
-import { coachPracticeFromBody } from "./lib/coach-handlers.mjs";
-import { buildDiagnosePayload } from "./lib/diagnose.mjs";
-import { signedInProviderNotice } from "./public/provider-notice.mjs";
-import { transcribe } from "./transcribe.mjs";
-import { HOSTED_VOICE_UNAVAILABLE } from "./lib/privacy-features.mjs";
+import { createAccounts } from "../accounts.mjs";
+import { cleanDisplayText } from "../lib/diagnose.mjs";
+import { coachPracticeFromBody } from "../lib/coach-handlers.mjs";
+import { buildDiagnosePayload } from "../lib/diagnose.mjs";
+import { signedInProviderNotice } from "../public/provider-notice.mjs";
+import { transcribe } from "../transcribe.mjs";
+import { HOSTED_VOICE_UNAVAILABLE } from "../lib/privacy-features.mjs";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const memoryEnv = { CIRCUIT_LAB_DB: ":memory:" };
 const prodLike = {
   ...memoryEnv,

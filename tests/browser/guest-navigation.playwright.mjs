@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Guest Circuit Lab E2E (Playwright).
- * Run: node guest-navigation.playwright.mjs
+ * Run: npm run test:guest-nav
  */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -27,6 +27,9 @@ async function guestUi(page) {
       ?? document.getElementById('last-heard')?.textContent?.trim() ?? '';
     const caption = document.getElementById('caption')?.textContent?.trim() ?? '';
     const status = document.getElementById('status')?.textContent?.trim() ?? '';
+    const promptBox = document.getElementById('tutor-prompt-box');
+    const pipFeedbackBlock = document.getElementById('pip-feedback-block');
+    const pipFeedback = document.getElementById('pip-feedback-text')?.textContent?.trim() ?? '';
     const hash = location.hash;
     return {
       hash,
@@ -37,6 +40,9 @@ async function guestUi(page) {
       studentExplanation,
       caption,
       status,
+      promptBoxHidden: !promptBox || promptBox.hidden,
+      pipFeedbackBlockVisible: Boolean(pipFeedbackBlock && !pipFeedbackBlock.hidden),
+      pipFeedback,
     };
   });
 }
@@ -152,7 +158,6 @@ async function run() {
       const page = await ctx.newPage();
       await enterGuestLab(page);
       const sentence = 'The current is the same at both meters because there is only one path for the current to flow.';
-      const beforeCaption = (await guestUi(page)).caption;
       const { status, requestBody, result } = await submitGuestExplanation(page, sentence);
       assert.equal(status, 200);
       assert.equal(requestBody.answer, sentence);
@@ -162,11 +167,12 @@ async function run() {
       if (!process.env.FIREWORKS_API_KEY) assert.equal(result.source, 'local');
       const after = await guestUi(page);
       assert.ok(after.studentExplanation.includes(sentence));
-      const pipFeedback = await page.locator('#pip-feedback-text').textContent();
-      assert.ok((pipFeedback ?? '').length > 10);
+      assert.ok(after.pipFeedbackBlockVisible, 'Pip feedback block should be visible after diagnose');
+      assert.ok(after.pipFeedback.length > 10, 'Pip feedback text should explain the response');
+      assert.ok(after.promptBoxHidden, 'Opening prompt should be hidden so it is not mistaken for new feedback');
+      await page.locator('#pip-feedback-block:not([hidden])').waitFor({ state: 'visible' });
       assert.match(after.status, /type your explanation|Ready/i);
       assert.equal((await page.inputValue('#answer')), '');
-      assert.notEqual(after.caption, beforeCaption);
       await ctx.close();
       passed += 1;
       console.log('PASS 3 — text tutoring diagnose');
