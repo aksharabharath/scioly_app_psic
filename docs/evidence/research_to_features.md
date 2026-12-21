@@ -23,7 +23,7 @@ Connects **documented grading and benchmark work** to Pip’s Circuit Lab local 
 
 ## Qualitative research linkage
 
-When coach (or other) interview syntheses are authorized for public release, this table may gain rows tied to paraphrased themes. Until then, see [interview_inventory.md](interview_inventory.md).
+Thematic interview synthesis (two retained interviews) is in [educator_interview_findings.md](../research/findings/educator_interview_findings.md). Rows tying themes to product behavior are **not** added here until public-use permission is verified; see [interview_inventory.md](interview_inventory.md).
 
 ## Accuracy work (primary public artifact)
 

@@ -1,0 +1,31 @@
+case_id,response_style_category,notes_for_team_only
+N001,A_short_correct,informal series equality + branch negation on predict
+N002,A_analogy,correct hose analogy
+N003,C_spelling,typos intact
+N004,D_misconception,consumption via soak up amperage
+N005,D_misconception,near source higher current
+N006,E_vague,fragment
+N007,E_off_topic,shop talk
+N008,F_contradiction,equal + nibbles charge
+N009,D_misconception,higher at source informal
+N010,D_misconception,thinning stream misconception
+N011,B_variation,lines up wording on transfer
+N012,E_partial,series label only
+N013,D_misconception,hogs current transfer
+N014,B_short_correct,junctions + even transfer
+N015,D_misconception,upstream more amps
+N016,E_ambiguous,wiring dependence
+N017,F_contradiction,one path but A wins feeling
+N018,A_very_short,fragment transfer
+N019,B_open_paraphrase,flatline + gap
+N020,B_open_paraphrase,loop cut
+N021,E_partial,voltage without current
+N022,B_open_correct,incomplete pathway
+N023,E_fragment,switch idiom
+N024,F_contradiction,zero vs drift
+N025,B_formal_rule,series rule statement predict
+N026,E_hedged,probably same unmeasured
+N027,D_misconception,energy burn implies drop
+N028,D_misconception,ahead means bigger
+N029,B_open_informal,broken loop no flow
+N030,A_negation_denial,evenly spread predict

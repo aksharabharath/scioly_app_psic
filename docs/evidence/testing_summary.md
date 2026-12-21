@@ -34,7 +34,7 @@ No Fireworks or Deepgram API keys are required for the Node test and benchmark c
 | `guest-vercel.test.mjs` | Guest API handlers |
 | Other `*.test.mjs` | Guest flows, session privacy, exploration, access policy |
 
-**Grading release verification:** **86** tests, **0** failures (`node --test`).
+**Grading release verification:** **155** tests, **0** failures (`node --test`, verified 2026-12-20).
 
 > Use `node --test` for the current count; [TESTING_AND_ITERATION.md](../process/TESTING_AND_ITERATION.md) may list older per-file totals.
 

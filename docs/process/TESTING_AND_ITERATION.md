@@ -32,11 +32,12 @@ No npm test script is defined; tests use Node’s built-in `node:test` runner. *
 **Not covered by automated tests in repo:**
 
 - Full HTTP server e2e (no supertest/playwright in tree).
-- Fireworks/DeepSeek classification paths (would consume API credits).
+- Fireworks/DeepSeek live tutoring, exploration visuals, or diagnose replies (would consume API credits; not run in CI).
 - Deepgram audio paths.
 - Browser-only flows (mic permission, Replay, dashboard UX).
+- Off-topic or unusual student inputs (e.g., tangents during a lesson)—no automated suite; author discusses manual edge-case testing in [LEARNING_REFLECTION.md](LEARNING_REFLECTION.md) without logged results in git.
 
-**[TEAM INPUT NEEDED]:** Manual test notes, screenshots, or checklist runs for PSIC.
+**Manual testing:** Described qualitatively in [LEARNING_REFLECTION.md](LEARNING_REFLECTION.md) (interviews + hands-on sessions). Formal manual test logs, screenshots, or PSIC demo checklist — **[not in repository]**.
 
 ---
 
@@ -137,9 +138,10 @@ This is **orthogonal** to Circuit Lab misconception labels in `grading.mjs`.
 | Type | Status in repository |
 |------|----------------------|
 | Automated synthetic grading | Documented above |
-| PSIC interview protocols | `docs/research/interviews/` — **no results in repo** |
-| Classroom or team user study | **[TEAM INPUT NEEDED]** |
-| Coach review of Pip lessons | **[TEAM INPUT NEEDED]** |
+| PSIC interview records | `docs/research/interviews/evidence/` — **2 retained**; analysis in `docs/research/findings/` (see [interview_record_index.md](../evidence/interview_record_index.md)) |
+| Manual edge-case / off-topic behavior (live AI) | Discussed in [LEARNING_REFLECTION.md](LEARNING_REFLECTION.md); **not** benchmarked in git |
+| Classroom or team user study | **Not conducted** — no study data in repository |
+| Coach review of Pip lessons | **Not documented** as a formal review session in repository |
 
 Do **not** claim measured learning gains without study data.
 
@@ -161,3 +163,4 @@ Do **not** claim measured learning gains without study data.
 | 2026-12-17 | Initial testing summary from repo inspection |
 | 2026-12-17 | Commit hashes and introduction dates aligned with 16-commit history |
 | 2026-12-17 | Referenced doc revision dates aligned to 2026-12-17 |
+| 2026-12-20 | Linked live-AI / off-topic testing limits to LEARNING_REFLECTION; clarified manual vs automated scope |

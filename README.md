@@ -62,9 +62,9 @@ On the full local server, Circuit Lab uses DeepSeek via Fireworks automatically 
 
 ## Deepgram voice (authenticated local sessions)
 
-Set `DEEPGRAM_API_KEY` in the same local `.env` file and restart with the command above. For Tailscale Serve, set `CIRCUIT_LAB_HTTPS_ORIGIN` to the HTTPS origin. The server sends each recorded clip to [Nova-3](https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded) and Pip's lines to [Aura-1 Asteria](https://developers.deepgram.com/reference/text-to-speech/speak-request). The server streams 24 kHz mono PCM to Web Audio. Playback begins as samples arrive, while the browser queues later sentences. The tutor still waits for a complete Fireworks JSON response before synthesizing generated replies. Pip uses the returned waveform and estimated speech sounds to animate the mouth. Browser speech synthesis is a fallback if hosted playback fails. These hosted voice features are not enabled in guest mode or on the Vercel guest-only deployment.
+Set `DEEPGRAM_API_KEY` in the same local `.env` file and restart with the command above. For Tailscale Serve, set `CIRCUIT_LAB_HTTPS_ORIGIN` to the HTTPS origin. The server sends each recorded clip to [Nova-3](https://developers.deepgram.com/reference/speech-to-text/listen-pre-recorded) and Pip's lines to [Aura-2 Helena](https://developers.deepgram.com/reference/text-to-speech/speak-request) (`aura-2-helena-en`). The server streams 24 kHz mono PCM to Web Audio. Playback begins as samples arrive, while the browser queues later sentences. The tutor still waits for a complete Fireworks JSON response before synthesizing generated replies. Pip uses the returned waveform and estimated speech sounds to animate the mouth. Browser speech synthesis is a fallback if hosted playback fails. These hosted voice features are not enabled in guest mode or on the Vercel guest-only deployment.
 
-[Deepgram pay-as-you-go prices](https://deepgram.com/pricing) checked December 12, 2026 were $0.0043 per submitted minute for prerecorded Nova-3 English and $0.015 per 1,000 characters of Aura-1. Recent speech clips (up to 12) stay in tab memory for replay until eviction, account change or reload.
+[Deepgram pay-as-you-go prices](https://deepgram.com/pricing) checked December 12, 2026 were $0.0043 per submitted minute for prerecorded Nova-3 English and published per-character rates for Aura-2 TTS (model `aura-2-helena-en`). Recent speech clips (up to 12) stay in tab memory for replay until eviction, account change or reload.
 
 ## Account and voice data (local server)
 
@@ -100,3 +100,17 @@ The browser loads static files from `public/`. It renders the exercises and has 
 Keep the Tailnet instance private and never publish it using Funnel. Each full server limits combined login and signup attempts to 8 per client and 60 total per minute, and paid provider routes to 60 per signed-in account and 180 total per minute. These in-memory limits reset when the server restarts. **They throttle request rate only; they do not cap Fireworks or Deepgram spending.** Set provider-side budgets and alerts for demos. Run `node --test access.test.mjs` to check the account and limit policies.
 
 To restrict even the preview to named visitors, use a managed hostname with [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/).
+
+## PSIC research and evidence
+
+For the 2027 Presidential Super Intelligence Challenge (Standard Track):
+
+| Topic | Document |
+|-------|----------|
+| Research question | [docs/research/objective/research_question.md](docs/research/objective/research_question.md) |
+| Why the problem matters (evidence chains) | [docs/research/objective/OBJECTIVE_AND_EVIDENCE.md](docs/research/objective/OBJECTIVE_AND_EVIDENCE.md) |
+| Interview records and findings | [docs/evidence/interview_record_index.md](docs/evidence/interview_record_index.md) |
+| Synthetic grading benchmarks | [docs/evidence/accuracy_benchmark.md](docs/evidence/accuracy_benchmark.md) |
+| Submission documentation audit | [docs/submission/FINAL_DOCUMENTATION_AND_RUBRIC_AUDIT.md](docs/submission/FINAL_DOCUMENTATION_AND_RUBRIC_AUDIT.md) |
+
+Qualitative work in this repository is based on **two** retained interviews (one coach paraphrase, one student post-use on 2026-12-14). It does **not** establish measured learning gains or representative Division B behavior.
