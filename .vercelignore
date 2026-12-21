@@ -1,7 +1,6 @@
-# Full local server (SQLite accounts, transcribe, static) — not deployed to Vercel.
+# Local-only HTTP entry (node server.mjs). Vercel uses api/ serverless handlers.
+# accounts.mjs and transcribe.mjs are shared backend modules — must ship with the deployment.
 server.mjs
-accounts.mjs
-transcribe.mjs
 .data/
 *.sqlite
 *.sqlite-shm
