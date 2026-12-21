@@ -13,6 +13,7 @@ These documents define *how* research is conducted. They contain no real partici
 | `docs/research/objective/` | Research question, target population, scope limits |
 | `docs/research/interviews/*_interview_guide.md` | Interview scripts and interviewer instructions |
 | `docs/research/interviews/*_notes_template.md` | Empty templates only (duplicated per interview, then filled privately) |
+| `docs/research/interviews/evidence/` | **De-identified retained interview records** (verbatim or labeled paraphrase)—see `evidence/README.md` |
 | `docs/research/PRIVATE_RESEARCH_GUIDE.md` | This file |
 
 Future **de-identified** summaries may be added under `docs/research/` only when:
