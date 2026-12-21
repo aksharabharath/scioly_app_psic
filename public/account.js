@@ -20,6 +20,7 @@ export function setupAccount(onChange, {
   const submit = $('account-submit');
   const mode = $('account-mode');
   const signout = $('account-signout');
+  const deleteAccount = $('account-delete');
   const testDrive = $('account-test-drive');
   const testDriveNote = $('account-test-drive-note');
   let account = {username:null, progress:null};
@@ -54,6 +55,7 @@ export function setupAccount(onChange, {
       $('account-help').textContent = registrationOpen ? 'Sign in to practice and save your progress.' : 'Use your existing account. Ask your coach if you need one.';
     }
     signout.hidden = !signedIn;
+    if (deleteAccount) deleteAccount.hidden = !signedIn;
     const showTestDrive = Boolean(pendingLesson && onTestDriveEligible?.(pendingLesson) && !signedIn);
     if (testDrive) testDrive.hidden = !showTestDrive;
     if (testDriveNote) testDriveNote.hidden = !showTestDrive;
@@ -65,6 +67,7 @@ export function setupAccount(onChange, {
       ? `Signed in as ${account.username}.`
       : '';
     submit.disabled = mode.disabled = signout.disabled = busy;
+    if (deleteAccount) deleteAccount.disabled = busy;
   }
 
   function update(result, meta = {}) {
@@ -152,6 +155,11 @@ export function setupAccount(onChange, {
     })();
   });
   signout.addEventListener('click', () => changeAccount('/logout'));
+  deleteAccount?.addEventListener('click', () => {
+    if (!account.username || busy) return;
+    if (!window.confirm('Delete your account and saved progress? This cannot be undone.')) return;
+    void changeAccount('/delete', {});
+  });
 
   async function runBootstrap() {
     const probe = await probeAccountApi();

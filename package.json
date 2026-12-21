@@ -17,11 +17,15 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/aksharabharath/scioly_app_psic/issues"
   },
   "homepage": "https://github.com/aksharabharath/scioly_app_psic#readme",
   "devDependencies": {
     "playwright": "^1.49.1"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0"
   }
 }

@@ -14,12 +14,14 @@ This document describes how Pip handles data for the **2027 Presidential Super I
 
 ### Vercel guest Circuit Lab (no account)
 
-Public demo hosts (for example `pipscioly.vercel.app`) serve static UI plus `/api/guest/config` and `/api/guest/diagnose` only:
+Public hosts (for example `pipscioly.vercel.app`) always expose the **guest** APIs. **Signed-in accounts** are available on production when `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are configured (see [VERCEL_PRODUCTION_ACCOUNTS.md](../process/VERCEL_PRODUCTION_ACCOUNTS.md)).
+
+**Guest path (no sign-in):**
 
 | Topic | Guest deployment |
 |-------|------------------|
-| Lessons | **Series Circuits** guest demo only; catalog previews for other events |
-| Accounts / SQLite | **Not available** — no sign-in, registration, or saved progress |
+| Lessons | **Series Circuits** interactive demo without sign-in; other events need an account when storage is configured |
+| Accounts | **Guest path** — no sign-in, registration, or saved progress while using the guest demo only |
 | Input | **Text-only** — no microphone, Deepgram transcription, or hosted TTS |
 | Meter readings | Computed locally by Pip’s circuit code in the browser |
 | Explanation checking | **Local** `grading.mjs` rules by default; optional **Fireworks/DeepSeek** when `FIREWORKS_API_KEY` is set on Vercel |
@@ -27,11 +29,11 @@ Public demo hosts (for example `pipscioly.vercel.app`) serve static UI plus `/ap
 
 Guest explanation text **may** be sent to Fireworks when that key is configured; it is **not** implied that guest text is never transmitted externally.
 
-### Full local Node server (accounts and optional voice)
+### Signed-in accounts (Vercel production with Turso, or local `node server.mjs`)
 
-When you run `node server.mjs` (or a equivalent full-stack host), Pip can use SQLite accounts, saved progress, `/api/coach`, explore routes, and optional Deepgram voice. **Those capabilities do not apply to the Vercel guest-only deployment.**
+When account storage is configured, Pip stores usernames, salted password hashes, session token hashes, and lesson progress in **Turso (libSQL) on Vercel** or a **local SQLite file** in development. Signed-in users can access the full lesson catalog, `/api/coach`, `/api/diagnose`, and optional Deepgram voice when keys are set. Users can **delete their account** from the account dialog (sessions and progress rows removed).
 
-See sections below for SQLite contents, Fireworks, and Deepgram on the full server.
+See sections below for database contents, Fireworks, and Deepgram.
 
 ## Architecture overview
 

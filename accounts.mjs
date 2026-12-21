@@ -1,14 +1,12 @@
 import { practiceLessons } from './public/olympiad.js';
 import { randomBytes, scrypt as scryptCallback, createHash, timingSafeEqual } from "node:crypto";
-import { chmodSync, mkdirSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import { dirname, resolve } from "node:path";
+import { openAccountDatabase } from "./lib/db.mjs";
 
 const scrypt = promisify(scryptCallback);
 const COOKIE_NAME = "akshara_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1_000;
-const MAX_BODY_BYTES = 4 * 1_024;
+const MAX_BODY_BYTES = 4 * 1024;
 const SCRYPT_N = 16_384;
 const SCRYPT_R = 8;
 const SCRYPT_P = 1;
@@ -22,6 +20,7 @@ const ACCOUNT_ROUTES = new Set([
   "/api/account/login",
   "/api/account/logout",
   "/api/account/progress",
+  "/api/account/delete",
 ]);
 
 class AccountError extends Error {
@@ -67,7 +66,6 @@ function readCookie(request) {
   for (const item of header.split(";")) {
     const separator = item.indexOf("=");
     if (separator < 0 || item.slice(0, separator).trim() !== COOKIE_NAME) continue;
-    // Reject duplicate session cookies to avoid different layers choosing different values.
     if (found !== null) return null;
     const value = item.slice(separator + 1).trim();
     if (!SESSION_TOKEN_PATTERN.test(value)) return null;
@@ -160,73 +158,40 @@ function accountPayload(username, progressRow, completedLessons = []) {
   };
 }
 
-function initializeDatabase(databasePath) {
-  if (typeof databasePath !== "string" || databasePath.length === 0) {
-    throw new TypeError("databasePath must be a non-empty path string.");
-  }
-  if (databasePath !== ":memory:") {
-    const absolutePath = resolve(databasePath);
-    mkdirSync(dirname(absolutePath), { recursive: true, mode:0o700 });
-    databasePath = absolutePath;
-  }
+export async function createAccounts({ databasePath, registrationOpen = true, env = process.env } = {}) {
+  const db = databasePath === ":memory:" && !env.TURSO_DATABASE_URL
+    ? await openAccountDatabase({ ...env, CIRCUIT_LAB_DB: ":memory:" })
+    : await openAccountDatabase(env);
 
-  const database = new DatabaseSync(databasePath);
-  if (databasePath !== ":memory:") chmodSync(databasePath, 0o600);
-  database.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 2500;");
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY,
-      username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-      salt TEXT NOT NULL,
-      password_hash TEXT NOT NULL,
-      created_at INTEGER NOT NULL
-    ) STRICT;
-
-    CREATE TABLE IF NOT EXISTS progress (
-      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-      series_applied INTEGER NOT NULL DEFAULT 0 CHECK (series_applied IN (0, 1)),
-      switch_applied INTEGER NOT NULL DEFAULT 0 CHECK (switch_applied IN (0, 1))
-    ) STRICT;
-
-    CREATE TABLE IF NOT EXISTS lesson_progress (
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      lesson_id TEXT NOT NULL,
-      PRIMARY KEY (user_id, lesson_id)
-    ) STRICT;
-
-    CREATE TABLE IF NOT EXISTS sessions (
-      token_hash TEXT PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      expires_at INTEGER NOT NULL
-    ) STRICT;
-    CREATE INDEX IF NOT EXISTS sessions_expires_at ON sessions(expires_at);
-  `);
-  return database;
-}
-
-export function createAccounts({ databasePath, registrationOpen = true } = {}) {
-  const database = initializeDatabase(databasePath);
-  const findUserByName = database.prepare("SELECT id, username, salt, password_hash FROM users WHERE username = ?");
-  const findUserById = database.prepare("SELECT id, username FROM users WHERE id = ?");
-  const findProgress = database.prepare("SELECT series_applied, switch_applied FROM progress WHERE user_id = ?");
-  const findLessons = database.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ? ORDER BY lesson_id");
-  const completeLesson = database.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)");
-  const userPayload = ({username, id}) =>
-    accountPayload(username, findProgress.get(id), findLessons.all(id).map(row => row.lesson_id));
-  const findSession = database.prepare(`
+  const findUserByName = db.prepare("SELECT id, username, salt, password_hash FROM users WHERE username = ?");
+  const findUserById = db.prepare("SELECT id, username FROM users WHERE id = ?");
+  const findProgress = db.prepare("SELECT series_applied, switch_applied FROM progress WHERE user_id = ?");
+  const findLessons = db.prepare("SELECT lesson_id FROM lesson_progress WHERE user_id = ? ORDER BY lesson_id");
+  const completeLesson = db.prepare("INSERT OR IGNORE INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)");
+  const userPayload = async ({ username, id }) =>
+    accountPayload(
+      username,
+      await findProgress.get(id),
+      (await findLessons.all(id)).map((row) => row.lesson_id),
+    );
+  const findSession = db.prepare(`
     SELECT users.id, users.username
     FROM sessions JOIN users ON users.id = sessions.user_id
     WHERE sessions.token_hash = ? AND sessions.expires_at > ?
   `);
-  const insertUser = database.prepare(`
+  const insertUser = db.prepare(`
     INSERT INTO users (username, salt, password_hash, created_at) VALUES (?, ?, ?, ?)
   `);
-  const insertSession = database.prepare(
+  const insertSession = db.prepare(
     "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
   );
-  const deleteSession = database.prepare("DELETE FROM sessions WHERE token_hash = ?");
-  const deleteExpiredSessions = database.prepare("DELETE FROM sessions WHERE expires_at <= ?");
-  const upsertProgress = database.prepare(`
+  const deleteSession = db.prepare("DELETE FROM sessions WHERE token_hash = ?");
+  const deleteUserSessions = db.prepare("DELETE FROM sessions WHERE user_id = ?");
+  const deleteExpiredSessions = db.prepare("DELETE FROM sessions WHERE expires_at <= ?");
+  const deleteUserProgress = db.prepare("DELETE FROM progress WHERE user_id = ?");
+  const deleteUserLessons = db.prepare("DELETE FROM lesson_progress WHERE user_id = ?");
+  const deleteUser = db.prepare("DELETE FROM users WHERE id = ?");
+  const upsertProgress = db.prepare(`
     INSERT INTO progress (user_id, series_applied, switch_applied) VALUES (?, ?, ?)
     ON CONFLICT(user_id) DO UPDATE SET
       series_applied = MAX(progress.series_applied, excluded.series_applied),
@@ -243,17 +208,17 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
     return Buffer.from(key).toString("hex");
   }
 
-  function currentSession(request, now) {
+  async function currentSession(request, now) {
     const token = readCookie(request);
     if (!token) return { token: null, session: null };
-    return { token, session: findSession.get(hashToken(token), now) ?? null };
+    return { token, session: (await findSession.get(hashToken(token), now)) ?? null };
   }
 
-  function issueSession(request, response, userId, now) {
+  async function issueSession(request, response, userId, now) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const token = randomBytes(32).toString("base64url");
       try {
-        insertSession.run(hashToken(token), userId, now + SESSION_TTL_MS);
+        await insertSession.run(hashToken(token), userId, now + SESSION_TTL_MS);
         response.setHeader("Set-Cookie", cookieHeader(request, token, SESSION_TTL_MS / 1_000));
         return;
       } catch (error) {
@@ -274,6 +239,7 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
       "/api/account/login": ["POST"],
       "/api/account/logout": ["POST"],
       "/api/account/progress": ["PUT"],
+      "/api/account/delete": ["POST"],
     }[pathname];
     if (!allowedMethods.includes(method)) {
       setHeaders(response);
@@ -284,22 +250,22 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
 
     try {
       const now = Date.now();
-      deleteExpiredSessions.run(now);
+      await deleteExpiredSessions.run(now);
 
       if (pathname === "/api/account/register") {
         if (!registrationOpen) {
-          request.resume();
+          request.resume?.();
           throw new AccountError(403, "Ask your coach for an account.");
         }
         const credentials = validateCredentials(await readJson(request));
-        if (findUserByName.get(credentials.username)) {
+        if (await findUserByName.get(credentials.username)) {
           throw new AccountError(409, "That username is already registered.");
         }
         const salt = randomBytes(16);
         const passwordHash = await makePasswordHash(credentials.password, salt);
         let inserted;
         try {
-          inserted = insertUser.run(
+          inserted = await insertUser.run(
             credentials.username,
             salt.toString("hex"),
             passwordHash,
@@ -311,28 +277,42 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
           }
           throw error;
         }
-        issueSession(request, response, Number(inserted.lastInsertRowid), now);
+        await issueSession(request, response, Number(inserted.lastInsertRowid), now);
         sendJson(response, 201, accountPayload(credentials.username, null));
         return true;
       }
 
       if (pathname === "/api/account/login") {
         const credentials = validateCredentials(await readJson(request));
-        const user = findUserByName.get(credentials.username);
+        const user = await findUserByName.get(credentials.username);
         const salt = user ? Buffer.from(user.salt, "hex") : Buffer.alloc(16);
         const expectedHash = user ? user.password_hash : "0".repeat(SCRYPT_KEY_BYTES * 2);
         const actualHash = await makePasswordHash(credentials.password, salt);
         if (!user || !secureEqualHex(actualHash, expectedHash)) {
           throw new AccountError(401, "Invalid username or password.");
         }
-        issueSession(request, response, Number(user.id), now);
-        sendJson(response, 200, userPayload(user));
+        await issueSession(request, response, Number(user.id), now);
+        sendJson(response, 200, await userPayload(user));
         return true;
       }
 
-      const { token, session } = currentSession(request, now);
+      const { token, session } = await currentSession(request, now);
       if (pathname === "/api/account/logout") {
-        if (token) deleteSession.run(hashToken(token));
+        if (token) await deleteSession.run(hashToken(token));
+        response.setHeader("Set-Cookie", cookieHeader(request, "", 0));
+        sendJson(response, 200, accountPayload(null, null));
+        return true;
+      }
+
+      if (pathname === "/api/account/delete") {
+        if (!session) {
+          if (request.headers.cookie) response.setHeader("Set-Cookie", cookieHeader(request, "", 0));
+          throw new AccountError(401, "Please sign in to delete your account.");
+        }
+        await deleteUserSessions.run(session.id);
+        await deleteUserLessons.run(session.id);
+        await deleteUserProgress.run(session.id);
+        await deleteUser.run(session.id);
         response.setHeader("Set-Cookie", cookieHeader(request, "", 0));
         sendJson(response, 200, accountPayload(null, null));
         return true;
@@ -345,7 +325,7 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
         sendJson(
           response,
           200,
-          {...(session ? userPayload(session) : accountPayload(null, null)), registrationOpen},
+          { ...(session ? await userPayload(session) : accountPayload(null, null)), registrationOpen },
         );
         return true;
       }
@@ -356,9 +336,9 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
           throw new AccountError(401, "Please sign in to save progress.");
         }
         const progress = validateProgress(await readJson(request));
-        if (progress.lessonId) completeLesson.run(session.id, progress.lessonId);
-        else upsertProgress.run(session.id, Number(progress.seriesApplied), Number(progress.switchApplied));
-        sendJson(response, 200, userPayload(session));
+        if (progress.lessonId) await completeLesson.run(session.id, progress.lessonId);
+        else await upsertProgress.run(session.id, Number(progress.seriesApplied), Number(progress.switchApplied));
+        sendJson(response, 200, await userPayload(session));
         return true;
       }
 
@@ -367,7 +347,6 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
       if (error instanceof AccountError) {
         sendError(response, error.status, error.message);
       } else {
-        // Do not include submitted usernames or passwords in server logs or error responses.
         sendError(response, 500, "Account request could not be completed.");
       }
       return true;
@@ -376,7 +355,7 @@ export function createAccounts({ databasePath, registrationOpen = true } = {}) {
 
   return {
     handle,
-    signedInUserId: (request) => currentSession(request, Date.now()).session?.id,
-    close: () => database.close(),
+    signedInUserId: async (request) => (await currentSession(request, Date.now())).session?.id,
+    close: () => db.close(),
   };
 }

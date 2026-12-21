@@ -4,7 +4,7 @@ export function landingHeroIntroHtml(guestOnlyHost = false) {
   if (guestOnlyHost) {
     return 'Explore Division B science practice and try Pip\u2019s interactive <strong>Series Circuits</strong> experience. This preview lets you experience Pip\u2019s guest tutoring without creating an account.';
   }
-  return 'Practice Division B with a tutor beside you \u2014 guided lessons, saved progress, and optional voice after you sign in. New here? Try the interactive <strong>Series Circuits</strong> lab first with no account.';
+  return 'Practice all 23 Division B events with guided lessons, saved progress, and optional voice after you sign in. New here? Try the interactive <strong>Series Circuits</strong> guest lab first with no account.';
 }
 
 export function hostNoticeText(guestOnlyHost = false) {

@@ -10,6 +10,10 @@ test('registration defaults: local open, public demo closed, env overrides', () 
   assert.equal(resolveRegistrationOpen({httpsOrigin: 'https://demo.trycloudflare.com'}), false);
   assert.equal(resolveRegistrationOpen({
     httpsOrigin: 'https://demo.trycloudflare.com',
+    accountsEnabled: true,
+  }), true);
+  assert.equal(resolveRegistrationOpen({
+    httpsOrigin: 'https://demo.trycloudflare.com',
     registrationEnv: 'open',
   }), true);
   assert.equal(resolveRegistrationOpen({registrationEnv: 'closed'}), false);
@@ -44,7 +48,7 @@ test('guest diagnose rate limits are separate from guest coach', () => {
 
 test('private registration and session lifecycle, public registration closed', async () => {
   for (const registrationOpen of [false,true]) {
-    const accounts = createAccounts({databasePath:':memory:',registrationOpen});
+    const accounts = await createAccounts({ env: { CIRCUIT_LAB_DB: ':memory:' }, registrationOpen });
     try {
       const headers = {'content-type':'application/json','x-forwarded-proto':'https'};
       async function post(path, body) {
@@ -59,9 +63,9 @@ test('private registration and session lifecycle, public registration closed', a
       if (!registrationOpen) continue;
       assert.match(result['Set-Cookie'],/HttpOnly.*SameSite=Strict.*Secure/);
       headers.cookie = result['Set-Cookie'].split(';')[0];
-      assert.ok(accounts.signedInUserId({headers}));
+      assert.ok(await accounts.signedInUserId({headers}));
       await post('logout',{});
-      assert.equal(accounts.signedInUserId({headers}),undefined);
-    } finally { accounts.close(); }
+      assert.equal(await accounts.signedInUserId({headers}),undefined);
+    } finally { await accounts.close(); }
   }
 });

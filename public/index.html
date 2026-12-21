@@ -134,6 +134,7 @@
       <button id="account-submit" class="primary" type="submit">Sign in</button>
       <button id="account-mode" hidden type="button">Create account</button>
       <button id="account-signout" type="button" hidden>Sign out</button>
+      <button id="account-delete" type="button" class="danger" hidden>Delete account</button>
     </div>
   </form>
 </dialog>
@@ -148,8 +149,8 @@
     <h3 id="privacy-guest-heading">A. Vercel guest Circuit Lab (no account)</h3>
     <p><strong>This section describes the public guest demo</strong> (for example at <code>pipscioly.vercel.app</code>).</p>
     <ul>
-      <li>Only the <strong>Series Circuits</strong> guest interactive demo is available. Other lessons are previews only.</li>
-      <li><strong>No sign-in, account creation, or saved account progress</strong> on this deployment.</li>
+      <li>Only the <strong>Series Circuits</strong> guest interactive demo is available without signing in.</li>
+      <li><strong>No account, sign-in, or saved progress</strong> while you stay on the guest demo path.</li>
       <li><strong>Text-only:</strong> type your explanation and press Send. Microphone, Deepgram transcription, and hosted voice are <strong>not</strong> used.</li>
       <li><strong>Meter readings</strong> are calculated by Pip’s physics code in your browser—they are not read from an external service.</li>
       <li><strong>Explanation checking</strong> uses Pip’s deterministic local grading rules unless optional <strong>Fireworks AI</strong> is configured on the server.</li>
@@ -157,14 +158,14 @@
       <li>This guest deployment does <strong>not</strong> use the SQLite account database.</li>
     </ul>
 
-    <h3 id="privacy-fullserver-heading">B. Full local server only (accounts and voice)</h3>
-    <p><strong>This section applies only when you run the full Node server locally</strong> (or another host that serves accounts and voice APIs). It does <strong>not</strong> apply to the Vercel guest-only deployment above.</p>
-    <p>That version can, when configured:</p>
+    <h3 id="privacy-fullserver-heading">B. Signed-in accounts (production or local server)</h3>
+    <p><strong>This section applies when you create an account and sign in</strong> on Pip production (for example <code>pipscioly.vercel.app</code> with account storage configured) or on a full local <code>node server.mjs</code> host.</p>
+    <p>When accounts are enabled, Pip can:</p>
     <ul>
-      <li>Store <strong>usernames</strong> in SQLite.</li>
+      <li>Store <strong>usernames</strong> in a hosted SQLite-compatible database (Turso on Vercel production) or a local SQLite file (local dev).</li>
       <li>Store <strong>salted password hashes</strong> (not plain-text passwords).</li>
       <li>Store <strong>hashed session tokens</strong> in HTTP-only cookies.</li>
-      <li>Store <strong>lesson completion and progress flags</strong> in SQLite.</li>
+      <li>Store <strong>lesson completion and progress flags</strong> in the account database.</li>
       <li>Use <strong>Fireworks/DeepSeek</strong> for tutoring, classification, or diagram coaching when an API key is set.</li>
       <li>Send <strong>voice recordings</strong> to Deepgram for transcription when Deepgram is configured.</li>
       <li>Send Pip’s <strong>generated reply text</strong> to Deepgram for speech synthesis when Deepgram is configured.</li>
@@ -174,16 +175,16 @@
     <h3 id="privacy-providers-heading">C. External providers</h3>
     <ul>
       <li><strong>Fireworks</strong> receives answers and relevant lesson context only when the provider is configured and that feature is used (guest explanation checking or full-server tutoring).</li>
-      <li><strong>Deepgram</strong> receives audio or generated speech text only on the <strong>full local server</strong> when voice features are configured and used.</li>
+      <li><strong>Deepgram</strong> receives audio or generated speech text only for <strong>signed-in</strong> sessions when voice features are configured and used (not on the guest text-only demo).</li>
       <li>External providers apply their own terms and privacy policies. Pip does not control whether they retain or further process submitted content.</li>
     </ul>
 
     <h3 id="privacy-storage-heading">D. What the application stores</h3>
     <ul>
-      <li><strong>Guest mode (Vercel demo):</strong> no SQLite account database and no saved account progress.</li>
-      <li><strong>Full local server:</strong> SQLite stores account and progress information as described in section B.</li>
-      <li><strong>SQLite does not persist</strong> (in the current implementation) student answer text, model predictions, transcripts, or submitted voice recordings—whether or not those items were processed by an external provider.</li>
-      <li>Some audio may stay temporarily in your browser tab’s memory for replay until you reload or sign out (full server with voice).</li>
+      <li><strong>Guest demo path:</strong> no account database record and no saved account progress.</li>
+      <li><strong>Signed-in accounts:</strong> the database stores account and progress information as described in section B.</li>
+      <li><strong>The database does not persist</strong> (in the current implementation) student answer text, model predictions, transcripts, or submitted voice recordings—whether or not those items were processed by an external provider.</li>
+      <li>Some audio may stay temporarily in your browser tab’s memory for replay until you reload or sign out (signed-in voice features).</li>
     </ul>
 
     <h3 id="privacy-safeuse-heading">E. Safe use</h3>
@@ -199,8 +200,8 @@
     <h3 id="privacy-limits-heading">F. Transparency limitations</h3>
     <ul>
       <li>External AI and voice providers may process content you submit while those features are enabled.</li>
-      <li>On the <strong>full local server only</strong>, there is currently <strong>no self-service account deletion</strong> in the app (guest mode has no accounts to delete).</li>
-      <li>On the full local server, the SQLite database file lives on the machine running the server.</li>
+      <li>Signed-in users can <strong>delete their account</strong> from the account dialog; this removes associated sessions, progress rows, and lesson completion flags for that username.</li>
+      <li>On local development, the SQLite database file lives on the machine running <code>server.mjs</code>. On Vercel production, account data lives in the configured Turso database region.</li>
       <li>Acknowledgement of this notice is for <strong>this browser visit</strong> only (in memory—not stored as consent).</li>
     </ul>
   </div>

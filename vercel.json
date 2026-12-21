@@ -4,7 +4,7 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "functions": {
-    "api/guest/*.mjs": {
+    "api/**/*.mjs": {
       "maxDuration": 15
     }
   }

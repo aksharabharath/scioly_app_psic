@@ -44,7 +44,7 @@ const GUEST_NOTICE_SNIPPET = `<dialog id="test-drive-dialog" aria-labelledby="te
 test('privacy dialog identifies both deployment modes', () => {
   assert.match(privacyBody, /two deployment modes/i);
   assert.match(privacyBody, /Vercel guest Circuit Lab/i);
-  assert.match(privacyBody, /Full local server only/i);
+  assert.match(privacyBody, /Signed-in accounts/i);
 });
 
 test('privacy dialog scopes SQLite and Deepgram to full server', () => {
@@ -56,9 +56,12 @@ test('privacy dialog scopes SQLite and Deepgram to full server', () => {
   assert.match(guestSection, /Deepgram transcription.*<strong>not<\/strong>/i);
   assert.doesNotMatch(guestSection, /Store <strong>usernames<\/strong> in SQLite/i);
 
-  assert.match(fullSection, /Store <strong>usernames<\/strong> in SQLite/i);
+  assert.match(fullSection, /Store <strong>usernames<\/strong>/i);
+  assert.match(fullSection, /Turso on Vercel production/i);
   assert.match(fullSection, /Send <strong>voice recordings<\/strong> to Deepgram/i);
-  assert.match(fullSection, /does <strong>not<\/strong> apply to the Vercel guest-only deployment/i);
+
+  const limitsSection = privacyBody.slice(privacyBody.indexOf('privacy-limits-heading'));
+  assert.match(limitsSection, /delete their account/i);
 });
 
 test('privacy dialog discloses optional Fireworks on guest without denying external transmission', () => {

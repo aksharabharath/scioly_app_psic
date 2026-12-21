@@ -1,7 +1,8 @@
 # Safety and privacy — executive summary
 
-**Full document:** [PRIVACY_AND_SAFETY.md](../safety/PRIVACY_AND_SAFETY.md)  
+**Full document:** [PRIVACY_AND_SAFETY.md](../safety/PRIVACY_AND_SAFETY.md)
 **Guest deployment:** [VERCEL_GUEST_DEPLOY.md](../process/VERCEL_GUEST_DEPLOY.md)
+**Production accounts:** [VERCEL_PRODUCTION_ACCOUNTS.md](../process/VERCEL_PRODUCTION_ACCOUNTS.md)
 
 Concise overview for judges; **not** legal advice and **not** a claim of COPPA, FERPA, or school compliance.
 
@@ -12,10 +13,10 @@ Concise overview for judges; **not** legal advice and **not** a claim of COPPA, 
 
 ## Two deployment modes (match in-app Privacy & Safety)
 
-| | **Vercel guest demo** | **Full local server** (`node server.mjs`) |
+| | **Guest demo path** | **Signed-in (Turso on Vercel or local SQLite)** |
 |--|------------------------|-------------------------------------------|
-| **Scope** | Series Circuits guest demo + catalog previews | Full lesson catalog, accounts, voice (when configured) |
-| **SQLite / progress** | **No** | Yes (usernames, password hashes, sessions, progress) |
+| **Scope** | Series Circuits guest demo without account | Full 23-event catalog, accounts, voice (when configured) |
+| **Account DB / progress** | **No** on guest path | Yes (usernames, password hashes, sessions, progress; Turso in production) |
 | **Input** | **Text-only** | Text + optional microphone / Deepgram |
 | **Meter math** | Pip’s local physics code | Pip’s local physics code |
 | **Explanation check** | Local `grading.mjs`; optional Fireworks if keyed | Local rules + optional Fireworks coach/diagnose |

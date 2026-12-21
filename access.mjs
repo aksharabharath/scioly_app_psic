@@ -14,10 +14,11 @@ export function isPublicHttpsDemo(httpsOrigin) {
  * Public HTTPS demo: registration closed by default.
  * CIRCUIT_LAB_REGISTRATION=open|closed overrides defaults in all environments.
  */
-export function resolveRegistrationOpen({httpsOrigin, registrationEnv} = {}) {
+export function resolveRegistrationOpen({httpsOrigin, registrationEnv, accountsEnabled} = {}) {
   const env = (registrationEnv ?? process.env.CIRCUIT_LAB_REGISTRATION ?? '').trim().toLowerCase();
   if (env === 'closed') return false;
   if (env === 'open') return true;
+  if (accountsEnabled && isPublicHttpsDemo(httpsOrigin)) return true;
   return !isPublicHttpsDemo(httpsOrigin);
 }
 
