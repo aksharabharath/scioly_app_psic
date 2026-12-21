@@ -62,11 +62,16 @@ test('privacy dialog scopes SQLite and Deepgram to full server', () => {
 
   const limitsSection = privacyBody.slice(privacyBody.indexOf('privacy-limits-heading'));
   assert.match(limitsSection, /delete their account/i);
+  assert.match(limitsSection, /local storage/i);
+  assert.match(limitsSection, /cleared site data/i);
+  assert.doesNotMatch(limitsSection, /browser visit only/i);
+  assert.doesNotMatch(limitsSection, /in memory—not stored/i);
 });
 
 test('privacy dialog discloses optional Fireworks on guest without denying external transmission', () => {
-  assert.match(privacyBody, /When Fireworks <strong>is<\/strong> enabled/i);
+  assert.match(privacyBody, /external AI/i);
   assert.match(privacyBody, /may be sent to <strong>Fireworks\/DeepSeek<\/strong>/i);
+  assert.match(privacyBody, /off<\/strong> on production/i);
   assert.doesNotMatch(privacyBody, /never (?:sent|transmitted|shared) externally/i);
   assert.doesNotMatch(privacyBody, /guest.*never.*Fireworks/is);
 });

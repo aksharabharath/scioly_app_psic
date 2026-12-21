@@ -212,6 +212,7 @@ export function drawSignedOutHome(container, handlers = {}) {
     return;
   }
   const guestOnlyHost = Boolean(handlers.guestOnlyHost);
+  const registrationOpen = handlers.registrationOpen !== false;
   const root = node('div', '', 'public-home');
   const welcome = template.content.firstElementChild.cloneNode(true);
   welcome.querySelector('[data-action="guest-circuit"]')?.addEventListener('click', () => handlers.onGuestCircuit?.());
@@ -222,7 +223,11 @@ export function drawSignedOutHome(container, handlers = {}) {
     createAccount?.setAttribute('hidden', '');
   } else {
     signIn?.addEventListener('click', () => handlers.onSignIn?.());
-    createAccount?.addEventListener('click', () => handlers.onCreateAccount?.());
+    if (registrationOpen) {
+      createAccount?.addEventListener('click', () => handlers.onCreateAccount?.());
+    } else {
+      createAccount?.setAttribute('hidden', '');
+    }
   }
   const intro = welcome.querySelector('.landing-hero-intro');
   if (intro) intro.innerHTML = landingHeroIntroHtml(guestOnlyHost);
@@ -254,7 +259,21 @@ export function drawSignedOutHome(container, handlers = {}) {
   });
 }
 
-export function drawDashboard(container, progress, openLesson) {
+function signedInWelcome(username) {
+  const section = node('section', '', 'dashboard-welcome');
+  section.setAttribute('aria-label', 'Signed-in welcome');
+  const eyebrow = node('p', 'YOUR NOTEBOOK', 'dashboard-welcome-eyebrow');
+  const heading = node('h2', `Welcome back, ${username}!`, 'dashboard-welcome-title');
+  const intro = node(
+    'p',
+    'Pick a lesson below to continue your Division B practice.',
+    'dashboard-welcome-intro',
+  );
+  section.append(eyebrow, heading, intro);
+  return section;
+}
+
+export function drawDashboard(container, progress, openLesson, username) {
   const done = new Set(progress?.completedLessons || []);
   if (progress?.seriesApplied) done.add('series');
   if (progress?.switchApplied) done.add('switches');
@@ -262,6 +281,9 @@ export function drawDashboard(container, progress, openLesson) {
   const practiced = new Set(completed.map(({ event }) => event)).size;
   const next = allLessons.find(({ id }) => !done.has(id));
   const overview = progressOverview(completed.length, practiced, next ? { ...next, open: openLesson } : null);
-  container.replaceChildren(overview);
+  const children = [];
+  if (username) children.push(signedInWelcome(username));
+  children.push(overview);
+  container.replaceChildren(...children);
   appendCatalogSections(container, { mode: 'authenticated', progress, openLesson });
 }

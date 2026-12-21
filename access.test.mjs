@@ -11,7 +11,11 @@ test('registration defaults: local open, public demo closed, env overrides', () 
   assert.equal(resolveRegistrationOpen({
     httpsOrigin: 'https://demo.trycloudflare.com',
     accountsEnabled: true,
-  }), true);
+  }), false);
+  assert.equal(resolveRegistrationOpen({
+    httpsOrigin: 'https://pipscioly.vercel.app',
+    registrationEnv: undefined,
+  }), false);
   assert.equal(resolveRegistrationOpen({
     httpsOrigin: 'https://demo.trycloudflare.com',
     registrationEnv: 'open',

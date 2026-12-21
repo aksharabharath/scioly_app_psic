@@ -17,6 +17,7 @@ import {
   requestTestDriveAcknowledgement,
   resetPrivacyAcknowledgement,
   resetTestDriveAcknowledgement,
+  syncPrivacyAckForAccount,
 } from './privacy.js';
 import {createSessionStartGate} from './session-start-gate.mjs';
 import {
@@ -35,6 +36,7 @@ import {
   guestSendButtonLabel,
   guestAnswerHint,
 } from './guest-copy.mjs';
+import {signedInProviderNotice} from './provider-notice.mjs';
 
 let guestEntryInFlight = false;
 let syncingGuestRoute = false;
@@ -166,6 +168,7 @@ let cueHideTimer;
 let recorderState = 'off';
 let recorderAvailable = false;
 let hostedSpeechAvailable = false;
+let browserSpeechRecognitionAllowed = false;
 let muted = false;
 let resumeTimer;
 let configReady;
@@ -186,6 +189,7 @@ function resumeInput() {
 let presentation;
 
 const voice = createVoice({
+  isBrowserRecognitionAllowed: () => browserSpeechRecognitionAllowed,
   onMouth: pip.setMouth,
   onPartial(text) {
     if (testDriveMode) return;
@@ -646,9 +650,14 @@ function openLessonShell(id, {allowReopen = false} = {}) {
   $('test-drive-banner').hidden = !testDriveMode;
   updateGuestBanner();
   applyGuestTextInputMode();
-  setCaption(testDriveMode
-    ? guestOpenCaption()
-    : 'Start a session, then speak or type when Pip is ready.');
+  const openedPractice = practiceLessons.get(id);
+  if (openedPractice && !testDriveMode) {
+    setCaption('Read the question below, then press Start session to answer.', 'What to do');
+  } else {
+    setCaption(testDriveMode
+      ? guestOpenCaption()
+      : 'Start a session, then speak or type when Pip is ready.');
+  }
   updateGuestCircuitHint();
   draw();
   $('session').focus();
@@ -689,6 +698,7 @@ function showGuestOnlyLessonGate(lesson) {
 function signedOutHomeHandlers() {
   return {
     guestOnlyHost,
+    registrationOpen: account.isRegistrationOpen?.() ?? false,
     onGuestCircuit: () => void beginGuestCircuitDemo(),
     onSignIn: () => {
       if (!guestOnlyHost) account.showAccount();
@@ -748,7 +758,8 @@ function showLanding() {
 }
 
 async function loadGuestConfig() {
-  aiAvailable = false;
+    aiAvailable = false;
+  browserSpeechRecognitionAllowed = false;
   $('ai-notice').hidden = true;
   try {
     const response = await fetch('/api/guest/config');
@@ -875,12 +886,18 @@ function drawPractice(lesson) {
   review.replaceChildren();
   review.hidden = true;
   const question = $('description');
-  question.hidden = !started || practicePhase === 'bridge' || practicePhase === 'complete';
+  const showChallenge = practicePhase === 'first' || practicePhase === 'transfer';
+  question.hidden = !showChallenge;
   question.textContent = challenge.question;
-  if (active && (practicePhase === 'first' || practicePhase === 'transfer')) {
+  if (active && showChallenge) {
     controls.append(...challenge.choices.map((choice, index) =>
       button(`${'ABC'[index]}. ${choice}`, () => submitPractice(lesson, index))));
     if (aiAvailable) controls.append(button('Ask for a hint', () => coachPracticeTurn(lesson, 'Give me a hint.')));
+  } else if (showChallenge && !active) {
+    const preview = document.createElement('p');
+    preview.className = 'muted';
+    preview.textContent = `Press Start session to answer. Choices: ${challenge.choices.map((choice, index) => `${'ABC'[index]}. ${choice}`).join(' · ')}`;
+    controls.append(preview);
   } else if (practicePhase === 'bridge' || practicePhase === 'complete') {
     review.hidden = false;
     const heading = document.createElement('strong');
@@ -1155,10 +1172,16 @@ async function startSession(next = false) {
 
     await configReady;
     if (!canTouchUi()) return;
-    if (recorderAvailable) await recorder.open();
-    else {
-      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      stream.getTracks().forEach(track => track.stop());
+    if (recorderAvailable) {
+      await recorder.open();
+    } else if (voice.supported) {
+      $('feedback').textContent =
+        'Browser voice typing is on. Your browser (not Pip) may send audio to its speech service. You can type your answer instead at any time.';
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+    } else if (canTouchUi()) {
+      $('feedback').textContent =
+        'Voice input is not available on this site (hosted transcription and browser voice typing are off). Type your answer in the box below.';
     }
     await wake;
     if (!canTouchUi()) return;
@@ -1502,7 +1525,7 @@ function showDashboard() {
   if (signedInUser) {
     setMainHeadlineVisible(true);
     setPublicShellMode(false);
-    drawDashboard($('dashboard'), savedProgress, selectLesson);
+    drawDashboard($('dashboard'), savedProgress, selectLesson, signedInUser);
   } else showLanding();
 }
 
@@ -1589,13 +1612,16 @@ const account = setupAccount(({username, progress}, pendingLesson, meta) => {
   savedProgress = progress;
   if (username !== signedInUser) {
     if (username && testDriveMode) endGuestDemo();
-    resetPrivacyAcknowledgement();
+    const signingOut = !username;
+    const switchingUser = Boolean(username && signedInUser && username !== signedInUser);
+    if (signingOut || switchingUser) resetPrivacyAcknowledgement();
     hostedVoice.clearCache();
     signedInUser = username;
     $('last-heard').textContent = '';
     accountGeneration += 1;
     invalidateSessionStartup();
     aiAvailable = recorderAvailable = hostedSpeechAvailable = false;
+    browserSpeechRecognitionAllowed = false;
     active = false;
     voice.stop();
     interrupt();
@@ -1612,6 +1638,7 @@ const account = setupAccount(({username, progress}, pendingLesson, meta) => {
     $('ai-notice').hidden = true;
     if (username) configReady = loadConfig(accountGeneration);
   }
+  if (username) syncPrivacyAckForAccount(username);
   if (pendingLesson) {
     void selectLesson(pendingLesson);
     return;
@@ -1619,7 +1646,7 @@ const account = setupAccount(({username, progress}, pendingLesson, meta) => {
   if (!$('dashboard').hidden) {
     if (username) {
       setMainHeadlineVisible(true);
-      drawDashboard($('dashboard'), progress, selectLesson);
+      drawDashboard($('dashboard'), progress, selectLesson, username);
     } else if (!guestHashActive() && !testDriveMode && !guestEntryInFlight) {
       showLanding();
     }
@@ -1692,9 +1719,11 @@ async function loadConfig(generation) {
     if (generation !== accountGeneration) return;
     aiAvailable = Boolean(config.aiAvailable);
     if (active) helpButtons();
-    $('ai-notice').hidden = !aiAvailable;
     hostedSpeechAvailable = Boolean(config.ttsAvailable);
     recorderAvailable = Boolean(config.transcriptionAvailable);
+    browserSpeechRecognitionAllowed = Boolean(config.browserSpeechRecognitionAvailable);
+    $('ai-notice').textContent = signedInProviderNotice(config);
+    $('ai-notice').hidden = !signedInUser;
     paintVoice();
   } catch {
     // The browser can still use its speech adapter and the local tutor.

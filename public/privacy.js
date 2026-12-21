@@ -1,10 +1,16 @@
 import {createPrivacyGate} from './privacy-gate.mjs';
 import {isGuestNoticeAckedInTab, setGuestNoticeAckedInTab} from './guest-demo.mjs';
+import {
+  isPrivacyAckedForUser,
+  setPrivacyAckedForUser,
+} from './privacy-account.mjs';
 
 const $ = (id) => document.getElementById(id);
 
 const gate = createPrivacyGate();
 const testDriveGate = createPrivacyGate();
+/** Signed-in username for persisting acknowledgement after the user continues. */
+let activeAccountUsername = null;
 let dialog;
 let continueButton;
 let closeButton;
@@ -13,7 +19,12 @@ let testDriveContinue;
 let testDriveClose;
 
 function finishGate(result) {
-  gate.complete(result);
+  if (result) {
+    gate.complete(true);
+    if (activeAccountUsername) setPrivacyAckedForUser(activeAccountUsername);
+  } else {
+    gate.complete(false);
+  }
 }
 
 function finishTestDriveGate(result) {
@@ -24,8 +35,30 @@ export function hasPrivacyAcknowledgement() {
   return gate.isAcknowledged();
 }
 
+/** Restore in-memory acknowledgement from persisted account state (no dialog). */
+export function restorePrivacyAckForUser(username) {
+  if (!username) return;
+  if (isPrivacyAckedForUser(username)) gate.complete(true);
+}
+
+/** Persist current in-memory acknowledgement for a signed-in username. */
+export function persistPrivacyAckForUser(username) {
+  if (username && gate.isAcknowledged()) setPrivacyAckedForUser(username);
+}
+
+export function syncPrivacyAckForAccount(username) {
+  if (!username) return;
+  activeAccountUsername = username;
+  if (isPrivacyAckedForUser(username)) {
+    restorePrivacyAckForUser(username);
+    return;
+  }
+  if (gate.isAcknowledged()) setPrivacyAckedForUser(username);
+}
+
 export function resetPrivacyAcknowledgement() {
   gate.reset();
+  activeAccountUsername = null;
   if (dialog?.open) dialog.close();
 }
 

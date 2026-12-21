@@ -9,9 +9,12 @@ Pip on Vercel serves static files from `public/` and Node serverless functions u
 | `CIRCUIT_LAB_HTTPS_ORIGIN` | **Yes** | Canonical public origin, e.g. `https://pipscioly.vercel.app` (origin guard + registration defaults). |
 | `TURSO_DATABASE_URL` | **Yes for accounts** | Turso/libSQL database URL (`libsql://…`). Without this, `/api/account/*` returns **503** on Vercel. |
 | `TURSO_AUTH_TOKEN` | **Yes for accounts** | Turso auth token for the database above. |
-| `CIRCUIT_LAB_REGISTRATION` | Optional | `open` or `closed`. Default: **open** on public HTTPS when Turso is configured; **closed** on public HTTPS without accounts. |
-| `FIREWORKS_API_KEY` | Optional | AI tutoring and explanation checking when enabled. |
-| `DEEPGRAM_API_KEY` | Optional | Hosted transcription and TTS for signed-in sessions. |
+| `CIRCUIT_LAB_REGISTRATION` | Optional | `open` or `closed`. Default on public HTTPS (e.g. production): **closed**. Set to `open` only after operator review. Local loopback defaults to **open** when unset. |
+| `PIP_EXTERNAL_AI` | Optional | Must be `enabled` to allow Fireworks/DeepSeek processing. Default: **off** even if `FIREWORKS_API_KEY` is set. |
+| `PIP_HOSTED_VOICE` | Optional | Must be `enabled` to allow Deepgram STT/TTS. Default: **off** even if `DEEPGRAM_API_KEY` is set. |
+| `PIP_BROWSER_SPEECH` | Optional | Must be `enabled` to allow browser `SpeechRecognition` in the client. Default: **off**. |
+| `FIREWORKS_API_KEY` | Optional | Required for external AI only when `PIP_EXTERNAL_AI=enabled`. |
+| `DEEPGRAM_API_KEY` | Optional | Required for hosted voice only when `PIP_HOSTED_VOICE=enabled`. |
 
 Do **not** set `CIRCUIT_LAB_DB` on Vercel. Local SQLite files are not persistent on serverless.
 
@@ -53,7 +56,7 @@ Optional: point `TURSO_DATABASE_URL` at a dev database to mirror production.
 ## Verification checklist after deploy
 
 1. `GET /api/account` returns JSON (not 404/503).
-2. Create account → signed in → refresh → still signed in.
+2. Sign in with an existing account (new registration is closed unless `CIRCUIT_LAB_REGISTRATION=open`).
 3. Open a guided practice lesson → `POST /api/coach` returns 200 when signed in.
 4. Guest `#guest/circuit` still works without sign-in.
 5. Privacy dialog section B mentions signed-in accounts + Turso.

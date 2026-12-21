@@ -10,15 +10,14 @@ export function isPublicHttpsDemo(httpsOrigin) {
 }
 
 /**
- * Local development: registration open by default.
- * Public HTTPS demo: registration closed by default.
- * CIRCUIT_LAB_REGISTRATION=open|closed overrides defaults in all environments.
+ * Registration is closed unless an operator sets CIRCUIT_LAB_REGISTRATION=open.
+ * Local loopback hosts default open when unset; public HTTPS hosts default closed.
+ * CIRCUIT_LAB_REGISTRATION=open|closed overrides defaults.
  */
-export function resolveRegistrationOpen({httpsOrigin, registrationEnv, accountsEnabled} = {}) {
+export function resolveRegistrationOpen({httpsOrigin, registrationEnv} = {}) {
   const env = (registrationEnv ?? process.env.CIRCUIT_LAB_REGISTRATION ?? '').trim().toLowerCase();
   if (env === 'closed') return false;
   if (env === 'open') return true;
-  if (accountsEnabled && isPublicHttpsDemo(httpsOrigin)) return true;
   return !isPublicHttpsDemo(httpsOrigin);
 }
 

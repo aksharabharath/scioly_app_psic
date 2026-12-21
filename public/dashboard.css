@@ -1,4 +1,35 @@
 /* The dashboard is a quiet field notebook beside the darker lesson workspace. */
+.dashboard-welcome {
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1.1rem, 3vw, 1.75rem);
+  border: 1px solid var(--dash-border);
+  border-radius: 1rem;
+  background: linear-gradient(120deg, #f7f4ff, #eef8f3);
+}
+
+.dashboard-welcome-eyebrow {
+  margin: 0;
+  color: var(--dash-green);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.dashboard-welcome-title {
+  margin: .35rem 0 .5rem;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  color: var(--dash-ink);
+}
+
+.dashboard-welcome-intro {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--dash-muted);
+  line-height: 1.5;
+}
+
 #dashboard {
   --dash-ink: #252440;
   --dash-muted: #64617a;

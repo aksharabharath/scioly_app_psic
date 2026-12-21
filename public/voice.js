@@ -42,6 +42,7 @@ function isMeaningfulSpeech(text) {
  * which should be done in response to a user gesture.
  */
 export function createVoice({
+  isBrowserRecognitionAllowed = () => false,
   onPartial = () => {},
   onAnswer = () => {},
   onState = () => {},
@@ -53,7 +54,10 @@ export function createVoice({
   const Recognition = host.SpeechRecognition || host.webkitSpeechRecognition;
   const synthesis = host.speechSynthesis;
   const Utterance = host.SpeechSynthesisUtterance || globalThis.SpeechSynthesisUtterance;
-  const supported = typeof Recognition === "function";
+  const nativeRecognition = typeof Recognition === "function";
+  function recognitionEnabled() {
+    return nativeRecognition && isBrowserRecognitionAllowed();
+  }
   const speechSupported = Boolean(synthesis && typeof Utterance === "function");
 
   let wantsListening = false;
@@ -346,7 +350,7 @@ export function createVoice({
   }
 
   function launchRecognition() {
-    if (!wantsListening || !supported || currentRecognition) return;
+    if (!wantsListening || !recognitionEnabled() || currentRecognition) return;
 
     let recognition;
     try {
@@ -425,10 +429,12 @@ export function createVoice({
   }
 
   function start() {
-    if (!supported) {
+    if (!recognitionEnabled()) {
       wantsListening = false;
       setState("off");
-      reportError(new Error("Speech recognition is unavailable in this browser. Use the text input instead."));
+      reportError(new Error(nativeRecognition
+        ? "Voice typing is turned off on this site. Please type your answer in the text box."
+        : "Speech recognition is unavailable in this browser. Use the text input instead."));
       return false;
     }
 
@@ -557,7 +563,9 @@ export function createVoice({
   host.addEventListener?.("pagehide", stopForPageHide, { once: true });
 
   return {
-    supported,
+    get supported() {
+      return recognitionEnabled();
+    },
     speechSupported,
     start,
     stop,

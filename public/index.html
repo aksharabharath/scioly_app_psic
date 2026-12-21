@@ -112,7 +112,7 @@
     </section>
   </template>
   <footer id="lab-footer" hidden>
-    <span id="ai-notice" hidden>Deepgram handles voice. Fireworks processes lesson answers.</span>
+    <span id="ai-notice" hidden>Provider settings load when you sign in.</span>
     <a href="https://www.soinc.org/events/2027-division-b-events" target="_blank" rel="noreferrer">Division B event resources ↗</a>
   </footer>
 </main>
@@ -154,7 +154,7 @@
       <li><strong>Text-only:</strong> type your explanation and press Send. Microphone, Deepgram transcription, and hosted voice are <strong>not</strong> used.</li>
       <li><strong>Meter readings</strong> are calculated by Pip’s physics code in your browser—they are not read from an external service.</li>
       <li><strong>Explanation checking</strong> uses Pip’s deterministic local grading rules unless optional <strong>Fireworks AI</strong> is configured on the server.</li>
-      <li>When Fireworks <strong>is</strong> enabled, text you submit for explanation checking and relevant lesson context may be sent to <strong>Fireworks/DeepSeek</strong> for interpretation.</li>
+      <li>When an operator has turned on external AI <strong>and</strong> configured Fireworks, text you submit for explanation checking and relevant lesson context may be sent to <strong>Fireworks/DeepSeek</strong>. By default this is <strong>off</strong> on production.</li>
       <li>This guest deployment does <strong>not</strong> use the SQLite account database.</li>
     </ul>
 
@@ -166,16 +166,18 @@
       <li>Store <strong>salted password hashes</strong> (not plain-text passwords).</li>
       <li>Store <strong>hashed session tokens</strong> in HTTP-only cookies.</li>
       <li>Store <strong>lesson completion and progress flags</strong> in the account database.</li>
-      <li>Use <strong>Fireworks/DeepSeek</strong> for tutoring, classification, or diagram coaching when an API key is set.</li>
-      <li>Send <strong>voice recordings</strong> to Deepgram for transcription when Deepgram is configured.</li>
-      <li>Send Pip’s <strong>generated reply text</strong> to Deepgram for speech synthesis when Deepgram is configured.</li>
-      <li>Use <strong>browser speech recognition</strong> as a fallback, which may process audio through your browser vendor’s service.</li>
+      <li>Use <strong>Fireworks/DeepSeek</strong> for tutoring, classification, or diagram coaching only when an operator has explicitly enabled external AI and configured an API key (default: <strong>off</strong> on production).</li>
+      <li>Send <strong>voice recordings</strong> to Deepgram for transcription only when an operator has explicitly enabled hosted voice and configured Deepgram (default: <strong>off</strong> on production).</li>
+      <li>Send Pip’s <strong>generated reply text</strong> to Deepgram for speech synthesis under the same hosted-voice setting.</li>
+      <li><strong>Browser speech recognition</strong> is <strong>off by default</strong> on production. If an operator enables it, your browser or device vendor (not Pip) may process audio under their settings.</li>
+      <li><strong>New account sign-up</strong> on public production sites is <strong>closed by default</strong> until an operator turns it on. You can still sign in if you already have an account.</li>
     </ul>
 
     <h3 id="privacy-providers-heading">C. External providers</h3>
     <ul>
-      <li><strong>Fireworks</strong> receives answers and relevant lesson context only when the provider is configured and that feature is used (guest explanation checking or full-server tutoring).</li>
-      <li><strong>Deepgram</strong> receives audio or generated speech text only for <strong>signed-in</strong> sessions when voice features are configured and used (not on the guest text-only demo).</li>
+      <li><strong>Fireworks</strong> receives answers and lesson context only when external AI is <strong>explicitly enabled</strong> by the operator and you use a feature that needs it.</li>
+      <li><strong>Deepgram</strong> receives audio or Pip’s speech text only when hosted voice is <strong>explicitly enabled</strong> and you use voice features while signed in (not on the guest text-only demo).</li>
+      <li>Pip does <strong>not</strong> control what providers keep or how they use data. Enabling these features does not mean Pip is COPPA compliant.</li>
       <li>External providers apply their own terms and privacy policies. Pip does not control whether they retain or further process submitted content.</li>
     </ul>
 
@@ -202,10 +204,10 @@
       <li>External AI and voice providers may process content you submit while those features are enabled.</li>
       <li>Signed-in users can <strong>delete their account</strong> from the account dialog; this removes associated sessions, progress rows, and lesson completion flags for that username.</li>
       <li>On local development, the SQLite database file lives on the machine running <code>server.mjs</code>. On Vercel production, account data lives in the configured Turso database region.</li>
-      <li>Acknowledgement of this notice is for <strong>this browser visit</strong> only (in memory—not stored as consent).</li>
+      <li>Privacy acknowledgement for signed-in users is remembered in this browser’s <strong>local storage</strong> per username, so you are not asked again on every lesson on this device. A different browser or cleared site data may ask you to acknowledge again. This is an <strong>acknowledgment</strong> only—not legal consent, parental consent, or a claim that Pip meets child-privacy laws.</li>
     </ul>
   </div>
-  <p class="privacy-ack-note">Choosing <strong>I understand — continue</strong> means you have read this notice for this browser visit. It is <strong>not</strong> legal consent, parental consent, or regulatory compliance.</p>
+  <p class="privacy-ack-note">Choosing <strong>I understand — continue</strong> means you have read this notice. It is <strong>not</strong> verifiable parental consent, legal consent, or a claim that Pip meets COPPA or other child-privacy laws.</p>
   <div class="actions privacy-actions">
     <button type="button" id="privacy-continue" class="primary">I understand — continue</button>
   </div>

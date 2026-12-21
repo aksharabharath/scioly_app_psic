@@ -3,52 +3,69 @@
 **Full document:** [PRIVACY_AND_SAFETY.md](../safety/PRIVACY_AND_SAFETY.md)
 **Guest deployment:** [VERCEL_GUEST_DEPLOY.md](../process/VERCEL_GUEST_DEPLOY.md)
 **Production accounts:** [VERCEL_PRODUCTION_ACCOUNTS.md](../process/VERCEL_PRODUCTION_ACCOUNTS.md)
+**Pass 2 safeguards:** [PASS2_CHILD_PRIVACY_SAFEGUARDS.md](../safety/PASS2_CHILD_PRIVACY_SAFEGUARDS.md)
+**Pass 3 validation:** [PASS3_FINAL_PRIVACY_VALIDATION.md](../safety/PASS3_FINAL_PRIVACY_VALIDATION.md)
+**Presidential SI Safety audit:** [SAFETY_SECURITY_AUDIT.md](../safety/SAFETY_SECURITY_AUDIT.md)
 
-Concise overview for judges; **not** legal advice and **not** a claim of COPPA, FERPA, or school compliance.
+Concise overview for judges; **not** legal advice and **not** a claim of COPPA, FERPA, or California compliance.
 
 ## What Pip is
 
-- **Practice tool** for Science Olympiad Division B preparation — not official scoring, not a replacement for coaches or guardians.
-- **AI and speech can be wrong**; learners should verify with adults and official materials.
+- **Practice tool** for Science Olympiad Division B — not official scoring, not a substitute for coaches or guardians.
+- **AI and speech can be wrong**; verify with adults and official materials.
 
-## Two deployment modes (match in-app Privacy & Safety)
+## What Pip stores (account database)
 
-| | **Guest demo path** | **Signed-in (Turso on Vercel or local SQLite)** |
-|--|------------------------|-------------------------------------------|
-| **Scope** | Series Circuits guest demo without account | Full 23-event catalog, accounts, voice (when configured) |
-| **Account DB / progress** | **No** on guest path | Yes (usernames, password hashes, sessions, progress; Turso in production) |
-| **Input** | **Text-only** | Text + optional microphone / Deepgram |
-| **Meter math** | Pip’s local physics code | Pip’s local physics code |
-| **Explanation check** | Local `grading.mjs`; optional Fireworks if keyed | Local rules + optional Fireworks coach/diagnose |
-| **Deepgram** | **Not used** | Optional STT/TTS when keyed |
+| Stored | Not stored |
+|--------|------------|
+| Username (normalized) | Student answer text |
+| Salted password hash | AI classifications |
+| Hashed session token | Transcripts |
+| Lesson completion IDs | Voice recordings |
+| Circuit progress flags | |
 
-Guest text **can** be sent to Fireworks when the server has `FIREWORKS_API_KEY`; guest mode does **not** mean zero external transmission.
+Privacy acknowledgement for signed-in users may be in browser **localStorage** per username — **not** parental consent.
 
-## Data flows (high level)
+## External providers (only when explicitly enabled by operator)
 
-```
-Guest (Vercel):  typed answer → /api/guest/diagnose → local grading (+ optional Fireworks)
-Full server:     mic (optional) → Deepgram; answers → diagnose/coach; SQLite ← accounts/progress only
-```
+| Provider | Feature | Enable flag |
+|----------|---------|-------------|
+| **Fireworks / DeepSeek** | Explanation check, coaching | `PIP_EXTERNAL_AI=enabled` + API key |
+| **Deepgram** | Hosted transcription & TTS | `PIP_HOSTED_VOICE=enabled` + API key |
+| **Browser / device vendor** | `SpeechRecognition` fallback | `PIP_BROWSER_SPEECH=enabled` |
 
-## Implemented protections (selected)
+**Defaults (Pass 2–3):** all three flags **off** unless set. API keys alone do **not** turn on processing.
 
-| Protection | Where |
-|------------|--------|
-| In-app **Privacy & Safety** (guest vs full server) | `public/index.html` `#privacy-dialog` |
-| **Guest Circuit Lab notice** (guest demo only) | `#test-drive-dialog` |
-| Microphone / session acknowledgement gate | `public/privacy-gate.mjs` (full server sessions) |
-| Origin / rate limits for public demo | `access.mjs`, `lib/origin.mjs` |
-| Password hashing, session tokens | `accounts.mjs` (full server only) |
+Pip does **not** control provider retention or training. Deleting an account removes Pip’s database rows; **not** provider-held data or backups.
 
-## What SQLite does not persist (full server)
+## Registration (child-facing production)
 
-Per current implementation: answer text, model predictions, transcripts, and voice recordings are **not** written to SQLite (external providers may still process them when enabled).
+- **New sign-ups:** closed on public HTTPS unless `CIRCUIT_LAB_REGISTRATION=open` (**operator must not leave `open` on unrestricted child-facing production without legal review**).
+- **Sign-in:** existing accounts still work.
 
-## Research and interviews
+## Guest vs signed-in
 
-- **Qualitative interview syntheses are not published** in `docs/evidence/` until explicit public-use permission is verified; see [interview_inventory.md](interview_inventory.md).
+| | **Guest Series Circuits** | **Signed-in** |
+|--|---------------------------|---------------|
+| Account | No | Yes (Turso on Vercel) |
+| Input | **Text only** | Text; voice only if flags enabled |
+| Explanation check | Local rules; Fireworks only if `PIP_EXTERNAL_AI=enabled` | Same + full lesson coach APIs |
+| Deepgram | Not used | Only if `PIP_HOSTED_VOICE=enabled` |
 
-## Research integrity (public metrics)
+## Account deletion
 
-Synthetic grading benchmarks in [accuracy_benchmark.md](accuracy_benchmark.md) do **not** represent real-classroom performance.
+Self-service **Delete account** in the account dialog removes user, sessions, and progress in a **database transaction**. Clear limitations on external providers apply.
+
+## Automated test coverage (repo)
+
+`node --test` includes registration gates, AI/voice gates, browser speech policy, guest circuit, catalog (23 events), privacy disclosure regression, auth lifecycle tests, and `security-hardening.test.mjs` (session expiry, logout, body limits, provider gate behavior, Vercel security headers).
+
+**Production Vercel env values and live browser E2E are not verified by tests alone** — operators must confirm dashboard settings after deploy.
+
+## Adult / legal review still required
+
+Verifiable parental consent, vendor agreements, whether the service is directed to children under 13, parent rights workflows, and state privacy laws — **not completed** in engineering passes.
+
+## Research
+
+Qualitative interview materials in `docs/research/` are **out of scope** for this evidence summary. Synthetic grading metrics in [accuracy_benchmark.md](accuracy_benchmark.md) are not real-classroom performance claims.

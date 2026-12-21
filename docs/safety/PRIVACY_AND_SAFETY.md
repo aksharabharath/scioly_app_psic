@@ -24,10 +24,10 @@ Public hosts (for example `pipscioly.vercel.app`) always expose the **guest** AP
 | Accounts | **Guest path** — no sign-in, registration, or saved progress while using the guest demo only |
 | Input | **Text-only** — no microphone, Deepgram transcription, or hosted TTS |
 | Meter readings | Computed locally by Pip’s circuit code in the browser |
-| Explanation checking | **Local** `grading.mjs` rules by default; optional **Fireworks/DeepSeek** when `FIREWORKS_API_KEY` is set on Vercel |
+| Explanation checking | **Local** `grading.mjs` rules by default; optional **Fireworks/DeepSeek** only when `PIP_EXTERNAL_AI=enabled` and `FIREWORKS_API_KEY` is set |
 | Deepgram | **Not used** on this deployment |
 
-Guest explanation text **may** be sent to Fireworks when that key is configured; it is **not** implied that guest text is never transmitted externally.
+Guest explanation text **may** be sent to Fireworks only when **both** `PIP_EXTERNAL_AI=enabled` and `FIREWORKS_API_KEY` are set; with default production flags, guest checking stays local.
 
 ### Signed-in accounts (Vercel production with Turso, or local `node server.mjs`)
 
@@ -75,7 +75,7 @@ Some tutoring text and short audio clips may remain **in browser tab memory** un
 
 ## Data transmitted to Fireworks AI
 
-When `FIREWORKS_API_KEY` is set, authenticated requests to `/api/diagnose` and `/api/coach` may send:
+When `PIP_EXTERNAL_AI=enabled` and `FIREWORKS_API_KEY` is set, authenticated requests to `/api/diagnose` and `/api/coach` may send:
 
 - Student answer text (length-limited on the server)
 - Lesson stage, circuit parameters, or exploration context
@@ -85,7 +85,7 @@ Fireworks hosts DeepSeek for classification, tutoring replies, and visual coachi
 
 ## Data transmitted to Deepgram
 
-When `DEEPGRAM_API_KEY` is set:
+When `PIP_HOSTED_VOICE=enabled` and `DEEPGRAM_API_KEY` is set:
 
 | Route | Payload |
 |-------|---------|
@@ -96,7 +96,9 @@ Transcripts and audio are returned to the browser through the server; the server
 
 ## Browser speech recognition
 
-If Deepgram transcription is unavailable, the app may use the browser’s `SpeechRecognition` API. That path can send audio to the browser vendor’s speech service according to the browser and OS settings. It is independent of Pip’s SQLite database.
+Browser `SpeechRecognition` is **off by default** (`PIP_BROWSER_SPEECH=enabled` required). When disabled, students type answers; Pip does not call the recognition API. When enabled, the browser or device vendor—not Pip—may process audio under their policies. This is independent of Pip’s account database.
+
+Signed-in privacy **acknowledgment** may be stored in browser **localStorage** per username on that device; it is **not** parental or legal consent. See section F of the in-app privacy dialog.
 
 ## Authentication and session security
 
@@ -114,7 +116,9 @@ A Quick Tunnel or similar public HTTPS URL can expose the app to anyone with the
 - Provider API usage (cost and data processing) from anonymous visitors
 - SQLite data on the demo host accumulating usernames and progress
 
-**Default (since Priority 1):** When `CIRCUIT_LAB_HTTPS_ORIGIN` is a public HTTPS proxy (not `*.ts.net`), **registration is closed** unless `CIRCUIT_LAB_REGISTRATION=open` is set intentionally.
+**Default (Pass 2):** When `CIRCUIT_LAB_HTTPS_ORIGIN` is a public HTTPS proxy (not `*.ts.net`), **registration is closed** unless `CIRCUIT_LAB_REGISTRATION=open` is set intentionally. Turso account storage alone does **not** open registration.
+
+**External AI and hosted voice (Pass 2):** Processing by Fireworks or Deepgram is **disabled by default** on all hosts. Operators must set `PIP_EXTERNAL_AI=enabled` and/or `PIP_HOSTED_VOICE=enabled` after review, in addition to API keys. See [PASS2_CHILD_PRIVACY_SAFEGUARDS.md](./PASS2_CHILD_PRIVACY_SAFEGUARDS.md).
 
 Existing accounts can still **sign in**. Lesson previews may still be visible depending on UI flow.
 
@@ -149,16 +153,18 @@ Configure **provider-side budgets, alerts, and keys with least privilege** for a
 
 | Gap | Notes |
 |-----|--------|
-| No self-service account deletion | Accounts persist in SQLite until manually removed |
+| No verifiable parental consent | Privacy acknowledgement ≠ VPC; see Pass 2 doc |
 | No centralized audit log of provider calls | Operational monitoring is host-dependent |
-| Acknowledgement is per browser tab session | Not stored in localStorage or the database |
+| Provider-held data after delete | Account delete does not purge Fireworks/Deepgram/Turso backups |
 | Local sample research docs | Interview guides are separate; participant notes belong in `docs/research/private/` (git-ignored) |
+
+Self-service **account deletion** is available in the account dialog. Signed-in privacy acknowledgement may be stored in browser **localStorage** per username.
 
 ## In-app disclosure
 
 - **Privacy & Safety** (`#privacy-dialog` in `public/index.html`) — compares guest vs full-server handling (sections A–F).
 - **Guest Circuit Lab notice** (`#test-drive-dialog`) — short acknowledgement before the guest demo only; unchanged copy, separate from the general privacy dialog.
-- On the full server, a first-use gate may appear before **Start session** (microphone) for that page visit. Acknowledgement is kept in memory only and is **not** legal or parental consent.
+- On the full server, a first-use gate may appear before lessons or **Start session** (microphone). For signed-in users, acknowledgement may be remembered in browser **localStorage** per username on that device; it is **not** legal or parental consent.
 
 ## Operational checklist — public demos
 
@@ -176,9 +182,11 @@ Configure **provider-side budgets, alerts, and keys with least privilege** for a
 | Variable | Effect on privacy / access |
 |----------|----------------------------|
 | `CIRCUIT_LAB_HTTPS_ORIGIN` | Enables public-demo mode detection; required for correct Secure cookies behind HTTPS |
-| `CIRCUIT_LAB_REGISTRATION` | `open` — allow signup; `closed` — block signup; unset — open locally, closed on public demo |
-| `FIREWORKS_API_KEY` | Enables cloud tutoring/classification |
-| `DEEPGRAM_API_KEY` | Enables hosted transcription and speech |
+| `CIRCUIT_LAB_REGISTRATION` | `open` — allow signup; `closed` — block signup; unset — open on loopback, **closed** on public HTTPS |
+| `PIP_EXTERNAL_AI` | Must be `enabled` to allow Fireworks processing (default off) |
+| `PIP_HOSTED_VOICE` | Must be `enabled` to allow Deepgram STT/TTS (default off) |
+| `FIREWORKS_API_KEY` | Fireworks key (gated by `PIP_EXTERNAL_AI`) |
+| `DEEPGRAM_API_KEY` | Deepgram key (gated by `PIP_HOSTED_VOICE`) |
 | `CIRCUIT_LAB_DB` | Path to SQLite file (protect this file) |
 
 ## Related files

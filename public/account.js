@@ -2,6 +2,8 @@ import {
   probeAccountApi,
   signedOutAccountForGuestOnlyHost,
 } from './host-capability.mjs';
+import { clearPrivacyAckedForUser } from './privacy-account.mjs';
+import { resetPrivacyAcknowledgement } from './privacy.js';
 
 export function setupAccount(onChange, {
   onTestDrive,
@@ -52,7 +54,9 @@ export function setupAccount(onChange, {
     if (!signedIn && pendingLessonDetail) {
       $('account-help').textContent = `Sign in to open ${pendingLessonDetail.event} · ${pendingLessonDetail.title}. Your progress saves after you start.`;
     } else {
-      $('account-help').textContent = registrationOpen ? 'Sign in to practice and save your progress.' : 'Use your existing account. Ask your coach if you need one.';
+      $('account-help').textContent = registrationOpen
+        ? 'Sign in to practice and save your progress.'
+        : 'Sign in with your existing account. New sign-ups are closed on this site — ask a parent, guardian, or coach for help.';
     }
     signout.hidden = !signedIn;
     if (deleteAccount) deleteAccount.hidden = !signedIn;
@@ -86,10 +90,14 @@ export function setupAccount(onChange, {
     render();
     let error;
     try {
+      const deletedUsername = path === '/delete' ? account.username : null;
       const result = await request(path, 'POST', body ?? {});
       form.reset();
       dialog.close();
-      if (version === revision) update(result);
+      if (version === revision) {
+        if (deletedUsername && !result.username) clearPrivacyAckedForUser(deletedUsername);
+        update(result);
+      }
     } catch (cause) {
       error = cause.message;
     } finally {
@@ -150,6 +158,7 @@ export function setupAccount(onChange, {
   form.addEventListener('submit', event => {
     event.preventDefault();
     void (async () => {
+      if (!creating) resetPrivacyAcknowledgement();
       if (creating && beforeRegister && !(await beforeRegister())) return;
       changeAccount(creating ? '/register' : '/login', {username:username.value.trim(), password:password.value});
     })();
@@ -182,6 +191,7 @@ export function setupAccount(onChange, {
     showAccount,
     showCreateAccount,
     isGuestOnlyHost: () => guestOnlyHost,
+    isRegistrationOpen: () => registrationOpen,
     retryBootstrap: runBootstrap,
     async saveProgress(progress) {
       if (!account.username || busy) return;

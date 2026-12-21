@@ -1,3 +1,5 @@
+import { deepgramProcessingAllowed, HOSTED_VOICE_UNAVAILABLE } from "./lib/privacy-features.mjs";
+
 const MAX_AUDIO_BYTES = 2 * 1024 * 1024;
 const AUDIO_FORMATS = new Map([
   ['audio/webm', 'webm'],
@@ -12,9 +14,14 @@ function reply(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
-export async function transcribe(request, response, apiKey) {
+export async function transcribe(request, response, apiKey, env = process.env) {
+  if (!deepgramProcessingAllowed(env)) {
+    request.resume?.();
+    reply(response, 503, { error: HOSTED_VOICE_UNAVAILABLE });
+    return;
+  }
   if (!apiKey) {
-    reply(response, 503, {error:'Hosted transcription is unavailable.'});
+    reply(response, 503, { error: HOSTED_VOICE_UNAVAILABLE });
     return;
   }
   const contentType = request.headers['content-type']?.split(';')[0].trim().toLowerCase();

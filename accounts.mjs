@@ -158,7 +158,12 @@ function accountPayload(username, progressRow, completedLessons = []) {
   };
 }
 
-export async function createAccounts({ databasePath, registrationOpen = true, env = process.env } = {}) {
+export async function createAccounts({
+  databasePath,
+  registrationOpen = true,
+  env = process.env,
+  sessionTtlMs = SESSION_TTL_MS,
+} = {}) {
   const db = databasePath === ":memory:" && !env.TURSO_DATABASE_URL
     ? await openAccountDatabase({ ...env, CIRCUIT_LAB_DB: ":memory:" })
     : await openAccountDatabase(env);
@@ -218,8 +223,8 @@ export async function createAccounts({ databasePath, registrationOpen = true, en
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const token = randomBytes(32).toString("base64url");
       try {
-        await insertSession.run(hashToken(token), userId, now + SESSION_TTL_MS);
-        response.setHeader("Set-Cookie", cookieHeader(request, token, SESSION_TTL_MS / 1_000));
+        await insertSession.run(hashToken(token), userId, now + sessionTtlMs);
+        response.setHeader("Set-Cookie", cookieHeader(request, token, Math.max(0, Math.floor(sessionTtlMs / 1_000))));
         return;
       } catch (error) {
         if (attempt === 1 || !String(error?.message).includes("UNIQUE constraint failed")) throw error;
@@ -255,7 +260,10 @@ export async function createAccounts({ databasePath, registrationOpen = true, en
       if (pathname === "/api/account/register") {
         if (!registrationOpen) {
           request.resume?.();
-          throw new AccountError(403, "Ask your coach for an account.");
+          throw new AccountError(
+            403,
+            "New accounts are not open on this site. Ask a parent, guardian, or coach for help signing in.",
+          );
         }
         const credentials = validateCredentials(await readJson(request));
         if (await findUserByName.get(credentials.username)) {
@@ -309,10 +317,12 @@ export async function createAccounts({ databasePath, registrationOpen = true, en
           if (request.headers.cookie) response.setHeader("Set-Cookie", cookieHeader(request, "", 0));
           throw new AccountError(401, "Please sign in to delete your account.");
         }
-        await deleteUserSessions.run(session.id);
-        await deleteUserLessons.run(session.id);
-        await deleteUserProgress.run(session.id);
-        await deleteUser.run(session.id);
+        await db.transaction(async () => {
+          await deleteUserSessions.run(session.id);
+          await deleteUserLessons.run(session.id);
+          await deleteUserProgress.run(session.id);
+          await deleteUser.run(session.id);
+        });
         response.setHeader("Set-Cookie", cookieHeader(request, "", 0));
         sendJson(response, 200, accountPayload(null, null));
         return true;
