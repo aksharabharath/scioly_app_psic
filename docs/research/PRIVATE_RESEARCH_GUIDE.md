@@ -2,29 +2,30 @@
 
 ## Purpose
 
-This project separates **public research protocols** (safe to share in the repository) from **private research records** (identifying or sensitive materials that must stay local). Follow this guide so participant privacy is protected and the public repo does not contain consent forms, contact information, or raw field notes tied to real people.
+Pip separates **public technical documentation** in this repository from **private research and competition materials** on your machine. Follow this guide so participant privacy is protected and the public Git remote does not contain consent forms, contact information, raw field notes, or submission-only narratives tied to real people.
 
-## Public materials (may live in the repository)
-
-These documents define *how* research is conducted. They contain no real participant data.
+## Where private materials live
 
 | Location | Contents |
 |----------|----------|
-| `docs/research/objective/` | Research question, target population, scope limits |
-| `docs/research/interviews/*_interview_guide.md` | Interview scripts and interviewer instructions |
-| `docs/research/interviews/*_notes_template.md` | Empty templates only (duplicated per interview, then filled privately) |
-| `docs/research/interviews/evidence/` | **De-identified retained interview records** (verbatim or labeled paraphrase)—see `evidence/README.md` |
-| `docs/research/PRIVATE_RESEARCH_GUIDE.md` | This file |
+| **`~/scioly-pip/PSIC_Private/`** | PSIC submission docs, interview records, findings, process reflections, evidence indexes (see `SOURCE_REPOSITORY_NOTE.md` in that folder) |
+| **`docs/research/private/`** (this repo, gitignored) | Per-machine sensitive notes, consent artifacts, ID lookup tables, scheduling contact details |
 
-Future **de-identified** summaries may be added under `docs/research/` only when:
+Do **not** commit paths listed in `.gitignore` under `docs/submission/`, `docs/research/objective/`, `docs/research/findings/`, `docs/research/interviews/`, or the private `docs/evidence/` and `docs/process/` files named in `.gitignore`.
 
-- No real names, direct quotes without permission, or identifiable combinations of details remain;
-- Findings are described as participant-reported themes, not as universal facts; and
-- The research team has reviewed the summary for re-identification risk.
+## Public materials (may live in this repository)
 
-## Private materials (must **not** be committed)
+| Location | Contents |
+|----------|----------|
+| `docs/safety/` | Privacy, deployment verification, security audits for operators |
+| `docs/validation/` | Synthetic grading benchmark methodology and independent evaluation |
+| `docs/evidence/accuracy_*.md`, `testing_summary.md`, `research_to_features.md`, `safety_and_privacy_summary.md` | Technical evidence summaries (no participant data) |
+| `docs/process/VERCEL_*.md`, `TESTING_AND_ITERATION.md` | Runbooks and test iteration notes |
+| This file | Policy for contributors |
 
-Store everything below in **`docs/research/private/`** on each researcher’s machine. This directory is listed in `.gitignore` and must not be pushed to a public remote.
+## Private materials (must not be committed)
+
+Store everything below in **`PSIC_Private/`** or **`docs/research/private/`**:
 
 | Type of record | Examples |
 |----------------|----------|
@@ -32,18 +33,20 @@ Store everything below in **`docs/research/private/`** on each researcher’s ma
 | Consent and permission | Parent/guardian forms, school approval emails, signed acknowledgments |
 | Scheduling and contact | Personal emails, phone numbers, addresses used only to arrange interviews |
 | Identifiers | Real names linked to anonymous IDs, roster lists, team photos with captions |
-| Recordings | Audio or video files (only if ever collected under a separate approved plan) |
+| Recordings | Audio or video files |
 | Raw exports | Spreadsheets mapping pseudonyms to real identities |
+| Interview transcripts / verbatim quotes | De-identified records used for competition submission |
+| Judge-facing narratives, demo scripts, rubric audits | PSIC submission package |
 
 ### Anonymous participant IDs
 
-Use labels such as `S-001`, `S-002` (students) and `C-001` (coaches) in private notes. Keep any **ID lookup table** (pseudonym → real name) in `docs/research/private/` only, or in school-controlled storage if your organization requires it.
+Use labels such as `S-001`, `S-002` (students) and `C-001` (coaches) in private notes. Keep any **ID lookup table** only under `docs/research/private/` or school-controlled storage.
 
-## Git and repository hygiene
+## Git hygiene
 
-1. Before `git add`, check that you are not staging paths under `docs/research/private/`.
-2. Never place consent forms or identifying information in `docs/research/objective/`, `docs/research/interviews/`, or application code folders.
-3. If sensitive data was committed by mistake, remove it from history per your team’s security process and rotate any exposed contact information as needed.
+1. Before `git add`, confirm you are not staging gitignored research or submission paths.
+2. Never place consent forms or identifying information in application code or public `docs/`.
+3. If sensitive data was committed in the past, it may still exist in Git history even after removal from the working tree. Do not rely on delete-only cleanup for secrets already pushed.
 
 ## Interviews involving minors
 
@@ -54,24 +57,12 @@ Use labels such as `S-001`, `S-002` (students) and `C-001` (coaches) in private 
 
 ## Quotations in public write-ups
 
-- **Paraphrase** by default in shared documents.
-- Use **short verbatim quotations** in public materials only when wording was captured accurately at the time of the interview **and** permission for that use is documented in private records.
-
-## Sample size reminders
-
-Suggested targets (e.g., 8–12 students, 3–5 coaches) are **informal planning figures**, not official Presidential Super Intelligence Challenge requirements.
-
-## Related documents
-
-- [Research question](objective/research_question.md)
-- [Target population](objective/target_population.md)
-- [Student interview guide](interviews/student_interview_guide.md)
-- [Coach interview guide](interviews/coach_interview_guide.md)
-- [Student notes template](interviews/student_notes_template.md)
-- [Coach notes template](interviews/coach_notes_template.md)
+- **Paraphrase** by default in shared technical documentation.
+- Use **verbatim quotations** in competition materials only when captured accurately and permission is documented in private records.
 
 ## Revision history
 
 | Date | Change |
 |------|--------|
 | 2026-12-17 | Initial private research guide created |
+| 2026-12-21 | Point private PSIC materials to `~/scioly-pip/PSIC_Private/`; align with repository cleanup |

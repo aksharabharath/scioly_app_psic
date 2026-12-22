@@ -113,7 +113,7 @@ Playwright tests are **not** part of `npm test` so CI/local runs stay fast witho
 | `api/` | Vercel serverless entry points |
 | `tests/` | `node --test` suites; `tests/browser/` Playwright E2E |
 | `scripts/` | Standalone grading benchmarks (`npm run benchmark`) |
-| `docs/` | Research, evidence, safety, submission, validation |
+| `docs/` | Safety, validation, public technical evidence (`docs/evidence/*.md`), deployment runbooks |
 
 Key frontend files: `public/app.js`, `public/diagram.js`, `public/character.js`, `public/voice.js`.
 
@@ -137,16 +137,15 @@ Keep the Tailnet instance private and never publish it using Funnel. Each full s
 
 To restrict even the preview to named visitors, use a managed hostname with [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/).
 
-## PSIC research and evidence
-
-For the 2027 Presidential Super Intelligence Challenge (Standard Track):
+## Documentation and limitations
 
 | Topic | Document |
 |-------|----------|
-| Research question | [docs/research/objective/research_question.md](docs/research/objective/research_question.md) |
-| Why the problem matters (evidence chains) | [docs/research/objective/OBJECTIVE_AND_EVIDENCE.md](docs/research/objective/OBJECTIVE_AND_EVIDENCE.md) |
-| Interview records and findings | [docs/evidence/interview_record_index.md](docs/evidence/interview_record_index.md) |
+| Privacy and data flows | [docs/safety/PRIVACY_AND_SAFETY.md](docs/safety/PRIVACY_AND_SAFETY.md) |
 | Synthetic grading benchmarks | [docs/evidence/accuracy_benchmark.md](docs/evidence/accuracy_benchmark.md) |
-| Submission documentation audit | [docs/submission/FINAL_DOCUMENTATION_AND_RUBRIC_AUDIT.md](docs/submission/FINAL_DOCUMENTATION_AND_RUBRIC_AUDIT.md) |
+| Benchmark methodology | [docs/validation/GRADING_BENCHMARK.md](docs/validation/GRADING_BENCHMARK.md) |
+| Independent synthetic evaluation | [docs/validation/independent_evaluation/](docs/validation/independent_evaluation/) |
+| Automated test summary | [docs/evidence/testing_summary.md](docs/evidence/testing_summary.md) |
+| Private research policy | [docs/research/PRIVATE_RESEARCH_GUIDE.md](docs/research/PRIVATE_RESEARCH_GUIDE.md) |
 
-Qualitative work in this repository is based on **two** retained interviews (one coach paraphrase, one student post-use on 2026-12-14). It does **not** establish measured learning gains or representative Division B behavior.
+**Limits:** Circuit Lab explanation checking is validated with **developer-written synthetic** answer suites and automated tests—not on real student responses in production. Lesson completion flags record that a practice path was finished; they do **not** measure mastery, competition readiness, or learning gains. Optional external AI and voice require explicit operator configuration (`lib/privacy-features.mjs`, `.env.example`).

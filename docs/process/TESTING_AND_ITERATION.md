@@ -138,8 +138,8 @@ This is **orthogonal** to Circuit Lab misconception labels in `grading.mjs`.
 | Type | Status in repository |
 |------|----------------------|
 | Automated synthetic grading | Documented above |
-| PSIC interview records | `docs/research/interviews/evidence/` — **2 retained**; analysis in `docs/research/findings/` (see [interview_record_index.md](../evidence/interview_record_index.md)) |
-| Manual edge-case / off-topic behavior (live AI) | Discussed in [LEARNING_REFLECTION.md](LEARNING_REFLECTION.md); **not** benchmarked in git |
+| Qualitative interview records | **Not in this repository** — held locally under `~/scioly-pip/PSIC_Private/` per [PRIVATE_RESEARCH_GUIDE.md](../research/PRIVATE_RESEARCH_GUIDE.md) |
+| Manual edge-case / off-topic behavior (live AI) | Discussed in private process notes; **not** benchmarked in git |
 | Classroom or team user study | **Not conducted** — no study data in repository |
 | Coach review of Pip lessons | **Not documented** as a formal review session in repository |
 
