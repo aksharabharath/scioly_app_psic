@@ -1,0 +1,22 @@
+%% Fig 1 — Same answer, different reasoning (compact LR)
+flowchart LR
+  SHARED["Same selected answer"]
+  subgraph S1["Student A"]
+    direction TB
+    A1["Selects: same MC answer"]
+    A2["Thinks: current gets used up after R1"]
+  end
+  subgraph S2["Student B"]
+    direction TB
+    B1["Selects: same MC answer"]
+    B2["Thinks: guessing / unsure"]
+  end
+  SHARED --> A1
+  SHARED --> B1
+  A1 --> A2
+  B1 --> B2
+  A2 --> F1["Feedback: address 'uses up' misconception"]
+  B2 --> F2["Feedback: probe / clarify / scaffold"]
+  style SHARED fill:#e2e8f0,stroke:#64748b
+  style F1 fill:#ccfbf1,stroke:#0d9488
+  style F2 fill:#ccfbf1,stroke:#0d9488

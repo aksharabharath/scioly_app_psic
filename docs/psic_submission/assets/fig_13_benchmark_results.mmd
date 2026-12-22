@@ -1,0 +1,25 @@
+%% Fig 13 — Benchmark results (label honestly)
+flowchart TB
+  subgraph Dev["Development suite — 44 synthetic cases"]
+    D1["Used during rule authoring"]
+    D2["Result: 44/44 synthetic"]
+  end
+  subgraph Diag["Diagnostic suite — 16 synthetic cases"]
+    G1["Regression tests after changes"]
+    G2["Result: 16/16 synthetic"]
+  end
+  subgraph Rev["Reviewer-labeled synthetic set — 30 examples"]
+    I1["Grader snapshot 01bd627: 10/30 (locked labels)"]
+    I2["Re-score of same 30 examples after iteration: 27/30"]
+    I3["Re-score — not independent holdout"]
+  end
+  subgraph W2["Wave 2 — 35 candidates"]
+    P1["Pending independent labeling"]
+    P2["No accuracy reported"]
+  end
+  subgraph Auto["npm test"]
+    T1["170 automated tests @ 1937c8e"]
+    T2["Excludes Playwright E2E"]
+  end
+  style I3 fill:#fecaca,stroke:#dc2626
+  style I2 fill:#fef3c7,stroke:#d97706

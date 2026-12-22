@@ -1,0 +1,11 @@
+%% Fig 10 — Classifier flow (LR compact; logic in classifyLocally / grading.mjs)
+flowchart LR
+  IN["Normalized\ntext"] --> OK{Empty or\nexplore?}
+  OK -->|yes| U1["unclear"]
+  OK -->|no| HIT["Stage-specific\npattern + negation"]
+  HIT --> N{Match\ncount}
+  N -->|"0 or 2+"| U2["unclear"]
+  N -->|"1"| OUT["Label"]
+  style U1 fill:#f1f5f9
+  style U2 fill:#f1f5f9
+  style OUT fill:#ccfbf1,stroke:#0d9488

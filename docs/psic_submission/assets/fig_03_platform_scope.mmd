@@ -1,0 +1,13 @@
+%% Fig 3 — Platform scope
+flowchart TB
+  CAT["Division B catalog\n23 event-aligned lessons"]
+  GUEST["Guest mode"]
+  BROWSE["Browse all event cards"]
+  PLAY["Interactive: Series Circuits only"]
+  ACCT["Signed-in account\nbroader lesson access + persistence"]
+  CAT --> GUEST
+  GUEST --> BROWSE
+  GUEST --> PLAY
+  CAT --> ACCT
+  style PLAY fill:#ccfbf1,stroke:#0d9488
+  style BROWSE fill:#f1f5f9,stroke:#64748b

@@ -1,0 +1,17 @@
+%% Fig 9 — System architecture (compact LR layout for Page 3.1 side-by-side print)
+flowchart LR
+  subgraph DEV["Browser"]
+    UI["app.js"]
+    DIA["diagram.js\ncalculateCurrent"]
+  end
+  subgraph VER["Vercel guest API"]
+    G["diagnose.mjs"]
+    H["guest-handlers"]
+    R["grading.mjs\nclassifyLocally"]
+    G --> H --> R
+  end
+  UI -->|"solid: POST JSON"| G
+  R -->|"solid: labels + metadata"| UI
+  DIA -.->|"in-browser meters"| UI
+  OPT["Optional: AI / voice\n(env + flags)"] -.-> H
+  DB["Signed-in: Turso\naccounts"] -.-> UI
