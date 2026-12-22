@@ -1,7 +1,7 @@
 # Circuit Lab physics accuracy review (automated)
 
 **Validation date:** 2026-12-21
-**Git HEAD inspected:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (`origin/main` tip at remediation)
+**Git HEAD inspected:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (historical repository HEAD for the **2026-12-21** validation run documented here—not the current `origin/main` tip)
 **Scope:** Ideal DC series circuit math and meter display path in Pip’s interactive Circuit Lab (`lessonId: series` / guest circuit).
 
 This document records **automated verification** against stated invariants. It does **not** constitute an independent expert physics review.

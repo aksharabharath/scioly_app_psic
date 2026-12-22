@@ -1,7 +1,8 @@
 # Claims and evidence — Presidential SI Challenge (Standard Track)
 
-**Last updated (git committer date):** 2026-12-21 (Pacific)
-**Submission / evidence commit:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (`origin/main` tip at remediation)
+**Last updated:** 2026-12-22 (Pacific) — publication-status corrections (Batch A.1).
+**Public documentation commit (`origin/main`):** `007115b6682a6803d541f396b5d8be6653e8d80e`
+**Evidence reproducibility commit (tests/benchmarks cited below):** `1937c8e338ecad011c16cdd7098082c4a9d2b429`
 **Purpose:** Trace PSIC-ready claims to verifiable evidence. **Not** a submission draft, video script, or legal opinion.
 
 ### Documentation date policy
@@ -39,7 +40,7 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 | E-BENCH-04 | BENCH | `docs/validation/independent_evaluation/` (Wave 1, N001–N030) | Labels locked 2026-12-20 | **First pass:** 10/30 @ `01bd627`/`57606f8`; 100% abstention | Post-tuning “90%” as independent |
 | E-BENCH-05 | BENCH | [classifier_evaluation.md](validation/classifier_evaluation.md); `results/classifier_eval_wave1_2026-12-22.json` | Re-score @ `1937c8e` (also recorded @ `21c90f8`–`d8fc928` in earlier audits) | **27/30** frozen labels; 0 FP on expected-`unclear` | Untouched independence |
 | E-BENCH-06 | BENCH | `docs/evidence/validation/independent_eval_wave2_candidates.csv` | 2026-12-21 | **35** pending candidates (I2-001–I2-035) | Any accuracy metric |
-| E-PROD-01 | PROD | `GET https://pipscioly.vercel.app/api/guest/config` | 2026-12-21 | `aiAvailable: false`; guest voice flags false | Deploy SHA; write-up: ``docs/evidence/validation/production_spotcheck_2026-12-21.md`` (untracked until publish—**not** resolvable on public GitHub @ `1937c8e`) |
+| E-PROD-01 | PROD | `GET https://pipscioly.vercel.app/api/guest/config` | 2026-12-21 | `aiAvailable: false`; guest voice flags false | Deploy SHA; write-up: [production_spotcheck_2026-12-21.md](validation/production_spotcheck_2026-12-21.md) (published `007115b`) |
 | E-PROD-02 | PROD | `POST …/api/guest/diagnose` + live guest UI | 2026-12-21 | `source: "local"`; **0.20 A** meters after uses-current explanation | All future deploys; spotcheck not full QA |
 | E-PROD-03 | PROD | `GET …/api/account` | 2026-12-21 | Combined host: accounts API present; `registrationOpen: false` | Guest-only deployment model |
 | E-DOC-01 | DOC | [privacy_safety_audit.md](validation/privacy_safety_audit.md) | HEAD `d8fc928` at audit | Guest data path summary | COPPA/FERPA |
@@ -48,10 +49,10 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 | E-DOC-04 | DOC | [research_to_features.md](research_to_features.md) | HEAD | Engineering traceability; disclaims learning gains | Interview publication |
 | E-LIT-01 | LIT | README / `package.json` → OpenStax Physics Ch. 19.2 | — | Series circuit **reference** for meter math | Pip efficacy |
 | E-LIT-02 | LIT | SOINC 2027 Division B events URL in `tests/catalog-lessons.test.mjs` | HEAD | Catalog aligned to **23** official events | 25 separate event slots |
-| E-INT-01 | INT | [qualitative_feedback_summary.md](../research/findings/qualitative_feedback_summary.md) | 2026-12-21 doc update | De-identified themes; **1 coach (2026-12-07) + 1 student (2026-12-14)** | Transcripts; representative sampling |
+| E-INT-01 | INT | Team-held de-identified qualitative summary (**not** in public repository) | Team-held | Small qualitative sample (n=2) informed design themes only | Transcripts; public access; representative sampling |
 | E-INT-02 | INT | `interview_inventory.md` (**gitignored**) | Team-held | Inventory + permission notes (**not** in public clone) | Public GitHub clone |
 | E-INT-03 | DOC | PSIC submission assembly (workspace) | 2026-12-21 | Public assembly uses **student themes only**; verbatim quotes **withheld** until permission scope confirmed (GitHub / ORISE / video) | Do not claim permission until confirmed |
-| E-TEST-01a | TEST | [testing_summary.md](testing_summary.md) | 2026-12-21 @ `1937c8e` | **170/170** `npm test` (this working tree) | Committed `1937c8e` file on GitHub still said **155** until publish |
+| E-TEST-01a | TEST | [testing_summary.md](testing_summary.md) | Published `007115b`; verified @ `1937c8e` | **170/170** `npm test` on `origin/main` | Playwright E2E separate |
 
 ---
 
@@ -59,12 +60,13 @@ Repository **documentation dates** use the **git committer timestamp** (Pacific)
 
 | Work | HEAD / commit cited in report |
 |------|-------------------------------|
-| This claims audit (submission) | `1937c8e` |
+| Public evidence docs on `origin/main` | `007115b` |
+| Test/benchmark reproducibility (cited SHAs) | `1937c8e` |
 | Physics validation report | `0fbf9a72adec13b9a88ffc46cce92bc471d2428d` |
 | Classifier evaluation evidence | `1937c8e` @ `classifier_eval_wave1_2026-12-22.json`; earlier audit SHAs `21c90f8` / `d8fc928` |
 | Privacy audit | `d8fc928613f9a7ee1e364284e8d16f48671aa4e3` |
 | Classifier baseline / first independent pass | `01bd627`, `57606f8` |
-| `testing_summary.md` test count | **170** @ `1937c8e` (2026-12-21) |
+| `testing_summary.md` test count | **170** on `origin/main` @ `007115b` (repro @ `1937c8e`) |
 
 Re-run benchmarks at submission SHA before citing exact metrics in PSIC PDF.
 
@@ -76,7 +78,7 @@ Re-run benchmarks at submission SHA before citing exact metrics in PSIC PDF.
 
 | ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
 |----|----------------|----------|------|--------|-------------|---------------------|
-| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-01 coach paraphrase + student retrospective | INT | **Supported with qualification** | n=2; not measured rate | “Qualitative interviews (n=2) suggested some students skip revisiting reasoning.” |
+| A1 | Students may answer correctly or move on without fixing misconceptions | E-INT-01 (team-held qualitative themes) | INT | **Supported with qualification** | n=2; not measured rate; summary **not** public | “A small qualitative sample (n=2) suggested some learners skip revisiting reasoning.” |
 | A2 | Pip elicits free-text explanations before revealing meters (predict stage) | E-SRC-03 `stage === 'predict'`; guest flow | SRC | **Supported** | Series guest path only | “In the Series Circuits guest demo, students predict before compare-stage meters appear.” |
 | A3 | Pip targets conceptual patterns, not only MC correctness | E-SRC-01, E-SRC-03 | SRC | **Supported with qualification** | Circuit Lab explanation labels only | “Pip classifies explanation **patterns** for the Circuit Lab local ruleset—not all 23 catalog lessons.” |
 
@@ -125,8 +127,8 @@ Re-run benchmarks at submission SHA before citing exact metrics in PSIC PDF.
 
 | ID | Proposed claim | Evidence | Type | Status | Limitations | Recommended wording |
 |----|----------------|----------|------|--------|-------------|---------------------|
-| F1 | Student said feedback matched their reasoning | E-INT-01; qualitative summary themes | INT | **Supported with qualification** | n=1 theme; **verbatim quotes removed from public assembly** pending permission | Use themes in `qualitative_feedback_summary.md`; quotes only after confirmation (see archived assembly). |
-| F2 | Coach wants misconception-aware tools | E-INT-01 paraphrase (2026-12-07) | INT | **Supported with qualification** | n=1 paraphrase | “One coach interview (paraphrase) informed requirements.” |
+| F1 | Student said feedback matched their reasoning | E-INT-01 (team-held themes) | INT | **Supported with qualification** | n=1 theme; no public verbatim quotes | “One student retrospective theme (team-held record) suggested misconception-specific feedback felt relevant—not learning outcomes.” |
+| F2 | Coach wants misconception-aware tools | E-INT-01 (team-held coach paraphrase) | INT | **Supported with qualification** | n=1 paraphrase; summary **not** public | “One coach interview paraphrase (team-held) informed requirements.” |
 | F3 | Representative sample or learning gain | — | — | **Unsupported** | — | Do not claim. |
 
 ### G. Privacy and safety
@@ -182,7 +184,7 @@ Use these sections in the long-form write-up with links to evidence files:
 3. **Physics** — Full report: [physics_accuracy_review.md](validation/physics_accuracy_review.md) @ `0fbf9a7`; tests `tests/circuit-physics.test.mjs`.
 4. **Classifier methodology** — [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md), [classifier_evaluation_protocol.md](validation/classifier_evaluation_protocol.md), [classifier_evaluation.md](validation/classifier_evaluation.md); contamination note (wave-1 → `grading-reviewed-regression-cases.mjs`).
 5. **Privacy** — [privacy_safety_audit.md](validation/privacy_safety_audit.md), [privacy_claims_matrix.md](validation/privacy_claims_matrix.md).
-6. **Interviews** — [qualitative_feedback_summary.md](../research/findings/qualitative_feedback_summary.md) (public git); inventory/permission detail **team-held** (`interview_inventory.md` gitignored).
+6. **Interviews** — De-identified qualitative themes are **team-held** and **not** published in this repository; permission and inventory detail remain **team-held** (`interview_inventory.md` gitignored).
 7. **Future evaluation** — Complete wave-2 labeling; pre/post study; fresh independent set.
 
 ---
@@ -210,10 +212,10 @@ Use these sections in the long-form write-up with links to evidence files:
 | Location | Issue | Authoritative source |
 |----------|-------|---------------------|
 | Historical pass_1 / pass_3 | **157** tests @ `0fbf9a7` | **Historical snapshot** — use **170** @ `1937c8e` for submission |
-| `docs/safety/DEPLOYMENT_MISMATCH_INVESTIGATION.md` | Prod `a74170e` | **Historical** — use ``docs/evidence/validation/production_spotcheck_2026-12-21.md`` when published |
+| `docs/safety/DEPLOYMENT_MISMATCH_INVESTIGATION.md` | Prod `a74170e` | **Historical** — current guest config: [production_spotcheck_2026-12-21.md](validation/production_spotcheck_2026-12-21.md) |
 | `physics_accuracy_review.md` | 165 tests in report | Suite grew to **170** |
-| Committed `1937c8e` `testing_summary.md` on GitHub | **155** tests | **Working tree:** **170** @ `1937c8e` — publish doc fix |
-| `README.md` @ committed `1937c8e` | “25 lessons” wording | **Working tree README** — 23 + 2 interactives |
+| `testing_summary.md` @ git `1937c8e` only (**historical**) | **155** tests | Superseded on `origin/main` @ **`007115b`** (**170** tests) |
+| `README.md` @ git `1937c8e` only (**historical**) | “25 lessons” wording | Superseded on `origin/main` @ **`007115b`** (23 + 2 interactives) |
 | `README.md` / `VERCEL_GUEST_DEPLOY.md` | Guest-only deployment vs prod `api/account` 200 | [privacy_safety_audit.md](validation/privacy_safety_audit.md) combined host |
 | `index.html` privacy §A | “guest deployment does not use … database” | Guest **path** only on combined host |
 
@@ -226,8 +228,6 @@ Use these sections in the long-form write-up with links to evidence files:
 3. **Publish or attach** de-identified interview inventory to tracked repo if PSIC cites quotes (E-INT-02).
 4. **Re-run** `npm test`, benchmarks, and `run_classifier_independent_eval.mjs` at submission git SHA; update counts in PDF.
 5. **Playwright** guest E2E on recorded video commit (`npm run test:circuit-lab-ui`) — MANUAL evidence for UI.
-6. **Sync README** lesson/test counts with catalog tests.
-
 ---
 
 ## Related evidence documents (do not duplicate full content)
@@ -249,8 +249,7 @@ Use these sections in the long-form write-up with links to evidence files:
 
 ## Verification performed for this document
 
-- `npm test` @ `1937c8e`: **170 pass** (2026-12-21 remediation).
-- [qualitative_feedback_summary.md](../research/findings/qualitative_feedback_summary.md) trackable via `.gitignore` exception; `interview_inventory.md` remains gitignored.
-- ``docs/evidence/validation/production_spotcheck_2026-12-21.md`` exists in workspace (optional **P** file per publication manifest; untracked until commit).
-- No secrets, raw interviews, or consent forms added.
-- **Only new file:** `docs/evidence/claims_and_evidence.md`.
+- `npm test` @ `1937c8e`: **170 pass** (reproducibility reference; not a student-outcome claim).
+- Public evidence publication: Batch A commit **`007115b`** on `origin/main` (includes [production_spotcheck_2026-12-21.md](validation/production_spotcheck_2026-12-21.md) and **170**-test [testing_summary.md](testing_summary.md)).
+- Qualitative themes: **team-held**; de-identified summary **not** in public repository; `interview_inventory.md` remains gitignored.
+- No secrets, raw interviews, or consent forms in public docs.

@@ -1,9 +1,9 @@
 # Testing summary — automated and deployment verification
 
-**Document status:** Working-tree update **2026-12-21 (Pacific)** — not yet committed to `origin/main`.
-**Verified test run:** `npm test` @ commit `1937c8e338ecad011c16cdd7098082c4a9d2b429` on **2026-12-21**.
+**Document status:** Published on `origin/main` @ **`007115b6682a6803d541f396b5d8be6653e8d80e`** (2026-12-22 publication correction).
+**Verified test run:** `npm test` @ commit `1937c8e338ecad011c16cdd7098082c4a9d2b429` on **2026-12-21** (reproducibility reference for the **170** automated tests below).
 
-> **Historical note:** The version of this file **at git commit `1937c8e` on GitHub** reported **155** tests (2026-12-20). The **current** suite size is **170** (`node --test tests/` per `package.json`). Do not treat the committed `1937c8e` file text as the current count until this update is published.
+> **Historical note:** The version of this file **at git commit `1937c8e` only** reported **155** tests (2026-12-20). The **current** public document reports **170** (`node --test tests/` per `package.json`). **170** counts **automated engineering tests**, not student learning outcomes.
 
 This summarizes **software testing evidenced in the repo**. It does **not** claim classroom validation, representative usability proof, or learning gains.
 
@@ -37,7 +37,7 @@ No Fireworks or Deepgram API keys are required for the Node test and benchmark c
 | `guest-vercel.test.mjs` | Guest API handlers |
 | Other `*.test.mjs` | Guest flows, session privacy, exploration, access policy |
 
-### Current verified suite (2026-12-21 @ `1937c8e`)
+### Current verified suite (170 on `origin/main`; repro @ `1937c8e`, 2026-12-21)
 
 | Field | Value |
 |-------|--------|
@@ -61,7 +61,7 @@ No Fireworks or Deepgram API keys are required for the Node test and benchmark c
 
 Details: [accuracy_benchmark.md](accuracy_benchmark.md) and [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md).
 
-**Labeling:** Benchmark answers are **developer-written synthetic text** or **synthetic reviewer scenarios**, not real student submissions.
+**Labeling:** Benchmark answers are **developer-written synthetic text** or **synthetic reviewer scenarios**, not real student submissions. **`npm run benchmark`** (**44/44**) and **`npm run benchmark:holdout`** (**16/16**) score the classifier on those **synthetic** suites only—not real student work.
 
 ## Playwright (browser)
 

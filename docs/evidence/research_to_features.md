@@ -43,7 +43,7 @@ Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accur
 
 ## Qualitative research (n = 2)
 
-De-identified themes: [qualitative_feedback_summary.md](../research/findings/qualitative_feedback_summary.md) (public git). Participant inventory: team-held / gitignored (`interview_inventory.md`).
+De-identified qualitative themes are documented in a **team-held internal summary** that is **not** published in this repository. Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`). Educator paraphrase and student usability themes informed design only—they are **not** classroom validation or learning-outcome evidence.
 
 ## Accuracy work
 

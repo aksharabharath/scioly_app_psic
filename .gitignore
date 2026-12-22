@@ -15,7 +15,6 @@ docs/research/private/
 docs/submission/
 docs/research/objective/
 docs/research/findings/*
-!docs/research/findings/qualitative_feedback_summary.md
 docs/research/interviews/
 docs/research/source_matrix.md
 docs/research/PIP_PRODUCT_CAPABILITY_AUDIT.md
