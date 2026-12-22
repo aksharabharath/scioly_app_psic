@@ -474,9 +474,9 @@ function resetHelp() {
 
 function helpButtons() {
   const actions = $('help-actions');
-  actions.hidden = !active;
+  actions.hidden = !active || testDriveMode;
   actions.replaceChildren();
-  if (!active) return;
+  if (!active || testDriveMode) return;
   if (offering) {
     actions.append(button('Yes, show me', beginTutorial, {primary:true}), button('Keep trying', returnToQuestion));
   } else if (steps) {
@@ -638,7 +638,12 @@ function openLessonShell(id, {allowReopen = false} = {}) {
   started = false;
   lessonId = id;
   $('dashboard').hidden = true;
+  setHomeShellInert(true);
   $('lab').hidden = $('lab-footer').hidden = false;
+  if (testDriveMode) {
+    $('session').textContent = 'End guest demo';
+    $('session').disabled = true;
+  }
   stage = id === switchesId ? 'open' : 'predict';
   presentation = undefined;
   practicePhase = 'first';
@@ -682,16 +687,56 @@ function setMainHeadlineVisible(visible) {
   if (intro) intro.hidden = !visible;
 }
 
+/** Keep catalog/home out of the accessibility tree while the lab is showing (focus stays in #lab). */
+function setHomeShellInert(inert) {
+  const dash = $('dashboard');
+  if (dash) {
+    if (inert) {
+      dash.setAttribute('aria-hidden', 'true');
+      dash.inert = true;
+    } else {
+      dash.removeAttribute('aria-hidden');
+      dash.inert = false;
+    }
+  }
+  for (const el of [document.querySelector('main > h1'), $('page-intro')]) {
+    if (!el) continue;
+    if (inert) {
+      el.setAttribute('aria-hidden', 'true');
+      el.inert = true;
+    } else if (!el.hidden) {
+      el.removeAttribute('aria-hidden');
+      el.inert = false;
+    }
+  }
+}
+
 function setPublicShellMode(publicHome) {
   const accountOpen = $('account-open');
   if (accountOpen) accountOpen.hidden = publicHome || guestOnlyHost;
 }
 
+let guestOnlyLessonGateTarget = null;
+
 function showGuestOnlyLessonGate(lesson) {
   const dialog = $('guest-only-lesson-dialog');
   const body = $('guest-only-lesson-body');
+  const title = $('guest-only-lesson-title');
+  const signInBtn = $('guest-only-lesson-sign-in');
+  const guestBtn = $('guest-only-lesson-guest');
   if (!dialog || !body) return;
-  body.textContent = `${lesson.event} · ${lesson.title} needs the full Pip server with accounts. This preview supports the Series Circuits guest demo only.`;
+  guestOnlyLessonGateTarget = lesson;
+  if (guestOnlyHost) {
+    if (title) title.textContent = 'Sign-in not available here';
+    body.textContent = `${lesson.event} · ${lesson.title} needs the full Pip server with accounts. This preview supports the Series Circuits guest demo only.`;
+    if (signInBtn) signInBtn.hidden = true;
+    if (guestBtn) guestBtn.hidden = false;
+  } else {
+    if (title) title.textContent = 'Guest demo: Series Circuits only';
+    body.textContent = `${lesson.event} · ${lesson.title} is not available without signing in. Sign in to practice on this server, or try the Series Circuits guest demo.`;
+    if (signInBtn) signInBtn.hidden = false;
+    if (guestBtn) guestBtn.hidden = false;
+  }
   dialog.showModal();
 }
 
@@ -707,9 +752,8 @@ function signedOutHomeHandlers() {
       if (!guestOnlyHost) account.showCreateAccount();
     },
     onPrivacy: () => { void showPrivacyDialog({gate: false}); },
-    onSignInLesson: (lesson, illustration) => {
-      if (guestOnlyHost) showGuestOnlyLessonGate(lesson);
-      else account.showAccount(lesson, illustration);
+    onSignInLesson: (lesson) => {
+      showGuestOnlyLessonGate(lesson);
     },
   };
 }
@@ -805,6 +849,7 @@ function clearGuestLabChrome() {
   paintStatus('idle');
   $('lab').hidden = $('lab-footer').hidden = true;
   $('lab')?.classList.remove('guest-text-only');
+  setHomeShellInert(false);
 }
 
 function teardownGuestDemoUi() {
@@ -848,6 +893,7 @@ function endGuestDemoFromHistory() {
   resetTestDriveAcknowledgement({clearTabAck: true});
   setGuestNoticeAckedInTab(false);
   teardownGuestDemoUi();
+  setHomeShellInert(false);
   $('dashboard').hidden = false;
   setMainHeadlineVisible(false);
   setPublicShellMode(true);
@@ -861,6 +907,7 @@ function endGuestDemo() {
   teardownGuestDemoUi();
   setGuestHash(false);
   hideExploration();
+  setHomeShellInert(false);
   $('dashboard').hidden = false;
   setMainHeadlineVisible(false);
   setPublicShellMode(true);
@@ -1049,8 +1096,8 @@ function draw() {
   const link = $('lesson-resource');
   link.hidden = false;
   link.href = lesson?.url || 'https://www.soinc.org/circuit-lab-b';
-  $('session').disabled = requestingMic;
-  $('session').textContent = testDriveMode && active ? 'End guest demo'
+  $('session').disabled = requestingMic || (testDriveMode && !active);
+  $('session').textContent = testDriveMode ? 'End guest demo'
     : active ? 'End session' : started ? 'Start over' : 'Start session';
   answer.disabled = !active;
   $('send').disabled = !active || Boolean(turn) || status === 'thinking';
@@ -1097,15 +1144,17 @@ function draw() {
     if (!started && savedProgress?.seriesApplied && !savedProgress.switchApplied) {
       controls.append(button('Resume with switches', () => startSession(true), {primary:true}));
     }
-    controls.append(button(showingDescription ? 'Hide description' : 'Describe diagram', () => {
-      showingDescription = !showingDescription;
-      $('description').hidden = !showingDescription;
-      const control = controls.lastElementChild;
-      control.textContent = showingDescription ? 'Hide description' : 'Describe diagram';
-      control.setAttribute('aria-expanded', showingDescription);
-    }));
-    controls.lastElementChild.setAttribute('aria-expanded', showingDescription);
-    controls.lastElementChild.setAttribute('aria-controls', 'description');
+    if (!testDriveMode) {
+      controls.append(button(showingDescription ? 'Hide description' : 'Describe diagram', () => {
+        showingDescription = !showingDescription;
+        $('description').hidden = !showingDescription;
+        const control = controls.lastElementChild;
+        control.textContent = showingDescription ? 'Hide description' : 'Describe diagram';
+        control.setAttribute('aria-expanded', showingDescription);
+      }));
+      controls.lastElementChild.setAttribute('aria-expanded', showingDescription);
+      controls.lastElementChild.setAttribute('aria-controls', 'description');
+    }
   }
   updateGuestCircuitHint();
   updateCircuitReading();
@@ -1521,6 +1570,7 @@ function showDashboard() {
   voice.stop();
   interrupt();
   $('lab').hidden = $('lab-footer').hidden = true;
+  setHomeShellInert(false);
   $('dashboard').hidden = false;
   if (signedInUser) {
     setMainHeadlineVisible(true);
@@ -1538,7 +1588,7 @@ $('all-lessons').addEventListener('click', () => {
   (previous || $('dashboard').querySelector('button'))?.focus();
 });
 $('session').addEventListener('click', () => {
-  if (testDriveMode && active) return endGuestDemo();
+  if (testDriveMode) return active ? endGuestDemo() : undefined;
   return active ? endSession() : startSession();
 });
 $('mic').addEventListener('click', () => {
@@ -1599,8 +1649,19 @@ window.addEventListener('pagehide', () => {
   voice.stop();
   interrupt();
 });
-$('guest-only-lesson-close')?.addEventListener('click', () => $('guest-only-lesson-dialog')?.close());
+$('guest-only-lesson-close')?.addEventListener('click', () => {
+  guestOnlyLessonGateTarget = null;
+  $('guest-only-lesson-dialog')?.close();
+});
+$('guest-only-lesson-sign-in')?.addEventListener('click', () => {
+  const lesson = guestOnlyLessonGateTarget;
+  guestOnlyLessonGateTarget = null;
+  $('guest-only-lesson-dialog')?.close();
+  if (lesson) account.showAccount(lesson);
+  else account.showAccount();
+});
 $('guest-only-lesson-guest')?.addEventListener('click', () => {
+  guestOnlyLessonGateTarget = null;
   $('guest-only-lesson-dialog')?.close();
   void beginGuestCircuitDemo();
 });

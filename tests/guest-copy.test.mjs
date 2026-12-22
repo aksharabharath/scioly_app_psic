@@ -5,6 +5,7 @@ import {
   hostNoticeText,
   guestBannerText,
   guestReadyStatusLabel,
+  landingNoteText,
 } from '../public/guest-copy.mjs';
 
 test('guest-only copy avoids account and voice promises', () => {
@@ -22,4 +23,13 @@ test('local public copy still mentions sign-in and progress', () => {
 
 test('guest ready status is typing-oriented', () => {
   assert.match(guestReadyStatusLabel(), /type your explanation/i);
+});
+
+test('landing note uses student-friendly optional-AI disclosure', () => {
+  for (const guestOnly of [false, true]) {
+    const note = landingNoteText(guestOnly);
+    assert.match(note, /built-in rules/i);
+    assert.match(note, /optional AI/i);
+    assert.doesNotMatch(note, /when the server is configured/i);
+  }
 });

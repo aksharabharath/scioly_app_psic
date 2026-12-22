@@ -13,10 +13,12 @@ export function hostNoticeText(guestOnlyHost = false) {
 }
 
 export function landingNoteText(guestOnlyHost = false) {
+  const aiNote =
+    'A site host can turn on optional AI for wording; by default Pip uses built-in rules to check explanations.';
   if (guestOnlyHost) {
-    return 'Guest demo: Series Circuits only. Type your explanations. Meter readings are calculated by Pip\u2019s code; interpretation may use optional AI when the server is configured.';
+    return `Guest demo: Series Circuits only. Type your explanations. Meters use Pip\u2019s code. ${aiNote}`;
   }
-  return 'Guest demo: Series Circuits only. Nothing is saved to your account. Meter readings are calculated by Pip\u2019s code; explanation checking may use optional AI when the server is configured.';
+  return `Guest demo: Series Circuits only. Nothing is saved to your account. Meters use Pip\u2019s code. ${aiNote}`;
 }
 
 export function publicCatalogIntro(guestOnlyHost = false) {

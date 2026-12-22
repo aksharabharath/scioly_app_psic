@@ -106,7 +106,7 @@
         </div>
         <p class="landing-privacy"><button type="button" data-action="privacy">Privacy &amp; Safety</button></p>
         <p class="landing-host-notice" hidden></p>
-        <p class="landing-note">Guest demo: Series Circuits only. Nothing is saved to your account. Meter readings are calculated by Pip’s code; explanation checking may use optional AI when the server is configured.</p>
+        <p class="landing-note">Guest demo: Series Circuits only. Nothing is saved to your account. Meters use Pip’s code. A site host can turn on optional AI for wording; by default Pip uses built-in rules to check explanations.</p>
       </div>
       <div class="pip-portrait" aria-hidden="true"><img src="/pip-character.png" alt=""></div>
     </section>
@@ -240,6 +240,7 @@
     <p id="guest-only-lesson-body"></p>
   </div>
   <div class="actions privacy-actions">
+    <button type="button" id="guest-only-lesson-sign-in" class="primary" hidden>Sign in to practice</button>
     <button type="button" id="guest-only-lesson-guest" class="primary">Try Circuit Lab (guest)</button>
   </div>
 </dialog>
