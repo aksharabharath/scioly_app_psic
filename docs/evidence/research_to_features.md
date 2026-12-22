@@ -1,7 +1,9 @@
 # Research-to-product traceability
 
-**Last updated (git committer date):** 2026-12-21 (Pacific)
-**Repository commit cited for tests:** `1937c8e338ecad011c16cdd7098082c4a9d2b429`
+**Last updated:** 2026-12-22 (Pacific) — publication metadata aligned to current `origin/main` tip.
+**Current `origin/main` tip:** `1e7a035547f1609c56bf6e4443d5135bd94f83c1` (`Add PSIC submission Mermaid source diagrams`)
+**Batch A.1 documentation clarification:** `75fa8e1922a43a25fad3e2b0dfdc145a97e27325`
+**Repository commit cited for tests and benchmarks:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (reproducibility baseline—not the current GitHub tip)
 
 Connects **literature-informed design**, **documented grading benchmarks**, and **implemented** Circuit Lab behavior. Does **not** claim classroom learning gains or real-student classifier accuracy.
 
@@ -41,9 +43,9 @@ Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accur
 | Hold out reviewed synthetic set for coverage measurement | [Independent evaluation](../validation/independent_evaluation/) | **Documented** — 10/30 first pass; 27/30 re-score |
 | Abstain when evidence conflicts | `unclear` policy; zero FP on expected-`unclear` in synthetic suites | **Verified in benchmarks** |
 
-## Qualitative research (n = 2)
+## Qualitative research (n = 2: one coach + one student)
 
-De-identified qualitative themes are documented in a **team-held internal summary** that is **not** published in this repository. Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`). Educator paraphrase and student usability themes informed design only—they are **not** classroom validation or learning-outcome evidence.
+De-identified qualitative themes are documented in a **team-held internal summary** that is **not** published in this repository. Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`). **One coach** interview paraphrase (**2026-12-07**) and **one student** retrospective (**2026-12-14**) informed design only—they are **not** a formal usability study, classroom validation, or learning-outcome evidence. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—a **separate** task from the interview; **not** a second educator interview or additional qualitative participant.
 
 ## Accuracy work
 

@@ -1,6 +1,6 @@
 # Testing summary — automated and deployment verification
 
-**Document status:** Published on `origin/main` @ **`007115b6682a6803d541f396b5d8be6653e8d80e`** (2026-12-22 publication correction).
+**Document status:** Published on `origin/main` — first reconciled in Batch A (**`007115b`**, 2026-12-22); clarified in Batch A.1 (**`75fa8e1922a43a25fad3e2b0dfdc145a97e27325`**); current repository tip **`1e7a035547f1609c56bf6e4443d5135bd94f83c1`**.
 **Verified test run:** `npm test` @ commit `1937c8e338ecad011c16cdd7098082c4a9d2b429` on **2026-12-21** (reproducibility reference for the **170** automated tests below).
 
 > **Historical note:** The version of this file **at git commit `1937c8e` only** reported **155** tests (2026-12-20). The **current** public document reports **170** (`node --test tests/` per `package.json`). **170** counts **automated engineering tests**, not student learning outcomes.

@@ -5,6 +5,8 @@
 **Verifier:** Documentation pass (HTTP + in-browser guest flow).
 **Scope:** Limited spotcheck of the **public guest Series Circuits** path—not full production QA, security audit, accessibility review, or learning evaluation.
 
+**Repository publication:** This file is **tracked** on public `origin/main` since Batch A commit **`007115b`** (2026-12-22 committer date); Batch A.1 clarification **`75fa8e1`**. Current public documentation tip **`1e7a035`**—**not** evidence of production deploy SHA; spotcheck observations below unchanged from **2026-12-21**.
+
 ## A. Verification metadata
 
 | Field | Value |

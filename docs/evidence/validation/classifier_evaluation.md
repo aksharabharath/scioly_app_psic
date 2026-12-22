@@ -1,7 +1,7 @@
 # Circuit Lab classifier — independent evaluation evidence
 
 **Validation date:** 2026-12-21
-**Git HEAD inspected:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (remediation reconciliation)
+**Git HEAD inspected:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (historical evaluation HEAD for the **2026-12-21** run documented here—not the current `origin/main` tip **`1e7a035547f1609c56bf6e4443d5135bd94f83c1`** as of 2026-12-22)
 **Classifier:** `grading.mjs` (`classifyLocally`)
 
 Automated scoring against reviewer labels. **Not** real-student validation; **not** an independent physics review.
@@ -26,11 +26,11 @@ Two-reviewer adjudication was **not** recorded in the repository for wave 1; unc
 
 **Wave 1 (first scoring 2026-12-20):** Cases were held sealed before labeling; initial grader commits (`01bd627`, `57606f8`) scored **10/30** with **100% abstention** — see `docs/validation/independent_evaluation/evaluation_results.md`.
 
-**After that pass:** `grading-reviewed-regression-cases.mjs` added patterns aligned with wave-1 miss wording (e.g. N004, N011). Re-scoring the **same** 30 labels at current HEAD is **audit / regression against frozen gold**, not a fresh independent generalization study.
+**After that pass:** `grading-reviewed-regression-cases.mjs` added patterns aligned with wave-1 miss wording (e.g. N004, N011). Re-scoring the **same** 30 labels at reproducibility commit `1937c8e` is **audit / regression against frozen gold**, not a fresh independent generalization study.
 
 **Wave 2:** Authored 2026-12-21 for a future untouched evaluation once independently labeled.
 
-## Wave-1 results at current HEAD (2026-12-21)
+## Wave-1 results at reproducibility commit `1937c8e` (2026-12-21)
 
 **Command:**
 
