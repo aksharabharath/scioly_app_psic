@@ -1,31 +1,52 @@
-# Research-to-product traceability (public engineering evidence)
+# Research-to-product traceability
 
-Connects **documented grading and benchmark work** to Pip’s Circuit Lab local classifier. This file does **not** publish qualitative interview findings.
+**Last updated (git committer date):** 2026-12-21 (Pacific)
+**Repository commit cited for tests:** `1937c8e338ecad011c16cdd7098082c4a9d2b429`
 
-**Does not** claim classroom learning gains or real-student grading accuracy.
+Connects **literature-informed design**, **documented grading benchmarks**, and **implemented** Circuit Lab behavior. Does **not** claim classroom learning gains or real-student classifier accuracy.
+
+Published papers in [literature_review.md](../research/literature_review.md) informed **design rationale** only; they do not validate Pip.
+
+## Literature → implementation traceability
+
+| Research concept | Research basis | Pip implementation | Evidence / limitation |
+|------------------|----------------|--------------------|------------------------|
+| **Self-explanation** | Chi et al. (1994) | `predict` stage requires free-text reasoning before compare-stage meters (`public/app.js`; guest Series flow) | Design rationale; **no** measured learning gains |
+| **Formative assessment** | Black & Wiliam (1998) | Targeted feedback after `POST /api/guest/diagnose`; compare stage with meters | Guest Series demo; not MC grading for all 23 lessons |
+| **Science misconceptions** | Pacaci et al. (2024); Zhang et al. (2026) | `classifyLocally` pattern families in `grading.mjs`; branching `say()` strings | Regex/keyword rules, not semantic understanding; synthetic suites |
+| **Interactive investigation** | Black & Wiliam / Chi (compare to evidence) | `compare` stage + `calculateCurrent` (`public/diagram.js`) | Ideal series model; guest **Series** on production |
+| **Uncertainty / abstention** | Shin et al. (2026) (parallel theme) | `unclear` when cues conflict (`grading.mjs`) | Deterministic abstention; synthetic benchmarks |
+| **Iterative refinement** | Engineering practice | Wave-1 **10/30** first pass → rule changes → **27/30** re-score on **same** 30 synthetic examples; 44/44 and 16/16 **synthetic** suites | Re-score is **not** independent generalization |
+
+## Classifier evaluation (single consistent description)
+
+| Item | Description |
+|------|-------------|
+| Wave 1 texts | **30 developer-authored synthetic** student-style explanations (`N001`–`N030`) |
+| Labels | **Human reviewer** locked labels **before** initial scoring (`reviewer_labels_final_2026-12-20.csv`) |
+| Reviewer | Same Science Olympiad **coach** who participated in the qualitative interview (**2026-12-07**); labeling is a **separate task** from the interview paraphrase and does **not** use real student submissions |
+| Initial result | **10/30** at grader snapshot `01bd627` (100% abstention on first pass) |
+| Later result | **27/30** on the **same 30** examples after documented rule changes (re-score, **not** a new holdout) |
+| Dev / diagnostic | **44/44** and **16/16** **synthetic developer-written** automated suites |
+| Wave 2 | **35** candidates; **zero** labels; **no** accuracy |
+
+Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accuracy_benchmark.md](accuracy_benchmark.md).
 
 ## Implemented — local Circuit Lab grading (`grading.mjs`)
 
 | Engineering goal | Evidence | Status |
 |------------------|----------|--------|
-| Recognize common misconception labels conservatively | Development 44-case + diagnostic 16-case suites | **Regression-tested** — see [accuracy_benchmark.md](accuracy_benchmark.md) |
-| Reduce over-abstention on new informal phrasing | Iteration 2 patterns + `grading-reviewed-regression-cases.mjs` | **Regression-tested** |
-| Hold out a reviewed synthetic set for honest coverage measurement | [Independent evaluation](../validation/independent_evaluation/) | **Documented** — initial 10/30 independent; 27/30 post–iteration-2 **diagnostic** re-score |
-| Abstain when evidence conflicts or is incomplete | `unclear` policy; zero FP on expected-`unclear` in synthetic suites | **Verified in benchmarks** |
+| Recognize common misconception labels conservatively | Development 44-case + diagnostic 16-case suites | **Regression-tested** |
+| Reduce over-abstention on informal phrasing | Iteration-2 patterns + `grading-reviewed-regression-cases.mjs` | **Regression-tested** |
+| Hold out reviewed synthetic set for coverage measurement | [Independent evaluation](../validation/independent_evaluation/) | **Documented** — 10/30 first pass; 27/30 re-score |
+| Abstain when evidence conflicts | `unclear` policy; zero FP on expected-`unclear` in synthetic suites | **Verified in benchmarks** |
 
-## Proposed / partial (not validated by public metrics)
+## Qualitative research (n = 2)
 
-| Direction | Notes |
-|-----------|--------|
-| Broader events beyond Circuit Lab | Out of scope for current benchmarks |
-| Cloud coach (`/api/coach`) alignment with local labels | Not benchmarked in `docs/evidence/` |
-| UX copy informed by private qualitative work | Themes **not** published here |
+De-identified themes: [qualitative_feedback_summary.md](../research/findings/qualitative_feedback_summary.md) (public git). Participant inventory: team-held / gitignored (`interview_inventory.md`).
 
-## Qualitative research linkage
+## Accuracy work
 
-Thematic interview synthesis (two retained interviews) is in [educator_interview_findings.md](../research/findings/educator_interview_findings.md). Rows tying themes to product behavior are **not** added here until public-use permission is verified; see [interview_inventory.md](interview_inventory.md).
-
-## Accuracy work (primary public artifact)
-
-Classifier methodology: [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md).  
-Progress narrative: [accuracy_progress.md](accuracy_progress.md).
+- [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md)
+- [accuracy_progress.md](accuracy_progress.md)
+- [claims_and_evidence.md](claims_and_evidence.md)

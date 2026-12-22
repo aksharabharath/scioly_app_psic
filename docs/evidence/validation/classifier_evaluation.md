@@ -1,7 +1,7 @@
 # Circuit Lab classifier — independent evaluation evidence
 
-**Validation date:** 2026-12-21  
-**Git HEAD inspected:** `21c90f8cde63beae86b7521c4f3563fe5fee13ce` (branch `main`)  
+**Validation date:** 2026-12-21
+**Git HEAD inspected:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (remediation reconciliation)
 **Classifier:** `grading.mjs` (`classifyLocally`)
 
 Automated scoring against reviewer labels. **Not** real-student validation; **not** an independent physics review.
@@ -17,7 +17,7 @@ Automated scoring against reviewer labels. **Not** real-student validation; **no
 
 | Dataset | Cases | Status |
 |---------|------:|--------|
-| Wave 1 (`N001`–`N030`) | 30 | **Completed** — reviewer labels in repo (`reviewer_labels_final_2026-12-20.csv`); de-identified reviewer, single review pass per README |
+| Wave 1 (`N001`–`N030`) | 30 | **Completed** — **30 developer-authored synthetic** explanations; human reviewer (interviewed coach, **2026-12-07**) locked labels (`reviewer_labels_final_2026-12-20.csv`); single review pass per README |
 | Wave 2 (`I2-001`–`I2-035`) | 35 | **`PENDING_INDEPENDENT_LABELING`** — candidate text only; **no accuracy reported** |
 
 Two-reviewer adjudication was **not** recorded in the repository for wave 1; uncertainty notes appear in the CSV for nine cases.
@@ -42,7 +42,7 @@ node docs/evidence/validation/run_classifier_independent_eval.mjs --dataset wave
 
 | Metric | Value |
 |--------|------:|
-| Exact-label accuracy | **27 / 30 (90.0%)** |
+| Exact-label accuracy | **27 / 30 (90.0%)** — **re-score** on same 30 labels after regression work (**not** independent generalization) |
 | Abstention rate | **43.3%** |
 | Coverage (non-`unclear` predictions) | **56.7%** |
 | Selective accuracy (when not `unclear`) | **100%** (17/17) |

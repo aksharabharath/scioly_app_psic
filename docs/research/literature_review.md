@@ -1,7 +1,7 @@
 # Literature review — research foundation for Pip
 
-**Document date:** 2026-12-21  
-**Repository:** `aksharabharath/scioly_app_psic` (Presidential SI Challenge, Standard Track)  
+**Last updated (git committer date):** 2026-12-14 (Pacific), commit `1937c8e338ecad011c16cdd7098082c4a9d2b429`
+**Repository:** `aksharabharath/scioly_app_psic` (Presidential SI Challenge, Standard Track)
 **Audience:** Project research documentation (not a competition submission draft).
 
 This review summarizes **published educational and assessment research** that relates to Pip’s design goals. It does **not** claim that these studies validate Pip, that Pip improves learning, or that Pip has been evaluated with a representative student sample.
@@ -33,24 +33,24 @@ Pip is a Division B practice environment that asks learners to **explain their r
 
 **Purpose:** Test whether **prompting** self-explanation while reading expository text improves integration of declarative knowledge, extending earlier work on self-explanation with worked examples.
 
-**Methodology:**  
-- **Prompted group:** 14 eighth-grade volunteers read a circulatory-system passage line-by-line and were asked to self-explain.  
-- **Control (unprompted):** 10 eighth-grade volunteers read the same passage **twice** without explanation prompts.  
-- Pre/post tests; protocol analysis for mental models.  
+**Methodology:**
+- **Prompted group:** 14 eighth-grade volunteers read a circulatory-system passage line-by-line and were asked to self-explain.
+- **Control (unprompted):** 10 eighth-grade volunteers read the same passage **twice** without explanation prompts.
+- Pre/post tests; protocol analysis for mental models.
 - Small, volunteer sample from one school; not a large RCT.
 
-**Main findings (as reported):**  
-- Both groups improved pretest to posttest.  
-- Prompted group showed **greater gain** (reported as **32%** vs. **22%** improvement in the paper’s aggregate comparison; ANOVA interaction *F*(1, 22) = 5.1, *p* < .05).  
-- Larger prompted gains on harder inference items (e.g., **22.6%** vs. **12.5%** on Categories 3–4, *t*(22) = 2.64, *p* < .01, per paper).  
+**Main findings (as reported):**
+- Both groups improved pretest to posttest.
+- Prompted group showed **greater gain** (reported as **32%** vs. **22%** improvement in the paper’s aggregate comparison; ANOVA interaction *F*(1, 22) = 5.1, *p* < .05).
+- Larger prompted gains on harder inference items (e.g., **22.6%** vs. **12.5%** on Categories 3–4, *t*(22) = 2.64, *p* < .01, per paper).
 - High explainers were more likely to hold correct mental models than many unprompted/low explainer peers.
 
 **Relevance to Pip:** Motivates **requiring free-text predictions/explanations** before full meter feedback in the Series lab (`predict` stage in `public/app.js`). Pip adopts the *prompt* to explain, not the specific circulatory passage or tutoring method.
 
-**Limitations / does not establish:**  
-- Single domain (circulatory-system expository text), not circuits or digital tutors.  
-- Small volunteer sample from one school context.  
-- Included a **delayed posttest** (approximately one week later)—not same-session-only testing—but that delay does **not** establish generalization to circuit concepts, AI tutors, or Science Olympiad settings.  
+**Limitations / does not establish:**
+- Single domain (circulatory-system expository text), not circuits or digital tutors.
+- Small volunteer sample from one school context.
+- Included a **delayed posttest** (approximately one week later)—not same-session-only testing—but that delay does **not** establish generalization to circuit concepts, AI tutors, or Science Olympiad settings.
 - Does **not** prove Pip’s explanations improve learning.
 
 ---
@@ -65,16 +65,16 @@ Pip is a Division B practice environment that asks learners to **explain their r
 
 **Methodology:** **Narrative review** of classroom studies and theoretical analysis of feedback (not a single new experiment with one fixed *n*).
 
-**Main findings (as reported in abstract):**  
-- Reviews evidence that innovations strengthening **frequent feedback** about learning can yield **substantial learning gains**.  
-- Discusses student role in self-assessment, teacher strategies, and systemic approaches (e.g., mastery learning).  
+**Main findings (as reported in abstract):**
+- Reviews evidence that innovations strengthening **frequent feedback** about learning can yield **substantial learning gains**.
+- Discusses student role in self-assessment, teacher strategies, and systemic approaches (e.g., mastery learning).
 - Develops theoretical framing for improving formative practice.
 
 **Relevance to Pip:** Supports embedding **ongoing explanation checks** and **stage-specific feedback** grounded in how the **public guest Series Circuits** lab actually works: learners submit **free-text explanations**, receive **explanation checks** and **targeted feedback**, manipulate the circuit, and read **meter/compare** evidence—not multiple-choice letter grading in that loop. On the guest path, stages are **`predict` → `compare` → optional `transfer` → recap** (`public/app.js`; guest scope in §4). **Signed-in** users can open the separate **`switches`** interactive lesson, which adds **`open` / `switch`** stages with different prompts; that flow is **not** part of the public guest Series demo. Circuit manipulation after feedback aligns with “use assessment information to adjust instruction/exploration,” at a prototype level.
 
-**Limitations / does not establish:**  
-- Does not specify effect sizes in the abstract alone; primary studies inside the review vary by design.  
-- Does not address automated classifiers or online guest deployments.  
+**Limitations / does not establish:**
+- Does not specify effect sizes in the abstract alone; primary studies inside the review vary by design.
+- Does not address automated classifiers or online guest deployments.
 - Does **not** validate Pip as a formative assessment instrument.
 
 ---
@@ -89,18 +89,18 @@ Pip is a Division B practice environment that asks learners to **explain their r
 
 **Methodology:** Random-effects meta-analysis of **218** primary studies (**18,051** students); robust Bayesian sensitivity analysis; meta-regression for moderators.
 
-**Main findings (as reported in abstract):**  
-- Overall Hedges’ **g = 1.10** (95% CI [1.01, 1.19], *k* = 218, *p* < .001).  
-- Bayesian-adjusted **g ≈ 0.93** (95% CI [0.68, 1.07]).  
-- Similar large effects reported for cognitive conflict (**g = 1.10**), cognitive bridging (**g = 1.06**), and ontological shift (**g = 0.88**) subgroups.  
+**Main findings (as reported in abstract):**
+- Overall Hedges’ **g = 1.10** (95% CI [1.01, 1.19], *k* = 218, *p* < .001).
+- Bayesian-adjusted **g ≈ 0.93** (95% CI [0.68, 1.07]).
+- Similar large effects reported for cognitive conflict (**g = 1.10**), cognitive bridging (**g = 1.06**), and ontological shift (**g = 0.88**) subgroups.
 - **Wide prediction interval** [0.19, 2.38] indicates high heterogeneity; moderators explain part but not all variance.
 
 **Relevance to Pip:** Series-circuit instruction often targets misconceptions such as **“current is used up.”** Pip encodes families of consumption and proximity beliefs (`USES_CURRENT_PATTERNS`, `NEAR_BATTERY_PATTERNS` in `grading.mjs`) and responds with compare-stage measurements intended to create **cognitive conflict** with incorrect predictions. Pip does **not** implement full conceptual-change curricula from the meta-analysis.
 
-**Limitations / does not establish:**  
-- Aggregates many interventions unlike Pip’s narrow rule-based tutor.  
-- **Abstract:** wide **prediction interval** and high heterogeneity (see Main findings).  
-- **Full paper:** authors discuss **publication bias**, **language/region scope** of included studies, and related inclusion limits in detail—not fully repeated in the abstract alone.  
+**Limitations / does not establish:**
+- Aggregates many interventions unlike Pip’s narrow rule-based tutor.
+- **Abstract:** wide **prediction interval** and high heterogeneity (see Main findings).
+- **Full paper:** authors discuss **publication bias**, **language/region scope** of included studies, and related inclusion limits in detail—not fully repeated in the abstract alone.
 - Does **not** show that Pip’s feedback produces *g* = 1.10 or any specific effect size.
 
 ---
@@ -113,21 +113,21 @@ Pip is a Division B practice environment that asks learners to **explain their r
 
 **Purpose:** Benchmark whether **LLMs** can reason about **misconception-linked distractors** and empirical **student response distributions**, beyond item correctness.
 
-**Methodology / data (as reported):**  
-- **761** K–12 science items; **1,474** expert-annotated distractors; response data from **>150,000** students.  
-- Eight LLMs on misconception matching, misconception generation, and response-distribution prediction.  
+**Methodology / data (as reported):**
+- **761** K–12 science items; **1,474** expert-annotated distractors; response data from **>150,000** students.
+- Eight LLMs on misconception matching, misconception generation, and response-distribution prediction.
 - Comparisons to retrieval / similarity baselines.
 
-**Main findings (as reported in abstract):**  
-- Text-similarity baselines competitive in **two- and three-candidate** matching; clearer LLM gains mainly with **four** candidates (e.g., GPT-4o and Llama-3.3-70B vs. TF-IDF/MiniLM).  
-- Misconception generation Hit@1 roughly **38.5–39.6%** for strong models; retrieval baselines recover many targets without an LLM.  
+**Main findings (as reported in abstract):**
+- Text-similarity baselines competitive in **two- and three-candidate** matching; clearer LLM gains mainly with **four** candidates (e.g., GPT-4o and Llama-3.3-70B vs. TF-IDF/MiniLM).
+- Misconception generation Hit@1 roughly **38.5–39.6%** for strong models; retrieval baselines recover many targets without an LLM.
 - Response-distribution prediction remains difficult (**no model exceeds F1 = 0.21** for grade-band differences, per abstract).
 
 **Relevance to Pip:** Pip’s **guest** path defaults to **non-LLM** `classifyLocally` (`lib/diagnose.mjs`; production `aiAvailable: false` per privacy audit). MisconceptionBench underscores that **misconception reasoning needs dedicated evaluation**, and that LLM gains are **task- and setting-dependent**—supporting Pip’s conservative, testable rule engine for a public demo, without claiming superiority to LLMs on that benchmark.
 
-**Limitations / does not establish:**  
-- Benchmark tasks ≠ short free-text explanations in Pip’s Circuit Lab.  
-- Does not evaluate Pip.  
+**Limitations / does not establish:**
+- Benchmark tasks ≠ short free-text explanations in Pip’s Circuit Lab.
+- Does not evaluate Pip.
 - Does not support “use an LLM for everything” in K–12 science tutoring.
 
 ---
@@ -140,21 +140,21 @@ Pip is a Division B practice environment that asks learners to **explain their r
 
 **Purpose:** Develop and test a **multi-agent LLM framework** to score middle-school science constructed responses, surface **scoring rationales**, flag **uncertainty**, and support human review.
 
-**Methodology (as reported):**  
-- NGSS-aligned **chemistry** tasks from the Next Generation Science Assessment portal.  
-- **834** cleaned English responses (grades 6–8) after ~1,200 collected; dichotomous analytic rubrics (DCI, SEP, CCC).  
+**Methodology (as reported):**
+- NGSS-aligned **chemistry** tasks from the Next Generation Science Assessment portal.
+- **834** cleaned English responses (grades 6–8) after ~1,200 collected; dichotomous analytic rubrics (DCI, SEP, CCC).
 - Phased rubric refinement with human–AI collaboration.
 
-**Main findings (as reported in abstract and body excerpts):**  
-- Multi-agent system with revised rubrics: **94%** scoring accuracy vs. **78%** for single-agent with original rubric (**16** percentage-point improvement, **abstract**). Phase- and rubric-dimension-level accuracies in the **full article** differ from that headline summary.  
-- **Uncertainty** signals align with human rater uncertainty; low-confidence cases often incorrect.  
+**Main findings (as reported in abstract and body excerpts):**
+- Multi-agent system with revised rubrics: **94%** scoring accuracy vs. **78%** for single-agent with original rubric (**16** percentage-point improvement, **abstract**). Phase- and rubric-dimension-level accuracies in the **full article** differ from that headline summary.
+- **Uncertainty** signals align with human rater uncertainty; low-confidence cases often incorrect.
 - Authors advocate **human-in-the-loop** for flagged cases.
 
 **Relevance to Pip:** Parallel design theme: **automate where confident; defer when unclear.** Pip’s `unclear` classification and conflict rules in `grading.mjs` implement a **deterministic** abstention policy. In **Pip’s own synthetic evaluation suites** (not Shin et al.’s study or human–AI agreement metrics), the development benchmarks report **zero false positives** on expected-`unclear` cases (`docs/evidence/accuracy_benchmark.md`). Optional Fireworks classification in `buildDiagnosePayload` is **gated** (`PIP_EXTERNAL_AI=enabled`).
 
-**Limitations / does not establish:**  
-- Different domain (NGSS chemistry rubrics vs. circuit explanation patterns).  
-- Uses LLMs at scale; Pip’s audited guest deployment does not.  
+**Limitations / does not establish:**
+- Different domain (NGSS chemistry rubrics vs. circuit explanation patterns).
+- Uses LLMs at scale; Pip’s audited guest deployment does not.
 - Does **not** validate Pip’s rubric, rules, or accuracy on real student writing.
 
 ---
@@ -219,7 +219,7 @@ Evidence types are **separated intentionally**. See `docs/evidence/claims_and_ev
 ### Automated tests (TEST)
 
 - **`npm test`:** **170** passing cases as of this document’s drafting date (**time-specific**; the count changes as tests are added). **Re-run** `npm test` at the **final submission commit SHA** before citing a number in PSIC materials.
-- **`tests/circuit-physics.test.mjs`:** Ohm’s law, equal loop current, swap invariance (see `docs/evidence/validation/physics_accuracy_review.md`, HEAD noted there `0fbf9a7`).
+- **`tests/circuit-physics.test.mjs`:** Ohm’s law, equal loop current, swap invariance (see `docs/evidence/validation/physics_accuracy_review.md` @ submission commit `1937c8e`).
 
 ### Developer synthetic benchmarks (BENCH)
 
@@ -229,9 +229,9 @@ Evidence types are **separated intentionally**. See `docs/evidence/claims_and_ev
 
 ### Independently labeled synthetic evaluation (BENCH — limited independence)
 
-- **Wave 1 (N001–N030):** Reviewer labels locked **2026-12-20**.  
-  - **First untouched scoring:** **10/30**, **100%** abstention (`docs/validation/independent_evaluation/evaluation_results.md`, grader commits `01bd627` / `57606f8`).  
-  - **Later re-score:** **27/30** at HEADs documented in `docs/evidence/validation/classifier_evaluation.md` and results JSON — **after** regression cases incorporated wave-1 phrases. **Not** an untouched independent generalization result.  
+- **Wave 1 (N001–N030):** Reviewer labels locked **2026-12-20**.
+  - **First untouched scoring:** **10/30**, **100%** abstention (`docs/validation/independent_evaluation/evaluation_results.md`, grader commits `01bd627` / `57606f8`).
+  - **Later re-score:** **27/30** at HEADs documented in `docs/evidence/validation/classifier_evaluation.md` and results JSON — **after** regression cases incorporated wave-1 phrases. **Not** an untouched independent generalization result.
   - Remaining abstentions vs reviewer: **N002, N005, N027**.
 - **Wave 2 (I2-001–I2-035):** **Pending** independent labeling — **no accuracy**.
 
@@ -241,9 +241,9 @@ Evidence types are **separated intentionally**. See `docs/evidence/claims_and_ev
 
 ### Not demonstrated
 
-- Learning gains, retention, or transfer.  
-- Classifier accuracy on **authentic** unseen student writing at scale.  
-- That Pip “understands” reasoning (patterns only).  
+- Learning gains, retention, or transfer.
+- Classifier accuracy on **authentic** unseen student writing at scale.
+- That Pip “understands” reasoning (patterns only).
 - Interactive guest practice across all **23** lessons.
 
 ---

@@ -2,20 +2,34 @@
 
 This document summarizes **testing evidenced in the repository**: automated Node.js tests, synthetic grading benchmarks, and documentation. It distinguishes that work from **real student or coach user testing**, which is not recorded in git.
 
-**How to reproduce automated checks** (from project practice):
+## Current verified suite (2026-12-21 @ `1937c8e`)
 
-```sh
-npm test
-npm run benchmark
-node grading-holdout-benchmark.mjs
-node --check server.mjs grading.mjs
-```
+| Command | Result |
+|---------|--------|
+| `npm test` (`node --test tests/` per `package.json`) | **170** passed, **0** failed |
+| `npm run benchmark` | **44/44** development synthetic cases |
+| `npm run benchmark:holdout` | **16/16** diagnostic regression cases |
 
-No npm test script is defined; tests use Node’s built-in `node:test` runner. **No Fireworks or Deepgram calls** are required for the commands above.
+Authoritative summary: [testing_summary.md](../evidence/testing_summary.md). Playwright scripts are **not** part of the 170 count.
+
+**No Fireworks or Deepgram API keys** are required for the Node commands above.
 
 ---
 
-## 1. Automated unit / integration tests (in repo)
+## 1. Historical snapshot — early per-file inventory (~49 tests)
+
+> **Historical only.** The table below is an **older per-file tally** (sum **49**) from an earlier repository era. It does **not** describe the current **`npm test`** suite (**170** as of 2026-12-21). The project **now** defines `npm test` in `package.json`; the note below applied only before that script existed.
+
+**Reproduce (historical context):**
+
+```sh
+node --test tests/   # today: use npm test instead
+npm run benchmark
+node scripts/grading-holdout-benchmark.mjs
+node --check server.mjs grading.mjs
+```
+
+### Automated unit / integration tests (historical per-file table)
 
 | File | Tests (count) | What it covers | Evidence |
 |------|---------------|----------------|----------|
@@ -27,17 +41,17 @@ No npm test script is defined; tests use Node’s built-in `node:test` runner. *
 | `practice-grading.test.mjs` | 12 | `pickAnswer`, negation/hedge ambiguity, `resolveCoachChoice`, `interpretCoachGradingPayload` | `public/practice-grading.mjs` |
 | `coach-practice.test.mjs` | 6 | Coach grading branch (mocked JSON): questions, malformed/out-of-range, authority split | same + `coachPractice` pattern |
 
-**Total automated tests:** 49 (sum of above).
+**Historical total (sum of table):** 49 — **not** the current `npm test` count.
 
-**Not covered by automated tests in repo:**
+**Not covered by automated tests in repo (still largely true):**
 
 - Full HTTP server e2e (no supertest/playwright in tree).
 - Fireworks/DeepSeek live tutoring, exploration visuals, or diagnose replies (would consume API credits; not run in CI).
 - Deepgram audio paths.
 - Browser-only flows (mic permission, Replay, dashboard UX).
-- Off-topic or unusual student inputs (e.g., tangents during a lesson)—no automated suite; author discusses manual edge-case testing in [LEARNING_REFLECTION.md](LEARNING_REFLECTION.md) without logged results in git.
+- Off-topic or unusual student inputs (e.g., tangents during a lesson)—no automated suite; any manual reflection lives in **team-held / gitignored** materials, not in a public clone.
 
-**Manual testing:** Described qualitatively in [LEARNING_REFLECTION.md](LEARNING_REFLECTION.md) (interviews + hands-on sessions). Formal manual test logs, screenshots, or PSIC demo checklist — **[not in repository]**.
+**Manual testing:** Formal manual test logs, screenshots, or PSIC demo checklist — **[not in public repository]** unless separately published.
 
 ---
 
@@ -112,6 +126,10 @@ This is **orthogonal** to Circuit Lab misconception labels in `grading.mjs`.
 
 **Does not measure:** DeepSeek accuracy, classroom learning, or interview research validity.
 
+### Current diagnostic regression result (2026-12-21 @ `1937c8e`)
+
+After iterative rule work documented elsewhere, **`npm run benchmark:holdout`** reports **16/16** on the same frozen holdout case definitions. Treat **62.5% (10/16)** as the **pre-iteration baseline**; **16/16** as the **current** scripted regression outcome—not a guarantee on unseen student text. See [accuracy_progress.md](../evidence/accuracy_progress.md).
+
 ---
 
 ## 6. Classifier improvements (evidence summary)
@@ -163,4 +181,4 @@ Do **not** claim measured learning gains without study data.
 | 2026-12-17 | Initial testing summary from repo inspection |
 | 2026-12-17 | Commit hashes and introduction dates aligned with 16-commit history |
 | 2026-12-17 | Referenced doc revision dates aligned to 2026-12-17 |
-| 2026-12-20 | Linked live-AI / off-topic testing limits to LEARNING_REFLECTION; clarified manual vs automated scope |
+| 2026-12-20 | Clarified manual vs automated scope; team-held reflection notes (**gitignored** `LEARNING_REFLECTION.md`, not in public clone) |

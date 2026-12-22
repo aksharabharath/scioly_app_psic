@@ -224,8 +224,8 @@ Production is a **guest-only Vercel host**: all **23** practice events appear in
 | # | Check | Status | Evidence |
 |---|--------|--------|----------|
 | 4.1 | Guest navigation | **PASS** | Landing → guest notice → lab UI |
-| 4.2 | Prompt before Start session | **PASS** | “Step 1: Predict whether current is higher at A, at B, or the same…” visible pre-start |
-| 4.3 | Session start + progression | **PASS** | **Start session** → active tutor line; **End guest demo** toggle |
+| 4.2 | Predict prompt visible before lab | **PASS** | “Step 1: Predict whether current is higher at A, at B, or the same…” visible after guest notice / before or as session begins |
+| 4.3 | Guest session + progression | **PASS** | Guest session **auto-starts** after notice (no separate **Start session** control on guest path); **End guest demo** ends the session; tutor line progresses |
 | 4.4 | Local grading | **PASS** | `POST /api/guest/diagnose` → `source: "local"`; UI: “Explanation interpretation used **local rules**.” |
 | 4.5 | No external AI from guest path | **PASS** | Fetch hook: only `pipscioly.vercel.app` `/api/guest/diagnose`; body `source: "local"` |
 | 4.6 | No mic / voice controls | **PASS** | No microphone buttons in guest lab a11y tree |

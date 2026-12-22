@@ -63,7 +63,7 @@ Full before/after table: [accuracy_progress.md](accuracy_progress.md).
 
 ## Independent 30-case evaluation (reviewer gold labels, synthetic)
 
-**Completed 2026-12-20.** Coach/educator assigned expected labels before scoring. **Not** used to tune `grading.mjs`.
+**Label lock: 2026-12-20.** Thirty **developer-authored synthetic** explanations; a **human reviewer** (the same Science Olympiad coach who participated in qualitative research on **2026-12-07**) assigned expected labels **before** the initial scoring run. Texts are **not** real student submissions. Labels were **not** changed because Pip disagreed. Subsequent **rule changes** and a **27/30 re-score** on the **same** 30 examples occurred after the first pass (see [classifier_evaluation_protocol.md](validation/classifier_evaluation_protocol.md)).
 
 | Metric | Baseline `01bd627` | Improved `57606f8` |
 |--------|-------------------:|-------------------:|

@@ -1,6 +1,9 @@
 # Testing summary — automated and deployment verification
 
-**As of:** 2026-12-20 (publish branch verification)
+**Document status:** Working-tree update **2026-12-21 (Pacific)** — not yet committed to `origin/main`.
+**Verified test run:** `npm test` @ commit `1937c8e338ecad011c16cdd7098082c4a9d2b429` on **2026-12-21**.
+
+> **Historical note:** The version of this file **at git commit `1937c8e` on GitHub** reported **155** tests (2026-12-20). The **current** suite size is **170** (`node --test tests/` per `package.json`). Do not treat the committed `1937c8e` file text as the current count until this update is published.
 
 This summarizes **software testing evidenced in the repo**. It does **not** claim classroom validation, representative usability proof, or learning gains.
 
@@ -34,7 +37,16 @@ No Fireworks or Deepgram API keys are required for the Node test and benchmark c
 | `guest-vercel.test.mjs` | Guest API handlers |
 | Other `*.test.mjs` | Guest flows, session privacy, exploration, access policy |
 
-**Grading release verification:** **155** tests, **0** failures (`node --test`, verified 2026-12-20).
+### Current verified suite (2026-12-21 @ `1937c8e`)
+
+| Field | Value |
+|-------|--------|
+| Command | `npm test` → `node --test tests/` (`package.json`) |
+| Tests | **170** |
+| Passed | **170** |
+| Failed | **0** |
+| Skipped | **0** |
+| Playwright E2E | **Separate** — `npm run test:guest-nav`, `npm run test:circuit-lab-ui` (not in 170) |
 
 > Use `node --test` for the current count; [TESTING_AND_ITERATION.md](../process/TESTING_AND_ITERATION.md) may list older per-file totals.
 
@@ -45,7 +57,7 @@ No Fireworks or Deepgram API keys are required for the Node test and benchmark c
 | Development | 44 | Regression (`grading-benchmark-cases.mjs`) |
 | Diagnostic | 16 | Held-out synthetic regression (`grading-holdout-cases.mjs`) |
 | Reviewed regression | 30 patterns | Failure-pattern subset (`grading-reviewed-regression-cases.mjs`) |
-| Reviewed 30-case labels | 30 | Reviewer gold on synthetic text — independent evaluation runner |
+| Reviewer-labeled 30-case synthetic set | 30 | Frozen reviewer gold; **diagnostic re-score** via independent evaluation runner (**not** fresh independent validation) |
 
 Details: [accuracy_benchmark.md](accuracy_benchmark.md) and [GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md).
 
@@ -72,4 +84,4 @@ Playwright is **not** wired into `node --test`; run explicitly when validating U
 - Live Fireworks/Deepgram quality
 - Full signed-in CI without secrets
 - Quantitative learning outcomes
-- Qualitative usability studies (withheld — [interview_inventory.md](interview_inventory.md))
+- Qualitative usability studies (withheld — team-held ``interview_inventory.md``, **gitignored**; not linkable from a public GitHub clone)

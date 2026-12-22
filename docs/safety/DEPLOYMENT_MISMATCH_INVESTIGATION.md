@@ -1,16 +1,16 @@
 # Deployment mismatch investigation
 
-**Date:** 2026-12-20
-**Production:** https://pipscioly.vercel.app
+> **Historical snapshot (2026-12-20).** This report describes production at git `a74170e` and local uncommitted safety work at that time. **Do not cite as current production SHA.** For guest **configuration** on `pipscioly.vercel.app`, use ``docs/evidence/validation/production_spotcheck_2026-12-21.md`` (commit with evidence bundle) and [privacy_safety_audit.md](../evidence/validation/privacy_safety_audit.md) (2026-12-21). Deployed commit on Vercel remains **not independently verified** as of remediation (2026-12-21).
+
+**Date:** 2026-12-20 (investigation snapshot)
+**Production URL (snapshot era):** https://pipscioly.vercel.app
 **Vercel project:** `scioly_app_psic` (linked in `.vercel/project.json`)
 
-## Executive summary
+> **Read the body below as a historical record only.** It describes findings on **2026-12-20** when production was associated with git **`a74170e`**. It is **not** a claim about the deployment SHA or file sizes on pipscioly.vercel.app today. For current guest **configuration** spot-checks (not deploy SHA), use `docs/evidence/validation/production_spotcheck_2026-12-21.md` (workspace / submission copy).
 
-Production matches **GitHub `main` at commit `a74170e`** (“Fix Turso database initialization”). **All Pass 2/3 child-privacy and safety hardening exists only as uncommitted local changes** in this workspace. Vercel builds from the connected Git repository, not from unsaved local files.
+## Executive summary (historical — 2026-12-20)
 
-**Minimal fix:** Stage, commit, and push the safety work to `origin/main`, then trigger a Vercel production deploy. **Do not** set `PIP_EXTERNAL_AI`, `PIP_HOSTED_VOICE`, or `PIP_BROWSER_SPEECH` to `enabled`. Confirm `CIRCUIT_LAB_REGISTRATION` remains `closed` or unset on public production.
-
-No additional product rewrite is required beyond shipping what is already implemented locally.
+At the time of this investigation, production was reported to match **GitHub `main` at commit `a74170e`** (“Fix Turso database initialization”). Local safety hardening in the workspace was described as **not yet** on `origin/main`. **Do not** treat this executive summary as current production truth without re-verifying in Vercel.
 
 ---
 

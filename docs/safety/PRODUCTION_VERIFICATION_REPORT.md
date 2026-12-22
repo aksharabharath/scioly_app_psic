@@ -1,5 +1,7 @@
 # Production verification report — Pip
 
+> **Historical / partial snapshot (2026-12-20–21 probes).** Treat tables below as **point-in-time** observations, not a guarantee of current production code (deploy SHA **not verified**). For the latest documented guest **configuration** spot-check, see `docs/evidence/validation/production_spotcheck_2026-12-21.md` (workspace copy). Setting `PIP_EXTERNAL_AI=enabled` in theory could enable cloud classification—**live guest config reported `aiAvailable: false`** in the 2026-12-21 spotcheck.
+
 | Field | Value |
 |-------|--------|
 | **Verification date** | 2026-12-20 (Pacific); HTTP/browser probes ~2026-12-21 05:40 UTC |

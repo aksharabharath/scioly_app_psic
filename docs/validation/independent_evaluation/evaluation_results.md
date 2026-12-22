@@ -15,6 +15,8 @@ Developer-authored Division B-style responses for Pip’s `predict`, `transfer`,
 
 | Field | Value |
 |-------|--------|
+| Reviewer role | **Human reviewer** — the same de-identified Science Olympiad **coach** who participated in a qualitative interview on **2026-12-07** (team-confirmed); labeling task is **separate** from the interview paraphrase |
+| Text source | **Developer-authored synthetic** Division B-style explanations (`N001`–`N030`) — **not** real student submissions |
 | Labels file | [reviewer_labels_final_2026-12-20.csv](reviewer_labels_final_2026-12-20.csv) |
 | Review completion | **2026-12-20** |
 | Cases labeled | **30 / 30** |

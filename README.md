@@ -17,18 +17,18 @@ Open [http://127.0.0.1:4317](http://127.0.0.1:4317). **Signed-out visitors can b
 
 ## Vercel guest preview
 
-Vercel can host the static UI plus two guest APIs (`/api/guest/config` and `/api/guest/diagnose`) without deploying the SQLite account server. In this **guest-only deployment**:
+Vercel can host the static UI plus guest APIs (`/api/guest/config`, `/api/guest/diagnose`) and, when configured, account routes on the same origin. On the audited public host (**pipscioly.vercel.app**, 2026-12-21):
 
-- Visitors can browse the public Division B catalog and use the **Series Circuits** guest demo.
-- Guest tutoring is text-first. Guest mode does not use the hosted Deepgram voice features.
-- Meter readings are calculated by Pip's code. Explanation checking uses **local rules by default**. Cloud interpretation runs only when **`PIP_EXTERNAL_AI=enabled`** and **`FIREWORKS_API_KEY`** are both set on the server (see `.env.example`).
-- Sign-in, registration, authenticated lessons, and saved progress are **not available**.
+- Visitors can browse the Division B catalog and use the **Series Circuits** guest demo without an account.
+- Guest tutoring is **text-only** on the guest path. Guest mode does not use hosted Deepgram voice features (`aiAvailable: false` on spot-check).
+- Meter readings are calculated in the browser. Guest explanations are sent to **`POST /api/guest/diagnose`** for classification; **`local` rules** apply when external AI is off (default on audited production).
+- **Sign-in** may appear on the combined host; **`GET /api/account`** can return `registrationOpen: false`. Guest diagnoses are **not** stored in the account database.
 
-The other lesson cards remain browseable, but starting those lessons requires the full local Node server and an account. See [docs/process/VERCEL_GUEST_DEPLOY.md](docs/process/VERCEL_GUEST_DEPLOY.md) for deployment configuration and verification steps. Vercel Preview deployments may be protected by Deployment Protection; a browser or authenticated CLI request may be required to test them.
+The other lesson cards remain browseable; **interactive guest access is Series Circuits only**. Full interactives (e.g. Switches), saved progress, and optional voice require the full local server and/or signed-in accounts. See [docs/process/VERCEL_GUEST_DEPLOY.md](docs/process/VERCEL_GUEST_DEPLOY.md) for deployment configuration and verification steps. Vercel Preview deployments may be protected by Deployment Protection; a browser or authenticated CLI request may be required to test them.
 
 ## Progress and practice
 
-The public catalog and authenticated dashboard list **25 lessons across the [23 official 2027 Division B events](https://www.soinc.org/events/2027-division-b-events)**. Each event has a starter problem and a second case. Circuit Lab also has two interactive investigations on the full local server. Completion records practice, not mastery or tournament readiness. Follow an event's official link for its full scope.
+The catalog covers **[23 official 2027 Division B events](https://www.soinc.org/events/2027-division-b-events)** (`tests/catalog-lessons.test.mjs`): each event has a guided multiple-choice lesson with a starter problem and a transfer case. Circuit Lab adds **two interactive investigations** (Series and Switches) on the full local server—**23 event lessons + 2 interactives**, not 25 separate event slots. Completion records practice, not mastery or tournament readiness. Follow an event's official link for its full scope.
 
 ## Local full-server walkthrough: Series Circuits
 

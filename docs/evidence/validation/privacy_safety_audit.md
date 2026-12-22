@@ -1,7 +1,7 @@
 # Privacy and safety audit — guest mode (Vercel-focused)
 
-**Audit date:** 2026-12-21  
-**Branch / HEAD:** `main` / `d8fc928613f9a7ee1e364284e8d16f48671aa4e3`  
+**Last updated (git committer date):** 2026-12-21 (Pacific)
+**Evidence commit:** `1937c8e338ecad011c16cdd7098082c4a9d2b429`
 **Auditor:** Automated code inspection + limited production HTTP checks (no legal review).
 
 ## Scope

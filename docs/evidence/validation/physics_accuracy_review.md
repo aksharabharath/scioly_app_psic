@@ -1,7 +1,7 @@
 # Circuit Lab physics accuracy review (automated)
 
-**Validation date:** 2026-12-21  
-**Git HEAD inspected:** `0fbf9a72adec13b9a88ffc46cce92bc471d2428d` (branch `main`)  
+**Validation date:** 2026-12-21
+**Git HEAD inspected:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (`origin/main` tip at remediation)
 **Scope:** Ideal DC series circuit math and meter display path in Pip’s interactive Circuit Lab (`lessonId: series` / guest circuit).
 
 This document records **automated verification** against stated invariants. It does **not** constitute an independent expert physics review.
@@ -46,8 +46,8 @@ cd scioly_app_psic
 npm test
 ```
 
-**Result (2026-12-21):** **165** tests, **0** failures (includes 8 new cases in `circuit-physics.test.mjs`).  
-Prior suite before this work: **157** passing tests (per `docs/evidence/testing_summary.md`, 2026-12-20).
+**Result (2026-12-21 @ `1937c8e`):** **170** tests, **0** failures (includes `circuit-physics.test.mjs` and later suite growth).
+**Historical:** **157** @ `0fbf9a7` and **165** mid-suite counts appear in earlier pass audits only—not current submission count.
 
 Playwright UI tests were **not** re-run (require local server + browser); Node tests exercise `calculateCurrent` directly.
 
@@ -82,5 +82,5 @@ Playwright UI tests were **not** re-run (require local server + browser); Node t
 
 ## Files added for this validation
 
-- `tests/circuit-physics.test.mjs` — invariant and edge-case tests  
-- `docs/evidence/validation/physics_accuracy_review.md` — this report  
+- `tests/circuit-physics.test.mjs` — invariant and edge-case tests
+- `docs/evidence/validation/physics_accuracy_review.md` — this report
