@@ -4,6 +4,7 @@ import {classifyLocally, allowedClassifications} from '../grading.mjs';
 import {BENCHMARK_CASES} from '../scripts/grading-benchmark-cases.mjs';
 import {HOLDOUT_CASES} from '../scripts/grading-holdout-cases.mjs';
 import {REVIEWED_REGRESSION_CASES} from '../scripts/grading-reviewed-regression-cases.mjs';
+import {V2_CONTROLLED_PARAPHRASE_CASES} from '../scripts/grading-v2-controlled-paraphrase-cases.mjs';
 import {evaluateBenchmark} from '../scripts/grading-benchmark.mjs';
 
 test('allowed classifications by stage', () => {
@@ -162,6 +163,29 @@ test('held-out benchmark cases match expected labels', () => {
       `${item.id}: got ${classifyLocally(item.stage, item.answer)}, expected ${item.expected}`,
     );
   }
+});
+
+test('v2 controlled paraphrase experiment cases (2026-12-22)', () => {
+  let positives = 0;
+  let negatives = 0;
+  let positivesPassed = 0;
+  let negativesPassed = 0;
+  for (const item of V2_CONTROLLED_PARAPHRASE_CASES) {
+    const predicted = classifyLocally(item.stage, item.answer);
+    const isNegative = item.expected === 'unclear';
+    if (isNegative) negatives += 1;
+    else positives += 1;
+    assert.equal(
+      predicted,
+      item.expected,
+      `${item.id} (${item.category}): got ${predicted}, expected ${item.expected}`,
+    );
+    if (isNegative) negativesPassed += 1;
+    else positivesPassed += 1;
+  }
+  assert.equal(positivesPassed, positives);
+  assert.equal(negativesPassed, negatives);
+  assert.ok(V2_CONTROLLED_PARAPHRASE_CASES.length >= 10);
 });
 
 test('full synthetic benchmark expects match classifier output', () => {

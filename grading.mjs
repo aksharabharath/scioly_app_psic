@@ -38,6 +38,9 @@ const SAME_PATH_PATTERNS = [
   /\b(?:current\s+is\s+)?(?:the\s+)?same\s+(?:at\s+both|everywhere|throughout|all\s+the\s+way)\b/i,
   /\b(?:current|amps?|amperage)\s+(?:stays|remains)\s+(?:the\s+)?(?:same|identical)\b/i,
   /\bboth\s+(?:meters?|gauges?)\s+(?:match|agree|read\s+the\s+same)\b/i,
+  /\b(?:both\s+)?meters?\s+tie\b/i,
+  /\b(?:shares?|sharing)\s+a\s+single\s+current\s+value\b/i,
+  /\bboth\s+sides\s+show\s+(?:the\s+)?same\s+amps?\b/i,
   /\bequal\s+all\s+around\b/i,
   /\bidentical\s+amps?\b/i,
   /\b(?:amps?|amperage|current)\s+(?:is\s+)?identical\s+(?:all\s+around|everywhere)\b/i,
@@ -68,6 +71,8 @@ const NO_CURRENT_PATTERNS = [
   /\bno\s+movement\s+of\s+charge\b/i,
   /\bno\s+flow\b.{0,35}\b(?:hits?|reach|either)\b/i,
   /\bstops?\s+charges?\s+from\s+circulating\b/i,
+  /\bneither\s+probe\b.{0,40}\b(?:sees?|gets?|has|have)\s+(?:any\s+)?(?:flow|current)\b/i,
+  /\bno\s+steady\s+current\b/i,
 ];
 
 const OPEN_PATH_PATTERNS = [
@@ -84,12 +89,19 @@ const OPEN_PATH_PATTERNS = [
   /\bpathway\s+isn'?t\s+complete\b/i,
   /\bpathway\s+is\s+incomplete\b/i,
   /\bgap\s+in\s+(?:the\s+)?switch\b/i,
+  /\bgap\s+at\s+(?:the\s+)?switch\b/i,
+  /\bno\s+complete\s+pathway\b/i,
+  /\b(?:not\s+a|without\s+a?)\s+complete\s+pathway\b/i,
 ];
 
 const SERIES_PATH_REASON_PATTERNS = [
   /\b(?:one|single)\s+(?:(?:closed|continuous|complete|unbroken)\s+)?(?:path|loop)\b/i,
   /\b(?:no|without)\s+(?:any\s+)?branches?\b/i,
   /\bnothing\s+branches?\s+off\b/i,
+  /\bnothing\s+forks?\s+off\b/i,
+  /\bno\s+splits?\b/i,
+  /\b(?:current|charge)\s+(?:cannot|can't|doesn't|does\s+not|won't)\s+peel\s+off\b/i,
+  /\b(?:cannot|can't|doesn't|does\s+not|won't)\s+peel\s+off\s+sideways\b/i,
   /\bone\s+route\b/i,
   /\bone\s+string\s+of\s+components\b/i,
   /\bno\s+junctions\b/i,
@@ -98,6 +110,8 @@ const SERIES_PATH_REASON_PATTERNS = [
 const NO_SPLIT_PATTERNS = [
   /\bcurrent\b.{0,28}\b(?:cannot|can't|doesn't|does\s+not|won't)\s+split\b/i,
   /\b(?:cannot|can't|doesn't|does\s+not|won't)\s+split\s+(?:up\s+)?(?:the\s+)?current\b/i,
+  /\bcurrent\b.{0,28}\b(?:cannot|can't|doesn't|does\s+not|won't)\s+fork\b/i,
+  /\b(?:cannot|can't|doesn't|does\s+not|won't)\s+fork\b.{0,24}\b(?:the\s+)?current\b/i,
 ];
 
 const NEGATION_BEFORE_CLAIM = /\b(?:not|never|doesn't|doesnt|does\s+not|don't|dont|do\s+not|isn't|isnt|is\s+not|cannot|can't|won't|will\s+not)\b(?!\s+only)(?:\s+\w+){0,4}\s*$/i;
@@ -128,6 +142,17 @@ function normalizeStudentText(answer) {
     .replace(/\bcurent\b/g, "current");
 }
 
+/** Open stage: explicit no-current cues paired with a nonzero meter reading (e.g. "but still read 0.4 amps"). */
+function openStageContradictoryCurrentReadings(text) {
+  if (!matchesAny(NO_CURRENT_PATTERNS, text)) return false;
+  const reading = text.match(
+    /\b(?:read|reads|show|shows|display|displays)\b[^.]{0,40}\b(\d+(?:\.\d+)?)\s*(?:m?amps?|m?a|amperes?)\b/i,
+  );
+  if (!reading) return false;
+  const value = Number.parseFloat(reading[1]);
+  return Number.isFinite(value) && value > 0;
+}
+
 /** Predict only: "it's the same" plus explicit series-path reasoning (not a bare vague sameness). */
 function predictSamePathFromSeriesContext(text) {
   return (
@@ -141,6 +166,7 @@ export function classifyLocally(stage, answer) {
   if (!text || stage === "explore") return "unclear";
 
   if (stage === "open") {
+    if (openStageContradictoryCurrentReadings(text)) return "unclear";
     const recognizesNoCurrent = matchesAny(NO_CURRENT_PATTERNS, text);
     const explainsOpenPath = matchesAny(OPEN_PATH_PATTERNS, text);
     return recognizesNoCurrent && explainsOpenPath ? "open-no-current" : "unclear";
