@@ -2,7 +2,7 @@
   "name": "scioly_app_psic",
   "version": "1.0.0",
   "description": "Browser + Node app for **Science Olympiad Division B** practice, with an interactive **Series Circuits** lab (deterministic meter math) and guided lessons across official-style events. Circuit math follows [OpenStax Physics](https://openstax.org/books/physics/pages/19-2-series-circuits).",
-  "main": "index.js",
+  "main": "server.mjs",
   "directories": {
     "doc": "docs"
   },

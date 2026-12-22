@@ -18,13 +18,14 @@ Signed-in accounts, SQLite progress, `/api/coach`, Deepgram, and the full `serve
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `CIRCUIT_LAB_HTTPS_ORIGIN` | **Yes** for production | Canonical site URL, e.g. `https://pipscioly.vercel.app`. Enables origin checks and public-demo policy. |
-| `FIREWORKS_API_KEY` | No | Optional AI classification when the client sends `useAi: true`. Without it, responses use local `grading.mjs` only. |
+| `PIP_EXTERNAL_AI` | No | Must be `enabled` to allow Fireworks processing. **Default off** even if `FIREWORKS_API_KEY` is set (`lib/privacy-features.mjs`). |
+| `FIREWORKS_API_KEY` | No | Optional; used only when `PIP_EXTERNAL_AI=enabled` and the client sends `useAi: true`. Otherwise responses use local `grading.mjs` only. |
 
 Vercel also sets `VERCEL_URL` / `VERCEL_BRANCH_URL`; those hosts are added to the allowlist automatically for preview deploys.
 
 ## Playwright / browser install
 
-Guest E2E tests (`guest-navigation.playwright.mjs`) are local-only. For CI or first-time dev:
+Guest E2E tests (`tests/browser/guest-navigation.playwright.mjs`, `npm run test:guest-nav`) are local-only. For CI or first-time dev:
 
 ```sh
 npm ci

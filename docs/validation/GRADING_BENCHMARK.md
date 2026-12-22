@@ -1,6 +1,6 @@
 # Grading benchmark — Circuit Lab (local classifier baseline)
 
-This document describes how Pip grades student work, how we built a **synthetic** benchmark for the **rule-based local classifier**, and baseline metrics from `node grading-benchmark.mjs`. It does **not** measure DeepSeek/Fireworks accuracy and does **not** use real student or interview data.
+This document describes how Pip grades student work, how we built a **synthetic** benchmark for the **rule-based local classifier**, and baseline metrics from `npm run benchmark`. It does **not** measure DeepSeek/Fireworks accuracy and does **not** use real student or interview data.
 
 ---
 
@@ -60,7 +60,7 @@ This path is **separate** from Circuit Lab misconception labels (`uses-current`,
 
 ## Benchmark construction
 
-- **File:** `grading-benchmark-cases.mjs` — **44** developer-written synthetic strings (not student data).
+- **File:** `scripts/grading-benchmark-cases.mjs` — **44** developer-written synthetic strings (not student data).
 - Each case: `id`, `stage`, `answer`, `expected`, `rationale`, `category`.
 - **Expected labels** reflect **desired pedagogical grading** for documenting gaps; the runner compares them to **actual** `classifyLocally()` output.
 - Categories include misconceptions, correct explanations, paraphrases, partial credit, negation, contradiction, false-positive probes, explore, questions, unrelated text.
@@ -86,7 +86,7 @@ High abstention can be appropriate for a conservative tutor that asks follow-ups
 
 **Frozen reference** before the deterministic classifier improvements (near-battery false positives, paraphrase coverage, O05 “stops flowing”). Reproduce historically only by checking out the prior `grading.mjs` revision.
 
-Run date: reproducible via `node grading-benchmark.mjs` on that revision.
+Run date: reproducible via `npm run benchmark` on that revision.
 
 | Metric | Value |
 |--------|-------|

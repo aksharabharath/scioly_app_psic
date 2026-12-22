@@ -86,7 +86,7 @@ function lessonAccess() {
 }
 
 function coachApiPath() {
-  return testDriveMode ? '/api/guest/coach' : '/api/coach';
+  return '/api/coach';
 }
 
 function diagnoseApiPath() {
@@ -1329,7 +1329,7 @@ async function handleAnswer(text, spoken = false) {
     }
     const challenge = practicePhase === 'transfer' ? lesson.transfer : lesson;
     const choice = pickAnswer(text, challenge.choices);
-    if (choice === -1 && (aiAvailable || testDriveMode)) await coachPracticeTurn(lesson, text);
+    if (choice === -1 && aiAvailable) await coachPracticeTurn(lesson, text);
     else submitPractice(lesson, choice);
     return;
   }

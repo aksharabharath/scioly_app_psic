@@ -55,6 +55,13 @@ test("Pass 3: client voice module respects browser speech policy callback", asyn
   assert.match(app, /isBrowserRecognitionAllowed/);
 });
 
+test("Guest client does not call removed /api/guest/coach route", async () => {
+  const app = await readSource("public/app.js");
+  const server = await readSource("server.mjs");
+  assert.doesNotMatch(app, /\/api\/guest\/coach/);
+  assert.doesNotMatch(server, /\/api\/guest\/coach/);
+});
+
 test("Pass 3: privacy disclosures mention localStorage ack and gates", async () => {
   const html = await readSource("public/index.html");
   assert.match(html, /local storage/i);

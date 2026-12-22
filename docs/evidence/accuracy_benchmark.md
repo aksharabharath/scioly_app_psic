@@ -8,20 +8,20 @@
 
 | Artifact | Path |
 |----------|------|
-| Development runner + metrics | `grading-benchmark.mjs`, `grading-benchmark-cases.mjs` (44 cases) |
-| Diagnostic / regression runner | `grading-holdout-benchmark.mjs`, `grading-holdout-cases.mjs` (16 cases) |
+| Development runner + metrics | `scripts/grading-benchmark.mjs`, `scripts/grading-benchmark-cases.mjs` (44 cases) |
+| Diagnostic / regression runner | `scripts/grading-holdout-benchmark.mjs`, `scripts/grading-holdout-cases.mjs` (16 cases) |
 | Methodology | [docs/validation/GRADING_BENCHMARK.md](../validation/GRADING_BENCHMARK.md) |
 | Improvement narrative | [accuracy_progress.md](accuracy_progress.md) |
-| Tests | `grading.test.mjs` (44 dev + 16 diagnostic cases) |
+| Tests | `tests/grading.test.mjs` (44 dev + 16 diagnostic cases) |
 | **Independent 30-case** (reviewer labels) | [docs/validation/independent_evaluation/](../validation/independent_evaluation/evaluation_results.md) |
 
 ## Reproduce current results
 
 ```sh
 cd scioly_app_psic
-node grading-benchmark.mjs
-node grading-holdout-benchmark.mjs
-node --test grading.test.mjs
+npm run benchmark
+npm run benchmark:holdout
+node --test tests/grading.test.mjs
 ```
 
 ## Latest run (after 2026-12-20 grading improvements)

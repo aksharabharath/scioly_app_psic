@@ -63,7 +63,7 @@ Generalizable pattern additions (not per-answer string matches):
 
 ## 5. Results after changes (2026-12-20)
 
-Re-run: `node grading-holdout-benchmark.mjs` and `node grading-benchmark.mjs` after edits.
+Re-run: `npm run benchmark:holdout` and `npm run benchmark` after edits.
 
 | Metric | Before | After |
 |--------|-------:|------:|
