@@ -21,6 +21,7 @@ Do **not** commit paths listed in `.gitignore` under `docs/submission/`, `docs/r
 | `docs/validation/` | Synthetic grading benchmark methodology and independent evaluation |
 | `docs/evidence/accuracy_*.md`, `testing_summary.md`, `research_to_features.md`, `safety_and_privacy_summary.md` | Technical evidence summaries (no participant data) |
 | `docs/process/VERCEL_*.md`, `TESTING_AND_ITERATION.md` | Runbooks and test iteration notes |
+| `docs/PSIC_*.md` and linked judge evidence summaries | Paraphrased rubric-oriented documentation (no transcripts or identifiers) |
 | This file | Policy for contributors |
 
 ## Private materials (must not be committed)
@@ -36,7 +37,7 @@ Store everything below in **`PSIC_Private/`** or **`docs/research/private/`**:
 | Recordings | Audio or video files |
 | Raw exports | Spreadsheets mapping pseudonyms to real identities |
 | Interview transcripts / verbatim quotes | De-identified records used for competition submission |
-| Judge-facing narratives, demo scripts, rubric audits | PSIC submission package |
+| ORISE submission PDFs/HTML, demo and video scripts, internal audit drafts | `PSIC_Private/` submission workspace—not the public `docs/PSIC_*.md` evidence overviews |
 
 ### Anonymous participant IDs
 
@@ -66,3 +67,4 @@ Use labels such as `S-001`, `S-002` (students) and `C-001` (coaches) in private 
 |------|--------|
 | 2026-12-17 | Initial private research guide created |
 | 2026-12-21 | Point private PSIC materials to `~/scioly-pip/PSIC_Private/`; align with repository cleanup |
+| 2026-12-22 | Allow public paraphrased `docs/PSIC_*.md`; keep ORISE PDFs, scripts, audits, transcripts, and consent private |
