@@ -286,6 +286,72 @@ async function run() {
     fail('transfer stage same-path for continuous-path explanation', err);
   }
 
+  // Guest: unclear prediction clarification, compare free-text (local rules)
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await enterGuestLab(page);
+    await page.waitForTimeout(2500);
+    const promptInitial = await page.locator('#caption').textContent();
+
+    let res = await submitExplanation(page, 'same');
+    assert.equal(res.result.classification, 'unclear');
+    const pipUnclear1 = await page.locator('#pip-feedback-text').textContent();
+    assert.match(pipUnclear1 ?? '', /same or equal|one reason/i);
+    assert.ok(
+      await page.locator('#lab').evaluate((el) => el.classList.contains('lab-clarifying-prediction')),
+    );
+    assert.ok(
+      await page.locator('#circuit-reading').isHidden(),
+      'meters stay hidden during unclear predict',
+    );
+
+    res = await submitExplanation(page, 'I am not sure but maybe A is higher.');
+    assert.ok(res.body.unclearAttempt >= 2);
+    const pipUnclear2 = await page.locator('#pip-feedback-text').textContent();
+    assert.notEqual(pipUnclear1, pipUnclear2);
+    assert.match(pipUnclear2 ?? '', /unsure|testable|A and B/i);
+
+    res = await submitExplanation(
+      page,
+      'The current is the same at both points because the circuit has one continuous path.',
+    );
+    await page.locator('#circuit-reading', { hasText: '0.20' }).waitFor({ state: 'visible' });
+    assert.ok(
+      !(await page.locator('#lab').evaluate((el) => el.classList.contains('lab-clarifying-prediction'))),
+    );
+
+    res = await submitExplanation(page, 'Both meters show the same reading here.');
+    assert.equal(res.body.stage, 'explore');
+    const pipCompare1 = await page.locator('#pip-feedback-text').textContent();
+    assert.match(pipCompare1 ?? '', /0\.20|predicted|meters/i);
+
+    res = await submitExplanation(page, 'What time is lunch?');
+    const pipCompare2 = await page.locator('#pip-feedback-text').textContent();
+    assert.notEqual(pipCompare1, pipCompare2);
+    assert.match(pipCompare2 ?? '', /live readings|resistor/i);
+    assert.match(await page.locator('#circuit-guest-hint').textContent() ?? '', /Step 2/i);
+    assert.ok(await page.locator('#circuit-reading').isVisible());
+
+    res = await submitExplanation(page, 'I was wrong — I now think the current is the same at both.');
+    assert.equal(res.body.stage, 'predict');
+    const pipReconsider = await page.locator('#pip-feedback-text').textContent();
+    assert.match(pipReconsider ?? '', /one.path|same current|readings/i);
+    assert.ok(
+      await page.locator('#circuit-reading').isVisible(),
+      'compare meters stay visible when revising prediction',
+    );
+
+    await page.getByRole('button', { name: '20 Ω' }).click();
+    await page.locator('#circuit-reading', { hasText: '0.20' }).waitFor({ state: 'visible' });
+
+    assert.ok((promptInitial ?? '').length > 10);
+    await ctx.close();
+    pass('guest multi-turn predict and compare free-text');
+  } catch (err) {
+    fail('guest multi-turn predict and compare free-text', err);
+  }
+
   // API 500 recovery
   try {
     const ctx = await browser.newContext();

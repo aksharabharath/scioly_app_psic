@@ -77,6 +77,10 @@ let branchOpen = false;
 let stage = 'predict';
 /** Per-stage count of consecutive local "unclear" diagnoses (guest coaching loop). */
 let unclearAttempts = { predict: 0, transfer: 0, open: 0, compare: 0 };
+/** Guest predict stage: student sent unclear text; show clarification UI instead of the opening prompt. */
+let predictionClarifying = false;
+/** Compare stage: student is revising an earlier prediction; keep meters visible but coach as predict. */
+let compareReconsidering = false;
 let active = false;
 let signedInUser = null;
 let testDriveMode = false;
@@ -96,8 +100,12 @@ function diagnoseApiPath() {
 }
 
 const GUEST_CIRCUIT_HINTS = {
+  predictClarifying:
+    'Still Step 1 — clarify your prediction: compare A and B, say whether current is the same or different, and add one reason along the loop. Pip’s note above responds to what you already typed.',
   predict: 'Step 1: Predict whether current is higher at A, at B, or the same at both — and say why. Type your answer below, then press Send.',
   compare: 'Step 2: Both meters show the calculated current (amperes). Change resistor 2 or swap resistors to test your idea. Meters update instantly from Pip’s code.',
+  compareReconsider:
+    'Still Step 2 — revise your prediction while using the live meters as reference. Say whether current is the same at A and B or higher at one point, with a reason along the loop.',
   transfer: 'New wire layout — predict again before you rely on memory.',
   open: 'What happens to current when the switch opens? Explain the broken path.',
   switch: 'Toggle the switch and watch both meters.',
@@ -112,6 +120,14 @@ function updateGuestCircuitHint() {
     return;
   }
   el.hidden = false;
+  if (predictionClarifying && stage === 'predict') {
+    el.textContent = GUEST_CIRCUIT_HINTS.predictClarifying;
+    return;
+  }
+  if (compareReconsidering && stage === 'compare') {
+    el.textContent = GUEST_CIRCUIT_HINTS.compareReconsider;
+    return;
+  }
   el.textContent = GUEST_CIRCUIT_HINTS[stage] || GUEST_CIRCUIT_HINTS.predict;
 }
 
@@ -352,7 +368,8 @@ function say(text, gesture = false, part) {
   if (testDriveMode) {
     const asPrompt = $('student-explanation-block').hidden
       && $('pip-feedback-block').hidden
-      && stage === 'predict';
+      && stage === 'predict'
+      && !predictionClarifying;
     deliverGuestTutorText(text, {asPrompt});
     paintStatus(gesture ? 'pointing' : 'idle');
     moveCue(gesture ? part || ({compare:'second', open:'switch', switch:'switch'})[stage] || 'a' : undefined);
@@ -1125,7 +1142,13 @@ function draw() {
     drawPractice(lesson);
     return;
   }
-  $('scene-title').textContent = presentation?.title || titles[stage];
+  if (testDriveMode && !lesson) {
+    $('lab')?.classList.toggle('lab-clarifying-prediction', predictionClarifying && stage === 'predict');
+  }
+  const stageTitle = compareReconsidering && stage === 'compare'
+    ? 'Revise your prediction'
+    : titles[stage];
+  $('scene-title').textContent = presentation?.title || stageTitle;
   $('scene-detail').textContent = presentation?.detail || examples[stage] || ({
     compare: 'Change the resistance and compare the two live readings.',
     switch: 'Toggle the switch and observe both meters.',
@@ -1219,6 +1242,13 @@ function drawReview(controls) {
   }), button('Start next session', () => startSession(!seriesFollowup && applied), {primary:true}));
 }
 
+function resetUnclearAttempts(forStage) {
+  if (forStage) unclearAttempts[forStage] = 0;
+  else unclearAttempts = { predict: 0, transfer: 0, open: 0, compare: 0 };
+  if (!forStage || forStage === 'predict') predictionClarifying = false;
+  if (!forStage || forStage === 'compare') compareReconsidering = false;
+}
+
 async function startSession(next = false) {
   if (!signedInUser) return;
   const acquired = sessionStartGate.tryAcquire();
@@ -1290,6 +1320,7 @@ async function startSession(next = false) {
   switchAttempted = false;
   if (!next) applied = false;
   stage = next ? 'open' : 'predict';
+  resetUnclearAttempts();
   presentation = undefined;
   voltage = 6;
   first = 10;
@@ -1349,6 +1380,7 @@ function swapResistors() {
 
 function startTransfer() {
   interrupt();
+  resetUnclearAttempts();
   presentation = undefined;
   stage = 'transfer';
   $('feedback').textContent = '';
@@ -1442,16 +1474,16 @@ async function handleAnswer(text, spoken = false) {
     setSwitch(toggle[1].toLowerCase() === 'open');
     return;
   }
-  const correcting = stage === 'compare' && /^(?:actually|correction|i meant)\b/i.test(text);
+  const correcting = stage === 'compare' && (
+    /^(?:actually|correction|i meant)\b/i.test(text)
+    || /\b(?:reconsider|change my (?:mind|prediction|answer)|now i (?:think|believe)|i was wrong)\b/i.test(text)
+  );
   const exploring = stage === 'compare' && !correcting;
+  if (correcting) compareReconsidering = true;
   if (exploring) {
     const next = /^(?:please\s+)?(?:(?:show me|try|open|start|give me)\s+(?:the |a )?)?(?:a )?(?:fresh circuit|new circuit|next (?:activity|question))[.!]?$/i.test(text);
-    if (next || (!aiAvailable && /\b(?:same|equal|one path)\b/i.test(text))) {
+    if (next) {
       startTransfer();
-      return;
-    }
-    if (!aiAvailable) {
-      say('Try changing the second resistor, moving meter B, or opening a fresh circuit to test your prediction.');
       return;
     }
   }
@@ -1466,6 +1498,7 @@ async function handleAnswer(text, spoken = false) {
   const controller = new AbortController();
   turn = controller;
   paintVoice();
+  const attemptStage = correcting ? 'predict' : stage;
   let result;
   try {
     const response = await fetch(diagnoseApiPath(), {
@@ -1474,6 +1507,7 @@ async function handleAnswer(text, spoken = false) {
       body: JSON.stringify({
         answer:text, stage:exploring ? 'explore' : correcting ? 'predict' : stage,
         useAi:aiAvailable, circuit:scene(),
+        unclearAttempt: Math.min((unclearAttempts[attemptStage] ?? 0) + 1, 10),
       }),
       signal: controller.signal,
     });
@@ -1525,11 +1559,15 @@ async function handleAnswer(text, spoken = false) {
     return;
   }
   if (classification === 'unclear') {
+    unclearAttempts[attemptStage] = Math.min((unclearAttempts[attemptStage] ?? 0) + 1, 10);
+    if (stage === 'predict') predictionClarifying = true;
+    if (correcting) compareReconsidering = true;
     if (proposed) applyPresentation(proposed);
     say(proposed?.reply || (stage === 'open' ? 'Would any current flow when the switch opens? Explain what happens to the path.'
       : 'What makes you think the readings are the same or different? Tell me what happens along the path.'), Boolean(proposed?.focus), proposed?.focus);
     return;
   }
+  resetUnclearAttempts(stage);
   if (stage === 'predict' || correcting) {
     stage = 'compare';
     swapped = classification === 'near-battery';

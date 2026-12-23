@@ -217,6 +217,16 @@ dialog:not([open]){display:none!important}
 }
 .lab.guest-text-only h2{font-size:clamp(1.35rem,2.4vw,1.85rem);line-height:1.2;margin-bottom:.15em}
 .lab.guest-text-only #scene-detail{font-size:.92rem;margin-bottom:8px}
+.lab.guest-text-only.lab-clarifying-prediction #scene-title::after{
+  content:" · clarifying";
+  font-size:.72em;
+  font-weight:600;
+  color:#9ad4ff;
+  margin-left:.35em;
+}
+.lab.guest-text-only.lab-clarifying-prediction .pip-feedback-block{
+  border-left:3px solid #6ec8ff;
+}
 .lab.guest-text-only .tutor-prompt-box{
   margin-top:4px;
   padding:10px 12px;
