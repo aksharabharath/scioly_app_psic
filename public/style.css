@@ -322,6 +322,10 @@ dialog:not([open]){display:none!important}
 .circuit-reading[data-source="local"]::after{content:" · local rules";font-weight:500;color:var(--muted);font-size:.8rem}
 #test-drive-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);color-scheme:dark;padding:20px;width:min(520px,calc(100% - 28px))}
 #test-drive-dialog::backdrop{background:#171725aa;backdrop-filter:blur(5px)}
+#guest-only-lesson-dialog{border:1px solid #c7bcdf;border-radius:16px;background:#fffefa;color:#221d39;color-scheme:light;padding:20px;width:min(520px,calc(100% - 28px))}
+#guest-only-lesson-dialog[open]{display:flex;flex-direction:column}
+#guest-only-lesson-dialog::backdrop{background:#171725aa;backdrop-filter:blur(5px)}
+#guest-only-lesson-dialog .privacy-body,#guest-only-lesson-dialog #guest-only-lesson-body{color:#221d39}
 @media(max-width:700px){.welcome{display:block}.welcome h2{max-width:65%}.pip-portrait{position:absolute;right:3%;width:30%;top:32px;height:90px}.welcome strong{font-size:.66rem}.welcome a{font-size:.77rem;padding:7px 10px}.welcome p{margin-top:24px}}
 #input-level{grid-column:1/-1;margin-top:10px;font-size:.78rem;color:var(--mint);overflow-wrap:anywhere}
 #level{display:block;width:100%;height:1rem}
