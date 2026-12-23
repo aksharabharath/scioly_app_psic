@@ -10,6 +10,7 @@
     "test": "node --test tests/",
     "test:guest-nav": "node tests/browser/guest-navigation.playwright.mjs",
     "test:circuit-lab-ui": "node tests/browser/circuit-lab-ui.playwright.mjs",
+    "test:production-guest-smoke": "node tests/browser/production-guest-smoke.playwright.mjs",
     "benchmark": "node scripts/grading-benchmark.mjs",
     "benchmark:holdout": "node scripts/grading-holdout-benchmark.mjs"
   },

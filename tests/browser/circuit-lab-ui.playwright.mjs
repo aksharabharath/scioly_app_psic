@@ -125,6 +125,67 @@ function formatExpectedAmps(amps) {
   return amps === 0 ? '0.00 A' : `${amps.toFixed(amps < 0.01 ? 3 : 2)} A`;
 }
 
+async function readSeriesMeters(page) {
+  return page.evaluate(() => {
+    const values = [...document.querySelectorAll('#diagram .meter-value')].map((el) =>
+      el.textContent?.trim(),
+    );
+    const reading = document.getElementById('circuit-reading')?.textContent?.trim() ?? '';
+    return { values, reading };
+  });
+}
+
+async function assertSeriesMetersMatchReading(page, second, label) {
+  const base = { voltage: 6, first: 10, second, mode: 'series' };
+  const amps = calculateCurrent(base);
+  const expected = formatExpectedAmps(amps);
+  const expectedNum = amps.toFixed(2);
+  await page.locator('#circuit-reading', { hasText: expectedNum }).waitFor({ state: 'visible' });
+  const m = await readSeriesMeters(page);
+  assert.equal(m.values.length, 2, `${label}: meters visible`);
+  assert.equal(m.values[0], expected, `${label}: meter A`);
+  assert.equal(m.values[1], expected, `${label}: meter B`);
+  assert.match(m.reading, new RegExp(`${expectedNum}\\s*A`), `${label}: reading line`);
+}
+
+async function collectPageErrors(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  return errors;
+}
+
+async function runGuestSeriesRecap(page) {
+  const transferSamePath =
+    'The current is the same at A and B because there is still only one continuous path.';
+  await submitExplanation(
+    page,
+    'The current is the same at both points because the circuit has one continuous path.',
+  );
+  await page.locator('#circuit-reading', { hasText: '0.20' }).waitFor({ state: 'visible' });
+  await assertSeriesMetersMatchReading(page, 20, 'initial compare');
+  await page.getByRole('button', { name: '30 Ω' }).click();
+  await assertSeriesMetersMatchReading(page, 30, 'after 30 ohm compare');
+  await page.getByRole('button', { name: /fresh circuit/i }).click();
+  await page.locator('#scene-title', { hasText: /predict here|transfer/i }).waitFor({
+    state: 'visible',
+    timeout: 15_000,
+  });
+  const diagnoseWait = page.waitForResponse(
+    (res) => res.url().includes('/api/guest/diagnose') && res.request().method() === 'POST',
+    { timeout: 20_000 },
+  );
+  await page.fill('#answer', transferSamePath);
+  await page.click('#send');
+  const transferRes = await diagnoseWait;
+  const transferResult = await transferRes.json();
+  assert.equal(transferResult.classification, 'same-path');
+  await page.locator('#scene-title', { hasText: /recap/i }).waitFor({ state: 'visible', timeout: 15_000 });
+  await page.locator('#review:not([hidden])').waitFor({ state: 'visible', timeout: 10_000 });
+}
+
 async function assertSwitchReadings(page, switchOpen, label) {
   const amps = calculateCurrent({
     voltage: 6,
@@ -525,6 +586,95 @@ async function run() {
     pass('guest multi-turn predict and compare free-text');
   } catch (err) {
     fail('guest multi-turn predict and compare free-text', err);
+  }
+
+  // Regression: P21 mixed power + equal amperage stays unclear at predict
+  try {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await enterGuestLab(page);
+    const p21 =
+      'Power gets used up going through the resistor, but amperage is equal at both points.';
+    const res = await submitExplanation(page, p21);
+    assert.equal(res.body.stage, 'predict');
+    assert.equal(res.result.classification, 'unclear');
+    assert.ok(await page.locator('#circuit-reading').isHidden());
+    await ctx.close();
+    pass('guest P21 mixed power and equal amperage stays on predict');
+  } catch (err) {
+    fail('guest P21 mixed power and equal amperage stays on predict', err);
+  }
+
+  // Regression: X05 resolved correction advances to compare
+  const X05 =
+    "I used to think B was lower after the load eats current, but actually in series the amperage is the same at A and B since charge can't peel off sideways.";
+  try {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await enterGuestLab(page);
+    const res = await submitExplanation(page, X05);
+    assert.equal(res.result.classification, 'same-path');
+    await page.locator('#circuit-reading', { hasText: '0.20' }).waitFor({ state: 'visible' });
+    assert.equal(await page.getByRole('button', { name: /fresh circuit/i }).count(), 1);
+    await ctx.close();
+    pass('guest X05 corrected misconception reaches compare');
+  } catch (err) {
+    fail('guest X05 corrected misconception reaches compare', err);
+  }
+
+  // Duplicate Send blocked while diagnose in flight
+  try {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await page.route('**/api/guest/diagnose', async (route) => {
+      await new Promise((r) => setTimeout(r, 400));
+      await route.continue();
+    });
+    await enterGuestLab(page);
+    let posts = 0;
+    page.on('request', (req) => {
+      if (req.url().includes('/api/guest/diagnose') && req.method() === 'POST') posts += 1;
+    });
+    await page.fill('#answer', 'One continuous path means the same current at A and B.');
+    const first = page.click('#send');
+    await page.waitForTimeout(50);
+    const disabled = await page.locator('#send').isDisabled();
+    await first;
+    await page.waitForTimeout(600);
+    assert.ok(disabled, 'Send should disable while thinking');
+    assert.equal(posts, 1, 'only one diagnose POST per explanation');
+    await ctx.close();
+    pass('duplicate Send does not double-post diagnose');
+  } catch (err) {
+    fail('duplicate Send does not double-post diagnose', err);
+  }
+
+  // Golden guest path: landing → recap with meter sync and no page errors
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    const pageErrors = await collectPageErrors(page);
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-action="guest-circuit"]').click();
+    await page.locator('#test-drive-dialog[open]').waitFor();
+    await page.click('#test-drive-continue');
+    await page.locator('#lab:not([hidden])').waitFor({ state: 'visible', timeout: 20_000 });
+    await runGuestSeriesRecap(page);
+    const reviewText = await page.locator('#review').textContent();
+    assert.match(reviewText ?? '', /series loop|both meters|one.path|current/i);
+    assert.match(await page.locator('#test-drive-banner-text').textContent() ?? '', /Series Circuits only/i);
+    assert.equal(
+      await page.getByRole('button', { name: /open switch/i }).count(),
+      0,
+      'guest must not expose switches lesson controls',
+    );
+    const status = await page.locator('#status').textContent();
+    assert.doesNotMatch(status ?? '', /^Thinking$/);
+    assert.equal(pageErrors.length, 0, pageErrors.join(' | '));
+    await ctx.close();
+    pass('guest golden path landing to recap without page errors');
+  } catch (err) {
+    fail('guest golden path landing to recap without page errors', err);
   }
 
   // API 500 recovery
