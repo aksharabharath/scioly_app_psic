@@ -4,14 +4,14 @@
 **Status:** COMPLETE
 **Date:** 2026-12-22
 **Git HEAD:** `968c1478211c063eb1990bad3ef99c733f3b32a4`
-**Classifier:** `/Users/radha/scioly-pip/scioly_app_psic/grading.mjs`
+**Classifier:** `grading.mjs`
 
 ## Frozen dataset checksums (SHA-256)
 
 - `docs/evidence/validation/independent_eval_wave2_candidates.csv`: `7a3f1893b60a58ecf010bfe82ba813bd9d786268ab823fa5e6c72a0302d443be`
-- `/Users/radha/scioly-pip/PSIC_Private/07_Evidence_Package/wave2_independent_eval/reviewer_labels_wave2_LOCKED_2026-12-22.csv`: `ed7965d325e0829d9ac9a0fc0a637a5b9ca9e4408404aace84e06815c2ad568e`
+- `reviewer_labels_wave2_LOCKED_2026-12-22.csv`: `ed7965d325e0829d9ac9a0fc0a637a5b9ca9e4408404aace84e06815c2ad568e`
 
-**Label lock metadata:** {"reviewerId":"coach_review","labelingDate":"2026-12-22","reviewerCount":1,"labelFile":"/Users/radha/scioly-pip/PSIC_Private/07_Evidence_Package/wave2_independent_eval/reviewer_labels_wave2_LOCKED_2026-12-22.csv","labelFileChecksum":"ed7965d325e0829d9ac9a0fc0a637a5b9ca9e4408404aace84e06815c2ad568e","joinMethod":"case_id"}
+**Label lock metadata:** {"reviewerId":"coach_review","labelingDate":"2026-12-22","reviewerCount":1,"labelFile":"reviewer_labels_wave2_LOCKED_2026-12-22.csv","labelFileChecksum":"ed7965d325e0829d9ac9a0fc0a637a5b9ca9e4408404aace84e06815c2ad568e","joinMethod":"case_id"}
 
 ## Summary
 
