@@ -161,6 +161,49 @@ function predictSamePathFromSeriesContext(text) {
   );
 }
 
+const CORRECTION_PIVOT = /\b(?:,\s*)?but\s+actually\b/i;
+
+function hasResolvedCorrection(text) {
+  return (
+    CORRECTION_PIVOT.test(text) ||
+    (/\b(?:i\s+)?used\s+to\s+think\b/i.test(text) && /\bbut\s+actually\b/i.test(text))
+  );
+}
+
+/** After an explicit correction pivot, only the suffix states the student's current claim. */
+function activeClaimSuffix(text) {
+  const match = text.match(CORRECTION_PIVOT);
+  if (match) return text.slice(match.index + match[0].length).trim();
+  return text;
+}
+
+function usesCurrentClaim(text) {
+  if (hasResolvedCorrection(text)) {
+    return matchesAny(USES_CURRENT_PATTERNS, activeClaimSuffix(text));
+  }
+  return matchesAny(USES_CURRENT_PATTERNS, text);
+}
+
+/** Equal-current and less-current claims in one unrevised answer (e.g. "same but less after the load"). */
+export function contradictoryEqualAndLessCurrent(text) {
+  if (hasResolvedCorrection(text)) return false;
+  const normalized = normalizeStudentText(text);
+  const equalCue =
+    matchesAny(SAME_PATH_PATTERNS, normalized) ||
+    /\b(?:the\s+)?current\s+is\s+(?:the\s+)?same\b/i.test(normalized) ||
+    /\b(?:same|equal)\s+(?:current|amps?|amperage|reading)\b/i.test(normalized);
+  const lessCue =
+    matchesAny(USES_CURRENT_PATTERNS, normalized) ||
+    /\b(?:less|lower|weaker|smaller|decreased?)\s+(?:current|amps?|amperage|reading)\b/i.test(
+      normalized,
+    ) ||
+    /\b(?:current|amps?|amperage)\s+is\s+(?:less|lower|weaker)\b/i.test(normalized) ||
+    /\b(?:less|lower|weaker)\s+after\s+(?:the\s+)?(?:load|resistor|bulb|component)\b/i.test(
+      normalized,
+    );
+  return equalCue && lessCue;
+}
+
 export function classifyLocally(stage, answer) {
   const text = normalizeStudentText(answer);
   if (!text || stage === "explore") return "unclear";
@@ -172,7 +215,9 @@ export function classifyLocally(stage, answer) {
     return recognizesNoCurrent && explainsOpenPath ? "open-no-current" : "unclear";
   }
 
-  const usesCurrent = matchesAny(USES_CURRENT_PATTERNS, text);
+  if (contradictoryEqualAndLessCurrent(text)) return "unclear";
+
+  const usesCurrent = usesCurrentClaim(text);
   const nearBattery = matchesAny(NEAR_BATTERY_PATTERNS, text);
   const samePath =
     matchesAny(SAME_PATH_PATTERNS, text) ||

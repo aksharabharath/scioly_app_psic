@@ -1395,7 +1395,7 @@ function setSwitch(open, proposal) {
   switchOpen = open;
   applyPresentation(proposal);
   say(proposal?.reply || (open ? 'The break stops the current throughout the loop. Both meters read zero amperes.'
-    : 'There is a complete path again. Both meters read 0.20 amperes.'), true, proposal?.focus);
+    : `There is a complete path again. Both meters read ${readout()} amperes.`), true, proposal?.focus);
 }
 
 async function handleAnswer(text, spoken = false) {

@@ -188,3 +188,71 @@ test("compare stage local builder — reconsideration", () => {
 test("classifyLocally explore stays unclear", () => {
   assert.equal(classifyLocally("explore", "both meters match"), "unclear");
 });
+
+test("Round 1 P20: contradictory predict coaching and payload", async () => {
+  const answer = "The current is the same but less after the load.";
+  const result = diagnosePredictFeedback(answer, 1);
+  assert.equal(result.classification, "unclear");
+  assert.equal(result.category, "contradictory-equal-and-less");
+  assert.match(result.reply ?? "", /cannot both be true|same and also less/i);
+  const payload = await buildDiagnosePayload({
+    answer,
+    useAi: false,
+    stage: "predict",
+    circuit: { voltage: 6, first: 10, second: 20 },
+  });
+  assert.equal(payload.classification, "unclear");
+  assert.ok(payload.presentation?.reply);
+});
+
+test("Round 1 P21: mixed power and equal amperage stays unclear", async () => {
+  const answer =
+    "Power gets used up going through the resistor, but amperage is equal at both points.";
+  assert.equal(classifyLocally("predict", answer), "unclear");
+  const payload = await buildDiagnosePayload({
+    answer,
+    useAi: false,
+    stage: "predict",
+    circuit: { voltage: 6, first: 10, second: 20 },
+  });
+  assert.equal(payload.classification, "unclear");
+});
+
+test("Round 1 X05: corrected misconception classifies same-path", () => {
+  const answer =
+    "I used to think B was lower after the load eats current, but actually in series the amperage is the same at A and B since charge can't peel off sideways.";
+  assert.equal(classifyLocally("predict", answer), "same-path");
+  assert.equal(diagnosePredictFeedback(answer, 1).classification, "same-path");
+});
+
+test("Round 1 E04: compare explore coaches uses-current with meter reading", async () => {
+  const answer = "The resistor uses up current so B must be lower.";
+  const payload = await buildDiagnosePayload({
+    answer,
+    useAi: false,
+    stage: "explore",
+    circuit: { voltage: 6, first: 10, second: 20 },
+  });
+  assert.equal(payload.classification, "unclear");
+  assert.match(payload.presentation?.reply ?? "", /0\.20/);
+  assert.match(payload.presentation?.reply ?? "", /not used up|same.*amperage|both meters/i);
+  const neutral = await buildDiagnosePayload({
+    answer: "Both meters show the same reading here.",
+    useAi: false,
+    stage: "explore",
+    circuit: { voltage: 6, first: 10, second: 20 },
+  });
+  assert.match(neutral.presentation?.reply ?? "", /predicted|match what you predicted/i);
+  assert.doesNotMatch(neutral.presentation?.reply ?? "", /not used up current/i);
+});
+
+test("energy-vs-current coaching does not offer less current as valid prediction", () => {
+  const reply = buildLocalPresentation(
+    "predict",
+    "The load burns energy so the reading drops.",
+    "unclear",
+    1,
+  )?.reply;
+  assert.match(reply ?? "", /not used up|same charge flows/i);
+  assert.doesNotMatch(reply ?? "", /less after the resistor/i);
+});

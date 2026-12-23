@@ -33,6 +33,47 @@ test('conflicting evidence returns unclear', () => {
   );
 });
 
+test('Round 1 priority: contradictory same and less after load (P20)', () => {
+  assert.equal(
+    classifyLocally('predict', 'The current is the same but less after the load.'),
+    'unclear',
+  );
+});
+
+test('Round 1 priority: power used up vs equal amperage without resolution (P21)', () => {
+  assert.equal(
+    classifyLocally(
+      'predict',
+      'Power gets used up going through the resistor, but amperage is equal at both points.',
+    ),
+    'unclear',
+  );
+});
+
+test('Round 1 priority: resolved misconception correction (X05)', () => {
+  assert.equal(
+    classifyLocally(
+      'predict',
+      "I used to think B was lower after the load eats current, but actually in series the amperage is the same at A and B since charge can't peel off sideways.",
+    ),
+    'same-path',
+  );
+});
+
+test('Round 1 priority: negated misconception still same-path (regression)', () => {
+  assert.equal(
+    classifyLocally('predict', 'The resistor does not use up current. The reading is the same at A and B.'),
+    'same-path',
+  );
+});
+
+test('Round 1 priority: clear uses-current unchanged', () => {
+  assert.equal(
+    classifyLocally('predict', 'The first resistor uses up current, so meter B reads less.'),
+    'uses-current',
+  );
+});
+
 test('transfer requires path reasoning for same-current alone', () => {
   assert.equal(classifyLocally('transfer', 'Same at both points.'), 'unclear');
   assert.equal(classifyLocally('transfer', 'Same at both because there is one closed path.'), 'same-path');

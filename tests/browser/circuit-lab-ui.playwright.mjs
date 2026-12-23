@@ -70,12 +70,91 @@ async function submitExplanation(page, text, { waitDiagnose = true } = {}) {
   };
 }
 
+async function acceptPrivacyContinue(page) {
+  const dialog = page.locator('#privacy-dialog[open]');
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.click('#privacy-continue');
+    await dialog.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {});
+  }
+}
+
+async function registerDisposableAccount(apiContext) {
+  const username = `pw_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const password = 'LocalSwitch9';
+  const res = await apiContext.post(`${BASE}/api/account/register`, {
+    data: { username, password },
+    headers: { 'Content-Type': 'application/json' },
+  });
+  assert.equal(res.status(), 201, 'disposable account registration');
+  return { username, password };
+}
+
+async function submitSignedInExplanation(page, text, { waitDiagnose = true } = {}) {
+  let diagnoseWait;
+  if (waitDiagnose && text.trim()) {
+    diagnoseWait = page.waitForResponse(
+      (res) =>
+        /\/api\/diagnose$/.test(new URL(res.url()).pathname) && res.request().method() === 'POST',
+      { timeout: 20_000 },
+    );
+  }
+  await page.fill('#answer', text);
+  await page.click('#send');
+  if (!waitDiagnose || !text.trim()) return null;
+  const response = await diagnoseWait;
+  return {
+    status: response.status(),
+    body: JSON.parse(response.request().postData() || '{}'),
+    result: await response.json(),
+  };
+}
+
+async function readSwitchMeters(page) {
+  return page.evaluate(() => {
+    const values = [...document.querySelectorAll('#diagram .meter-value')].map((el) =>
+      el.textContent?.trim(),
+    );
+    const reading = document.getElementById('circuit-reading')?.textContent?.trim() ?? '';
+    const switchLabel =
+      document.querySelector('#diagram [aria-label*="switch" i]')?.getAttribute('aria-label') ?? '';
+    return { values, reading, switchLabel };
+  });
+}
+
+function formatExpectedAmps(amps) {
+  return amps === 0 ? '0.00 A' : `${amps.toFixed(amps < 0.01 ? 3 : 2)} A`;
+}
+
+async function assertSwitchReadings(page, switchOpen, label) {
+  const amps = calculateCurrent({
+    voltage: 6,
+    first: 10,
+    second: 20,
+    mode: 'switch',
+    switchOpen,
+  });
+  const expected = formatExpectedAmps(amps);
+  const expectedNum = amps.toFixed(2);
+  await page.locator('#circuit-reading', { hasText: expectedNum }).waitFor({ state: 'visible' });
+  const m = await readSwitchMeters(page);
+  assert.equal(m.values.length, 2, `${label}: both meters visible`);
+  assert.equal(m.values[0], expected, `${label}: meter A`);
+  assert.equal(m.values[1], expected, `${label}: meter B`);
+  assert.match(m.reading, new RegExp(`${expectedNum}\\s*A`), `${label}: circuit-reading line`);
+  if (switchOpen) {
+    assert.match(m.switchLabel, /open switch/i, `${label}: diagram switch state`);
+  } else {
+    assert.match(m.switchLabel, /closed switch/i, `${label}: diagram switch state`);
+  }
+}
+
 async function run() {
   let browser;
+  const launchArgs = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
   try {
-    browser = await chromium.launch({ channel: 'chrome' });
+    browser = await chromium.launch({ channel: 'chrome', args: launchArgs });
   } catch {
-    browser = await chromium.launch();
+    browser = await chromium.launch({ args: launchArgs });
   }
   let passed = 0;
   const failures = [];
@@ -286,6 +365,84 @@ async function run() {
     fail('transfer stage same-path for continuous-path explanation', err);
   }
 
+  // Guest: series predict → compare → transfer → recap (no signed-in switches lesson)
+  const transferSamePath =
+    "The current is the same at A and B because there is still only one continuous path.";
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await enterGuestLab(page);
+    await page.waitForTimeout(2000);
+    await submitExplanation(
+      page,
+      "The current is the same at both points because the circuit has one continuous path.",
+    );
+    await page.locator("#circuit-reading", { hasText: "0.20" }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /fresh circuit/i }).click();
+    await page.locator("#scene-title", { hasText: /predict here|fresh circuit|transfer/i }).waitFor({
+      state: "visible",
+      timeout: 15_000,
+    });
+    const diagnoseWait = page.waitForResponse(
+      (res) => res.url().includes("/api/guest/diagnose") && res.request().method() === "POST",
+      { timeout: 20_000 },
+    );
+    await page.fill("#answer", transferSamePath);
+    await page.click("#send");
+    const transferRes = await diagnoseWait;
+    const transferBody = JSON.parse(transferRes.request().postData() || "{}");
+    const transferResult = await transferRes.json();
+    assert.equal(transferBody.stage, "transfer");
+    assert.equal(transferResult.classification, "same-path");
+    await page.locator("#scene-title", { hasText: /recap/i }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator("#review:not([hidden])").waitFor({ state: "visible", timeout: 10_000 });
+    const pipRecap = await page.locator("#pip-feedback-text").textContent();
+    assert.match(pipRecap ?? "", /recap|one-path rule|applied/i);
+    assert.equal(await page.getByRole("button", { name: /open switch/i }).count(), 0);
+    const banner = await page.locator("#test-drive-banner-text").textContent();
+    assert.match(banner ?? "", /Series Circuits only/i);
+    await ctx.close();
+    pass("guest transfer completes to recap without switches lesson");
+  } catch (err) {
+    fail("guest transfer completes to recap without switches lesson", err);
+  }
+
+  // Guest P20: contradictory predict — no compare advance, meters stay hidden
+  const P20_ANSWER = 'The current is the same but less after the load.';
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await enterGuestLab(page);
+    await page.waitForTimeout(2000);
+    const res = await submitExplanation(page, P20_ANSWER);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.stage, 'predict');
+    assert.equal(res.body.answer, P20_ANSWER);
+    assert.equal(res.result.classification, 'unclear');
+    assert.equal(res.result.presentation?.category, 'contradictory-equal-and-less');
+    const pip = await page.locator('#pip-feedback-text').textContent();
+    assert.match(pip ?? '', /cannot both be true|same and also less/i);
+    assert.doesNotMatch(pip ?? '', /^$/);
+    assert.ok(await page.locator('#circuit-reading').isHidden(), 'meters must not show on P20');
+    const ui = await page.evaluate(() => ({
+      hint: document.getElementById('circuit-guest-hint')?.textContent ?? '',
+      clarifying: document.getElementById('lab')?.classList.contains('lab-clarifying-prediction'),
+      title: document.getElementById('scene-title')?.textContent ?? '',
+    }));
+    assert.match(ui.hint, /Step 1/i, 'guest hint must remain predict step');
+    assert.ok(ui.clarifying, 'clarifying prediction UI should be active');
+    assert.doesNotMatch(ui.hint, /Step 2/i);
+    assert.equal(
+      await page.getByRole('button', { name: /fresh circuit/i }).count(),
+      0,
+      'compare transfer control must not appear during predict',
+    );
+    await ctx.close();
+    pass('guest P20 contradictory predict stays on step 1');
+  } catch (err) {
+    fail('guest P20 contradictory predict stays on step 1', err);
+  }
+
   // Guest: unclear prediction clarification, compare free-text (local rules)
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -325,6 +482,24 @@ async function run() {
     assert.equal(res.body.stage, 'explore');
     const pipCompare1 = await page.locator('#pip-feedback-text').textContent();
     assert.match(pipCompare1 ?? '', /0\.20|predicted|meters/i);
+
+    res = await submitExplanation(page, 'The resistor uses up current so B must be lower.');
+    assert.equal(res.body.stage, 'explore');
+    assert.equal(res.result.classification, 'unclear');
+    assert.equal(
+      res.result.presentation?.category,
+      'compare-uses-current',
+      'compare misconception must use dedicated coaching category',
+    );
+    const pipMisconception = await page.locator('#pip-feedback-text').textContent();
+    assert.match(pipMisconception ?? '', /not used up/i);
+    assert.match(pipMisconception ?? '', /0\.20\s*A/i);
+    assert.match(pipMisconception ?? '', /B would read lower|read lower/i);
+    assert.doesNotMatch(
+      pipMisconception ?? '',
+      /^Look at the live readings \(0\.20 A at A and B\)\. Do they agree or disagree with what you predicted\?$/,
+    );
+    assert.match(await page.locator('#circuit-guest-hint').textContent() ?? '', /Step 2/i);
 
     res = await submitExplanation(page, 'What time is lunch?');
     const pipCompare2 = await page.locator('#pip-feedback-text').textContent();
@@ -370,6 +545,63 @@ async function run() {
     pass('API 500 shows error and Ready status');
   } catch (err) {
     fail('API 500 shows error and Ready status', err);
+  }
+
+  // Signed-in Switches lesson: open/close meter readings
+  const OPEN_STAGE_ANSWER =
+    'Neither point has current because the open switch breaks the path.';
+  try {
+    const probe = await fetch(`${BASE}/api/account`);
+    if (probe.status === 404) {
+      throw new Error('Accounts API unavailable (guest-only host); cannot sign in for Switches lesson.');
+    }
+    const bootstrap = await probe.json();
+    if (!bootstrap.registrationOpen) {
+      throw new Error(
+        'Registration closed on this server; cannot create a disposable test account for Switches lesson.',
+      );
+    }
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      permissions: ['microphone'],
+    });
+    const { username } = await registerDisposableAccount(ctx.request);
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await page.locator('#account-open', { hasText: username }).waitFor({ state: 'visible', timeout: 15_000 });
+    await page.locator('[data-lesson-id="switches"]').click();
+    await acceptPrivacyContinue(page);
+    await page.locator('#lab:not([hidden])').waitFor({ state: 'visible', timeout: 15_000 });
+    assert.equal(
+      await page.locator('#test-drive-banner').isHidden(),
+      true,
+      'signed-in switches must not use guest demo banner',
+    );
+    await page.click('#session');
+    await acceptPrivacyContinue(page);
+    await page.locator('#answer:not([disabled])').waitFor({ state: 'visible', timeout: 25_000 });
+    const openRes = await submitSignedInExplanation(page, OPEN_STAGE_ANSWER);
+    assert.equal(openRes.status, 200);
+    assert.equal(openRes.body.stage, 'open');
+    assert.equal(openRes.result.classification, 'open-no-current');
+    await page.getByRole('button', { name: 'Close switch' }).waitFor({ state: 'visible', timeout: 15_000 });
+    await assertSwitchReadings(page, true, 'after open-switch explanation');
+    await page.getByRole('button', { name: 'Close switch' }).click();
+    await assertSwitchReadings(page, false, 'switch closed');
+    await page.getByRole('button', { name: 'Open switch' }).click();
+    await assertSwitchReadings(page, true, 'switch reopened');
+    await page.getByRole('button', { name: 'Close switch' }).click();
+    await assertSwitchReadings(page, false, 'second close');
+    await page.getByRole('button', { name: 'Open switch' }).click();
+    await assertSwitchReadings(page, true, 'second reopen');
+    assert.ok(
+      await page.getByRole('button', { name: /open switch|close switch/i }).isEnabled(),
+      'toggle control stays usable after repeated toggling',
+    );
+    await ctx.close();
+    pass('signed-in switches lesson meter toggling');
+  } catch (err) {
+    fail('signed-in switches lesson meter toggling', err);
   }
 
   // Guest notice Escape
