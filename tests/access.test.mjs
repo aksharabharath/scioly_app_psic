@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {accessPolicy, resolveRegistrationOpen} from '../access.mjs';
+import {accessPolicy, resolveRegistrationOpen, resolveRegistrationPolicy} from '../access.mjs';
 import {createAccounts} from '../accounts.mjs';
 import {Readable} from 'node:stream';
 
@@ -26,6 +26,22 @@ test('registration defaults: local open, public demo closed, env overrides', () 
     registrationEnv: 'closed',
   }), false);
   assert.equal(resolveRegistrationOpen({httpsOrigin: 'https://computer.tailnet.ts.net'}), true);
+  assert.equal(
+    resolveRegistrationPolicy({
+      httpsOrigin: 'https://pipscioly.vercel.app',
+      registrationEnv: 'allowlist',
+      allowlistEnv: 'pilot_01',
+    }).mode,
+    'allowlist',
+  );
+  assert.equal(
+    resolveRegistrationPolicy({
+      httpsOrigin: 'https://pipscioly.vercel.app',
+      registrationEnv: 'allowlist',
+      allowlistEnv: '',
+    }).registrationOpen,
+    false,
+  );
 });
 
 test('public demo separates login and per-user provider budgets', () => {

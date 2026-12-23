@@ -224,6 +224,7 @@ export function drawSignedOutHome(container, handlers = {}) {
   }
   const guestOnlyHost = Boolean(handlers.guestOnlyHost);
   const registrationOpen = handlers.registrationOpen !== false;
+  const registrationMode = handlers.registrationMode ?? 'closed';
   const root = node('div', '', 'public-home');
   const welcome = template.content.firstElementChild.cloneNode(true);
   welcome.querySelector('[data-action="guest-circuit"]')?.addEventListener('click', () => handlers.onGuestCircuit?.());
@@ -241,14 +242,14 @@ export function drawSignedOutHome(container, handlers = {}) {
     }
   }
   const intro = welcome.querySelector('.landing-hero-intro');
-  if (intro) intro.innerHTML = landingHeroIntroHtml(guestOnlyHost);
+  if (intro) intro.innerHTML = landingHeroIntroHtml(guestOnlyHost, registrationOpen, registrationMode);
   const hostNotice = welcome.querySelector('.landing-host-notice');
   if (hostNotice) {
     hostNotice.hidden = !guestOnlyHost;
     if (guestOnlyHost) hostNotice.textContent = hostNoticeText(true);
   }
   const landingNote = welcome.querySelector('.landing-note');
-  if (landingNote) landingNote.textContent = landingNoteText(guestOnlyHost);
+  if (landingNote) landingNote.textContent = landingNoteText(guestOnlyHost, registrationOpen, registrationMode);
   welcome.querySelector('[data-action="privacy"]')?.addEventListener('click', () => handlers.onPrivacy?.());
 
   const catalog = node('section', '', 'public-catalog');

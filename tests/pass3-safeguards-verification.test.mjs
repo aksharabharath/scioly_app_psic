@@ -11,12 +11,20 @@ async function readSource(rel) {
   return readFile(join(root, rel), "utf8");
 }
 
-test("Pass 2: public registration closed unless CIRCUIT_LAB_REGISTRATION=open", () => {
+test("Pass 2: public registration closed unless CIRCUIT_LAB_REGISTRATION=open or valid allowlist", () => {
   assert.equal(resolveRegistrationOpen({ httpsOrigin: "https://pipscioly.vercel.app" }), false);
   assert.equal(
     resolveRegistrationOpen({
       httpsOrigin: "https://pipscioly.vercel.app",
       registrationEnv: "open",
+    }),
+    true,
+  );
+  assert.equal(
+    resolveRegistrationOpen({
+      httpsOrigin: "https://pipscioly.vercel.app",
+      registrationEnv: "allowlist",
+      allowlistEnv: "pilot_user",
     }),
     true,
   );

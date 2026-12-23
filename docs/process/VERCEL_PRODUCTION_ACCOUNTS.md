@@ -9,7 +9,8 @@ Pip on Vercel serves static files from `public/` and Node serverless functions u
 | `CIRCUIT_LAB_HTTPS_ORIGIN` | **Yes** | Canonical public origin, e.g. `https://pipscioly.vercel.app` (origin guard + registration defaults). |
 | `TURSO_DATABASE_URL` | **Yes for accounts** | Turso/libSQL database URL (`libsql://…`). Without this, `/api/account/*` returns **503** on Vercel. |
 | `TURSO_AUTH_TOKEN` | **Yes for accounts** | Turso auth token for the database above. |
-| `CIRCUIT_LAB_REGISTRATION` | Optional | `open` or `closed`. Default on public HTTPS (e.g. production): **closed**. Set to `open` only after operator review. Local loopback defaults to **open** when unset. |
+| `CIRCUIT_LAB_REGISTRATION` | Optional | `closed`, `open`, or `allowlist`. Default on public HTTPS (e.g. production): **closed**. Set to `open` only after operator review. Use `allowlist` for a coach-controlled pilot. Local loopback defaults to **open** when unset. |
+| `CIRCUIT_LAB_REGISTRATION_ALLOWLIST` | Required when mode is `allowlist` | Comma-separated pseudonym usernames (3–32 chars, same rules as login). Max **50** entries. Invalid or empty list **fails closed** (registration behaves as closed). Never commit real student names. |
 | `PIP_EXTERNAL_AI` | Optional | Must be `enabled` to allow Fireworks/DeepSeek processing. Default: **off** even if `FIREWORKS_API_KEY` is set. |
 | `PIP_HOSTED_VOICE` | Optional | Must be `enabled` to allow Deepgram STT/TTS. Default: **off** even if `DEEPGRAM_API_KEY` is set. |
 | `PIP_BROWSER_SPEECH` | Optional | Must be `enabled` to allow browser `SpeechRecognition` in the client. Default: **off**. |
@@ -29,7 +30,7 @@ Do **not** set `CIRCUIT_LAB_DB` on Vercel. Local SQLite files are not persistent
 | Route | Auth | Notes |
 |-------|------|-------|
 | `GET /api/account` | Optional | Session bootstrap |
-| `POST /api/account/register` | No | Registration when open |
+| `POST /api/account/register` | No | Registration when `open`, or when `allowlist` and username is listed |
 | `POST /api/account/login` | No | |
 | `POST /api/account/logout` | No | |
 | `POST /api/account/delete` | Session | Deletes user-owned rows |

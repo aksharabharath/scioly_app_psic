@@ -75,6 +75,8 @@ let lessonId = seriesId;
 let practicePhase = 'first';
 let branchOpen = false;
 let stage = 'predict';
+/** Per-stage count of consecutive local "unclear" diagnoses (guest coaching loop). */
+let unclearAttempts = { predict: 0, transfer: 0, open: 0, compare: 0 };
 let active = false;
 let signedInUser = null;
 let testDriveMode = false;

@@ -116,7 +116,7 @@ A Quick Tunnel or similar public HTTPS URL can expose the app to anyone with the
 - Provider API usage (cost and data processing) from anonymous visitors
 - SQLite data on the demo host accumulating usernames and progress
 
-**Default (Pass 2):** When `CIRCUIT_LAB_HTTPS_ORIGIN` is a public HTTPS proxy (not `*.ts.net`), **registration is closed** unless `CIRCUIT_LAB_REGISTRATION=open` is set intentionally. Turso account storage alone does **not** open registration.
+**Default (Pass 2):** When `CIRCUIT_LAB_HTTPS_ORIGIN` is a public HTTPS proxy (not `*.ts.net`), **registration is closed** unless `CIRCUIT_LAB_REGISTRATION=open` or `allowlist` (with a valid `CIRCUIT_LAB_REGISTRATION_ALLOWLIST`) is set intentionally. Turso account storage alone does **not** open registration.
 
 **External AI and hosted voice (Pass 2):** Processing by Fireworks or Deepgram is **disabled by default** on all hosts. Operators must set `PIP_EXTERNAL_AI=enabled` and/or `PIP_HOSTED_VOICE=enabled` after review, in addition to API keys. See [PASS2_CHILD_PRIVACY_SAFEGUARDS.md](./PASS2_CHILD_PRIVACY_SAFEGUARDS.md).
 
@@ -169,7 +169,7 @@ Self-service **account deletion** is available in the account dialog. Signed-in 
 ## Operational checklist — public demos
 
 - [ ] Set `CIRCUIT_LAB_HTTPS_ORIGIN` to the tunnel’s HTTPS origin.
-- [ ] Leave registration **closed** unless intentionally recruiting users (`CIRCUIT_LAB_REGISTRATION=open` only when needed).
+- [ ] Leave registration **closed** unless intentionally recruiting users (`open` = unrestricted, or `allowlist` + pilot usernames only).
 - [ ] Restrict who receives the demo URL; prefer Cloudflare Access or similar when feasible.
 - [ ] Set Fireworks and Deepgram **usage limits/alerts**; use dedicated API keys for demos.
 - [ ] **Stop the tunnel** when the demo ends.
@@ -182,7 +182,8 @@ Self-service **account deletion** is available in the account dialog. Signed-in 
 | Variable | Effect on privacy / access |
 |----------|----------------------------|
 | `CIRCUIT_LAB_HTTPS_ORIGIN` | Enables public-demo mode detection; required for correct Secure cookies behind HTTPS |
-| `CIRCUIT_LAB_REGISTRATION` | `open` — allow signup; `closed` — block signup; unset — open on loopback, **closed** on public HTTPS |
+| `CIRCUIT_LAB_REGISTRATION` | `closed` / `open` / `allowlist` (pilot); unset — open on loopback, **closed** on public HTTPS |
+| `CIRCUIT_LAB_REGISTRATION_ALLOWLIST` | Comma-separated pilot usernames when mode is `allowlist` (max 50; invalid → closed) |
 | `PIP_EXTERNAL_AI` | Must be `enabled` to allow Fireworks processing (default off); API key alone is **not** enough |
 | `PIP_HOSTED_VOICE` | Must be `enabled` to allow Deepgram STT/TTS on `/api/transcribe` and `/api/speech` (default off) |
 | `PIP_BROWSER_SPEECH` | Must be `enabled` for in-browser `SpeechRecognition` in the client (vendor-dependent; **not** Deepgram hosted voice) |

@@ -1,6 +1,11 @@
 // Server configuration decides whether this instance accepts registrations.
 // Request headers cannot switch a public instance to private mode.
 
+/** Same character rules as accounts.mjs username validation. */
+export const REGISTRATION_USERNAME_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
+
+export const MAX_REGISTRATION_ALLOWLIST_SIZE = 50;
+
 /** True when CIRCUIT_LAB_HTTPS_ORIGIN points at a public HTTPS proxy (not Tailscale Serve). */
 export function isPublicHttpsDemo(httpsOrigin) {
   if (!httpsOrigin) return false;
@@ -10,15 +15,62 @@ export function isPublicHttpsDemo(httpsOrigin) {
 }
 
 /**
- * Registration is closed unless an operator sets CIRCUIT_LAB_REGISTRATION=open.
- * Local loopback hosts default open when unset; public HTTPS hosts default closed.
- * CIRCUIT_LAB_REGISTRATION=open|closed overrides defaults.
+ * @returns {'closed' | 'open' | 'allowlist'}
  */
-export function resolveRegistrationOpen({httpsOrigin, registrationEnv} = {}) {
+export function resolveRegistrationMode({ httpsOrigin, registrationEnv } = {}) {
   const env = (registrationEnv ?? process.env.CIRCUIT_LAB_REGISTRATION ?? '').trim().toLowerCase();
-  if (env === 'closed') return false;
-  if (env === 'open') return true;
-  return !isPublicHttpsDemo(httpsOrigin);
+  if (env === 'closed') return 'closed';
+  if (env === 'open') return 'open';
+  if (env === 'allowlist') return 'allowlist';
+  return isPublicHttpsDemo(httpsOrigin) ? 'closed' : 'open';
+}
+
+/**
+ * @param {string | undefined} allowlistEnv
+ * @returns {Set<string> | null} null when missing, invalid, or over cap (fail closed).
+ */
+export function parseRegistrationAllowlist(allowlistEnv) {
+  const raw = (allowlistEnv ?? process.env.CIRCUIT_LAB_REGISTRATION_ALLOWLIST ?? '').trim();
+  if (!raw) return null;
+  const set = new Set();
+  for (const part of raw.split(',')) {
+    const name = part.trim().toLowerCase();
+    if (!name) continue;
+    if (!REGISTRATION_USERNAME_PATTERN.test(name)) return null;
+    set.add(name);
+    if (set.size > MAX_REGISTRATION_ALLOWLIST_SIZE) return null;
+  }
+  if (set.size === 0) return null;
+  return set;
+}
+
+/**
+ * @returns {{ mode: 'closed' | 'open' | 'allowlist', registrationOpen: boolean, allowlist: Set<string> | null }}
+ */
+export function resolveRegistrationPolicy({
+  httpsOrigin,
+  registrationEnv,
+  allowlistEnv,
+} = {}) {
+  const mode = resolveRegistrationMode({ httpsOrigin, registrationEnv });
+  if (mode === 'allowlist') {
+    const allowlist = parseRegistrationAllowlist(allowlistEnv);
+    if (!allowlist) {
+      return { mode: 'closed', registrationOpen: false, allowlist: null };
+    }
+    return { mode: 'allowlist', registrationOpen: true, allowlist };
+  }
+  if (mode === 'open') {
+    return { mode: 'open', registrationOpen: true, allowlist: null };
+  }
+  return { mode: 'closed', registrationOpen: false, allowlist: null };
+}
+
+/**
+ * Whether the UI may offer account creation. True for open or a valid allowlist.
+ */
+export function resolveRegistrationOpen(options = {}) {
+  return resolveRegistrationPolicy(options).registrationOpen;
 }
 
 /** Client key for in-memory rate limits (best-effort on serverless). */

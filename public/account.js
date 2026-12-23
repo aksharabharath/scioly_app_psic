@@ -28,6 +28,7 @@ export function setupAccount(onChange, {
   let account = {username:null, progress:null};
   let creating = false;
   let registrationOpen = false;
+  let registrationMode = 'closed';
   let busy = false;
   let revision = 0;
   let guestOnlyHost = false;
@@ -55,7 +56,9 @@ export function setupAccount(onChange, {
       $('account-help').textContent = `Sign in to open ${pendingLessonDetail.event} · ${pendingLessonDetail.title}. Your progress saves after you start.`;
     } else {
       $('account-help').textContent = registrationOpen
-        ? 'Sign in to practice and save your progress.'
+        ? (registrationMode === 'allowlist'
+          ? 'Pilot sign-up: use the coach-assigned username below, then choose a password.'
+          : 'Sign in to practice and save your progress.')
         : 'Sign in with your existing account. New sign-ups are closed on this site — ask a parent, guardian, or coach for help.';
     }
     signout.hidden = !signedIn;
@@ -77,6 +80,9 @@ export function setupAccount(onChange, {
   function update(result, meta = {}) {
     if (typeof meta.guestOnlyHost === 'boolean') guestOnlyHost = meta.guestOnlyHost;
     if (typeof result.registrationOpen === 'boolean') registrationOpen = result.registrationOpen;
+    if (result.registrationMode === 'open' || result.registrationMode === 'allowlist' || result.registrationMode === 'closed') {
+      registrationMode = result.registrationMode;
+    }
     account = result;
     render();
     onChange(account, account.username && pendingLesson, meta);
@@ -192,6 +198,7 @@ export function setupAccount(onChange, {
     showCreateAccount,
     isGuestOnlyHost: () => guestOnlyHost,
     isRegistrationOpen: () => registrationOpen,
+    getRegistrationMode: () => registrationMode,
     retryBootstrap: runBootstrap,
     async saveProgress(progress) {
       if (!account.username || busy) return;

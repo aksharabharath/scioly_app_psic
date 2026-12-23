@@ -161,9 +161,18 @@ function accountPayload(username, progressRow, completedLessons = []) {
 export async function createAccounts({
   databasePath,
   registrationOpen = true,
+  registrationMode = registrationOpen ? "open" : "closed",
+  registrationAllowlist = null,
   env = process.env,
   sessionTtlMs = SESSION_TTL_MS,
 } = {}) {
+  const effectiveMode =
+    registrationOpen && registrationMode === "allowlist" ? "allowlist" : registrationOpen ? "open" : "closed";
+  const allowlist =
+    effectiveMode === "allowlist" && registrationAllowlist instanceof Set ? registrationAllowlist : null;
+  if (effectiveMode === "allowlist" && (!allowlist || allowlist.size === 0)) {
+    throw new Error("allowlist registration requires a non-empty registrationAllowlist Set.");
+  }
   const db = databasePath === ":memory:" && !env.TURSO_DATABASE_URL
     ? await openAccountDatabase({ ...env, CIRCUIT_LAB_DB: ":memory:" })
     : await openAccountDatabase(env);
@@ -258,7 +267,7 @@ export async function createAccounts({
       await deleteExpiredSessions.run(now);
 
       if (pathname === "/api/account/register") {
-        if (!registrationOpen) {
+        if (!registrationOpen || effectiveMode === "closed") {
           request.resume?.();
           throw new AccountError(
             403,
@@ -266,6 +275,12 @@ export async function createAccounts({
           );
         }
         const credentials = validateCredentials(await readJson(request));
+        if (effectiveMode === "allowlist" && !allowlist.has(credentials.username)) {
+          throw new AccountError(
+            403,
+            "That username is not authorized for pilot registration. Use the coach-assigned username.",
+          );
+        }
         if (await findUserByName.get(credentials.username)) {
           throw new AccountError(409, "That username is already registered.");
         }
@@ -335,7 +350,11 @@ export async function createAccounts({
         sendJson(
           response,
           200,
-          { ...(session ? await userPayload(session) : accountPayload(null, null)), registrationOpen },
+          {
+            ...(session ? await userPayload(session) : accountPayload(null, null)),
+            registrationOpen,
+            registrationMode: effectiveMode,
+          },
         );
         return true;
       }

@@ -6,7 +6,7 @@
 
 | Safeguard | Behavior |
 |-----------|----------|
-| **Registration fail-closed** | Public HTTPS hosts reject new sign-ups unless `CIRCUIT_LAB_REGISTRATION=open`. Turso availability does **not** open registration. |
+| **Registration fail-closed** | Public HTTPS hosts reject new sign-ups unless `CIRCUIT_LAB_REGISTRATION=open` or a valid `allowlist` with `CIRCUIT_LAB_REGISTRATION_ALLOWLIST`. Turso availability does **not** open registration. |
 | **External AI gate** | Fireworks/DeepSeek calls run only when `PIP_EXTERNAL_AI=enabled` **and** `FIREWORKS_API_KEY` is set. Default: **off**. Applies to guest and signed-in routes. |
 | **Hosted voice gate** | Deepgram STT/TTS runs only when `PIP_HOSTED_VOICE=enabled` **and** `DEEPGRAM_API_KEY` is set. Default: **off**. Enforced on `/api/transcribe`, `/api/speech`, and `/api/voice` rewrites. |
 | **Browser speech gate (Pass 3)** | `SpeechRecognition` in the client runs only when `PIP_BROWSER_SPEECH=enabled` (exposed via `/api/config`). Default: **off**. |
@@ -25,7 +25,7 @@
 |---------|---------|--------|
 | Fireworks AI | **Off** | `PIP_EXTERNAL_AI=enabled` + `FIREWORKS_API_KEY` |
 | Deepgram voice | **Off** | `PIP_HOSTED_VOICE=enabled` + `DEEPGRAM_API_KEY` |
-| New registration (public HTTPS) | **Off** | `CIRCUIT_LAB_REGISTRATION=open` |
+| New registration (public HTTPS) | **Off** | `CIRCUIT_LAB_REGISTRATION=open` (unrestricted) or `allowlist` + allowlist env (pilot) |
 
 ## Browser speech
 
