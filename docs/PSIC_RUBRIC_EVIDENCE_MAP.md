@@ -297,7 +297,7 @@ Demonstration video quality: clear explanation of problem, solution, process, an
 
 ### Repository support (technical context)
 
-Judges can read README, rubric map, validation overview, and live demo **before/after** watching the video. **Final video URL is not in GitHub** until you add it to submission PDF/portal.
+Judges can read README, rubric map, validation overview, and live demo **before/after** watching the video. **Demonstration video:** [https://youtu.be/Ei0oKN03DNs](https://youtu.be/Ei0oKN03DNs) (also on submission title page).
 
 ### Video evidence checklist (filming / export — external to Git)
 
@@ -312,7 +312,7 @@ Judges can read README, rubric map, validation overview, and live demo **before/
 | No implied **learning gains** | literature_review | Say “design input” for interviews |
 | Guest privacy: server sees explanation text; meters local | PSIC_SAFETY_OVERVIEW | Match spot-check |
 | AI disclosure (tools, artwork) | `psic_submission/AI_DISCLOSURE_PRE_SUBMISSION.md` (local) | Confirm before naming tools on camera |
-| Public video URL on title page | Assembly PDF | **Pending** user |
+| Public video URL on title page | Assembly PDF / HTML | [https://youtu.be/Ei0oKN03DNs](https://youtu.be/Ei0oKN03DNs) |
 | Duration ≤ competition limit | Script v4 | **Pending** export |
 
 ### Evidence in repo

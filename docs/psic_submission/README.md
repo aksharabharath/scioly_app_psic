@@ -13,7 +13,7 @@ This folder holds **ORISE written submission**, **video scripts**, **figures**, 
 
 | Asset | Notes |
 |-------|--------|
-| `Pip_PSIC_Submission.pdf` / `.html` | Final written upload; title-page **video URL** may be pending |
+| `Pip_PSIC_Submission.pdf` / `.html` | Final written upload; title-page video: [https://youtu.be/Ei0oKN03DNs](https://youtu.be/Ei0oKN03DNs) |
 | `Pip_PSIC_Video_Script_v4.md` | Filming script (local); internal fact-check drafts not on public GitHub |
 | Extra figures (`fig_12`, `fig_15`, PNG/SVG exports) | Useful for PDF/video; optional on GitHub |
 | Phase 4 audits, readiness checklists, assembly markdown | Team workflow—not required for GitHub judges |
@@ -33,7 +33,7 @@ This folder holds **ORISE written submission**, **video scripts**, **figures**, 
 ## Submitted outside GitHub
 
 - **ORISE portal upload** of PDF and demonstration video (per competition instructions).
-- **Public video URL** embedded in the written submission title page when finalized.
+- **Public video URL** on the written submission title page: [https://youtu.be/Ei0oKN03DNs](https://youtu.be/Ei0oKN03DNs).
 
 ## Optional index (local only)
 
