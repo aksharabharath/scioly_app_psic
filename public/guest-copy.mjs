@@ -12,7 +12,7 @@ export function landingHeroIntroHtml(guestOnlyHost = false, registrationOpen = t
   } else {
     accountLine = 'New here? Try the interactive <strong>Series Circuits</strong> guest lab first, or <strong>create an account</strong> to save progress.';
   }
-  return `Practice all 23 Division B events with guided lessons, saved progress, and optional voice after you sign in. ${accountLine}`;
+  return `Browse all 23 Division B events. Circuit Lab (Series Circuits) is Pip\u2019s most developed interactive experience; sign in for saved progress, guided multiple-choice, and transfer practice on study events—not the same hands-on simulations. ${accountLine}`;
 }
 
 export function hostNoticeText(guestOnlyHost = false) {
@@ -39,7 +39,7 @@ export function publicCatalogIntro(guestOnlyHost = false) {
   if (guestOnlyHost) {
     return 'Browse all Division B lessons below. Only Series Circuits runs on this preview host \u2014 other lessons need the full Pip server for sign-in, voice, and saved progress.';
   }
-  return 'Browse all practice lessons. Only Series Circuits is available as a guest demo; sign in for saved progress, voice, and the full Circuit Lab.';
+  return 'Series Circuits is Pip\u2019s most developed interactive experience (guest demo). Other signed-in study events use guided questions and transfer practice; build events are listed for reference only.';
 }
 
 export function guestBannerText({ guestOnlyHost = false } = {}) {

@@ -720,6 +720,21 @@ function setPublicShellMode(publicHome) {
 
 let guestOnlyLessonGateTarget = null;
 
+function showBuildEventUnavailableGate(lesson) {
+  const dialog = $('guest-only-lesson-dialog');
+  const body = $('guest-only-lesson-body');
+  const title = $('guest-only-lesson-title');
+  const signInBtn = $('guest-only-lesson-sign-in');
+  const guestBtn = $('guest-only-lesson-guest');
+  if (!dialog || !body) return;
+  guestOnlyLessonGateTarget = null;
+  if (title) title.textContent = 'Build event \u00b7 Simulations unavailable';
+  body.textContent = `Build-specific construction and design simulations are not currently implemented. ${lesson.event} \u00b7 ${lesson.title} is listed for reference. Try Series Circuits for Pip\u2019s interactive Circuit Lab demo.`;
+  if (signInBtn) signInBtn.hidden = true;
+  if (guestBtn) guestBtn.hidden = false;
+  dialog.showModal();
+}
+
 function showGuestOnlyLessonGate(lesson) {
   const dialog = $('guest-only-lesson-dialog');
   const body = $('guest-only-lesson-body');
@@ -756,6 +771,9 @@ function signedOutHomeHandlers() {
     onPrivacy: () => { void showPrivacyDialog({gate: false}); },
     onSignInLesson: (lesson) => {
       showGuestOnlyLessonGate(lesson);
+    },
+    onBuildEventUnavailable: (lesson) => {
+      showBuildEventUnavailableGate(lesson);
     },
   };
 }

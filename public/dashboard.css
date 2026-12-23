@@ -224,6 +224,15 @@
   color: #5a6d66;
   font-weight: 600;
 }
+.lesson-card.is-build-unavailable {
+  cursor: pointer;
+  border-style: dashed;
+  opacity: 0.9;
+}
+.lesson-card.is-build-unavailable .lesson-status.is-build-unavailable {
+  color: #6a5c5c;
+  font-weight: 600;
+}
 .lesson-card.is-guest-featured {
   border-color: #5cb894;
   box-shadow: 0 8px 28px #28745222;

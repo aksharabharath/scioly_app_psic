@@ -103,13 +103,27 @@ function progressOverview(completedCount, practicedCount, nextLesson) {
   return head;
 }
 
+export const BUILD_EVENT_LESSON_IDS = new Set([
+  'boomilever-b',
+  'elastic-launched-glider-b',
+  'roller-coaster-b',
+  'scrambler-b-0',
+]);
+
+export function isBuildEventLessonId(lessonId) {
+  return BUILD_EVENT_LESSON_IDS.has(lessonId);
+}
+
+const BUILD_EVENT_PUBLIC_FOOTNOTE =
+  'Build-specific construction and design simulations are not currently implemented.';
+
 export function lessonAvailabilityMeta(lessonId) {
   if (lessonId === 'series') {
     return {
       badge: 'Guest Interactive Demo',
       statusClass: 'lesson-availability is-guest-demo',
       featured: true,
-      footnote: '',
+      footnote: 'Pip\u2019s most developed interactive experience.',
     };
   }
   if (lessonId === 'switches') {
@@ -131,7 +145,7 @@ export function lessonAvailabilityMeta(lessonId) {
   };
 }
 
-function appendCatalogSections(container, { mode, progress, openLesson, onGuestCircuit, onSignInLesson } = {}) {
+function appendCatalogSections(container, { mode, progress, openLesson, onGuestCircuit, onSignInLesson, onBuildEventUnavailable } = {}) {
   const done = mode === 'authenticated'
     ? new Set([
       ...(progress?.completedLessons || []),
@@ -154,12 +168,19 @@ function appendCatalogSections(container, { mode, progress, openLesson, onGuestC
       const cardClasses = ['lesson-card'];
       if (complete) cardClasses.push('is-complete');
       if (availability.featured) cardClasses.push('is-guest-featured');
-      const publicBrowseOnly = mode === 'public' && lesson.id !== 'series';
+      const publicBuildBlocked = mode === 'public' && isBuildEventLessonId(lesson.id);
+      const publicBrowseOnly = mode === 'public' && lesson.id !== 'series' && !publicBuildBlocked;
       if (publicBrowseOnly) cardClasses.push('is-catalog-browse-only');
+      if (publicBuildBlocked) cardClasses.push('is-build-unavailable');
       const card = node('button', '', cardClasses.join(' '));
       card.type = 'button';
       card.dataset.lessonId = lesson.id;
-      if (publicBrowseOnly) {
+      if (publicBuildBlocked) {
+        card.setAttribute(
+          'aria-label',
+          `${lesson.event}: ${lesson.title}. Build event \u2014 simulations unavailable. ${BUILD_EVENT_PUBLIC_FOOTNOTE}`,
+        );
+      } else if (publicBrowseOnly) {
         card.setAttribute(
           'aria-label',
           `${lesson.event}: ${lesson.title}. Sign-in to access — open Series Circuits guest demo or sign in on the full server to practice.`,
@@ -180,10 +201,16 @@ function appendCatalogSections(container, { mode, progress, openLesson, onGuestC
       if (availability.footnote) {
         content.append(node('span', availability.footnote, 'lesson-footnote'));
       }
+      if (publicBuildBlocked) {
+        content.append(node('span', BUILD_EVENT_PUBLIC_FOOTNOTE, 'lesson-footnote'));
+      }
       const status = node('span', availability.badge, availability.statusClass);
       if (mode === 'authenticated') {
         status.textContent = complete ? 'Completed' : 'Explore lesson';
         status.className = complete ? 'lesson-status is-done' : 'lesson-status';
+      } else if (publicBuildBlocked) {
+        status.textContent = 'Build event \u00b7 Simulations unavailable';
+        status.className = 'lesson-status is-build-unavailable';
       } else if (publicBrowseOnly) {
         status.textContent = 'Sign-in to access';
         status.className = 'lesson-status is-catalog-browse-only';
@@ -194,6 +221,7 @@ function appendCatalogSections(container, { mode, progress, openLesson, onGuestC
         const illustration = () => art(lesson, groupIndex, 'preview');
         if (mode === 'public') {
           if (lesson.id === 'series') onGuestCircuit?.();
+          else if (publicBuildBlocked) onBuildEventUnavailable?.(lesson);
           else onSignInLesson?.(lesson, illustration);
           return;
         }
@@ -278,7 +306,7 @@ function signedInWelcome(username) {
   const heading = node('h2', `Welcome back, ${username}!`, 'dashboard-welcome-title');
   const intro = node(
     'p',
-    'Pick a lesson below to continue your Division B practice.',
+    'Pick a lesson below. Circuit Lab includes Pip\u2019s hands-on simulations; other events use guided multiple-choice and transfer practice.',
     'dashboard-welcome-intro',
   );
   section.append(eyebrow, heading, intro);
