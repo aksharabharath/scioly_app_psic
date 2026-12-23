@@ -1,7 +1,7 @@
 # Student post-use interviews — methodology (public summary)
 
 **Project:** Pip · **2027 Presidential Science Challenge, Standard Track**  
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-23 (findings/methodology synthesis in public repository—not interview session dates)
 
 This document describes **seven** de-identified elementary-age students (**S01–S07**) who **used Pip’s Circuit Lab experience** and then participated in **post-use interviews**. Pip also has **one separate student post-use conversation on December 14, 2026** (documented in submission assembly reference [3]); that participant is **not** included in S01–S07. **Eight student interviews** and **one coach interview** exist in the overall research record. This file covers **only the seven-student cohort**. It does **not** prove learning gains, classifier accuracy on real student writing, or that Pip is effective for all Science Olympiad learners.
 
@@ -57,15 +57,23 @@ All seven students **tested Pip’s Circuit Lab (series circuits) experience** b
 
 | Element | Description |
 |---------|-------------|
-| **Timing** | **After** Circuit Lab use (post-use), not during first exposure |
+| **Timing** | **After** guest **Series Circuits** Circuit Lab use (post-use), not during first exposure |
 | **Structure** | Semi-structured; **15 questions** in five areas (see [STUDENT_INTERVIEW_PROTOCOL.md](STUDENT_INTERVIEW_PROTOCOL.md)) |
 | **Focus** | Subjective experience, not scored performance |
+
+### Timing constraint (available evidence)
+
+Because all seven students used the **guest Series Circuits** flow before interviewing, these sessions **could not have occurred before** that experience was usable in the product. The guest Series Circuit Lab path was shipped in commit **`edf3281`** on **December 20, 2026** (approximately 13:56 Pacific). **Individual calendar dates** for **S01–S07**, the **order** of sessions, and the **date all seven interviews were complete** are **not recorded** in materials available in this repository. Do **not** infer that all seven occurred on December 20, 21, or 22.
+
+Public paraphrased findings A–F were **prepared for this repository on December 23, 2026** ([STUDENT_INTERVIEW_FINDINGS.md](STUDENT_INTERVIEW_FINDINGS.md)). That date is **documentation/synthesis**, not proof of when fieldwork ended.
+
+The **December 14, 2026** student post-use conversation is a **separate** eighth student documented publicly as **E-INT-03** in [claims_and_evidence.md](../evidence/claims_and_evidence.md) and submission assembly reference **[3]**—**not** part of S01–S07 and **not** in commit **`4293b82`**. Coach interview public documentation (`COACH_INTERVIEW_*.md`) entered Git only in **`4293b82`** (Git author and committer **2026-12-14 17:45 Pacific**).
 
 ### Metadata not published here
 
 The following were **not supplied** for inclusion in this public methodology write-up. This repository **does not** state dates, durations, in-person vs remote setting, audio/video capture method, or consent documentation for the seven sessions:
 
-- Per-session **calendar dates** for **S01–S07** (the **December 14, 2026** student interview is a **separate eighth** student, documented outside this cohort).
+- Per-session **calendar dates** for **S01–S07** and the **completion date** for all seven (the **December 14, 2026** student interview is a **separate eighth** student, documented outside this cohort).
 - **Session length** for each interview.
 - **Supervision** details (guardian presence, school policy references).
 - **Raw transcripts** or recordings.

@@ -1,6 +1,6 @@
 # Research-to-product traceability
 
-**Last updated:** 2026-12-22 (Pacific) — publication metadata aligned to current `origin/main` tip.
+**Last updated:** 2026-12-23 (Pacific) — S01–S07 timing and traceability boundaries.
 **Current `origin/main` tip:** `1e7a035547f1609c56bf6e4443d5135bd94f83c1` (`Add PSIC submission Mermaid source diagrams`)
 **Batch A.1 documentation clarification:** `75fa8e1922a43a25fad3e2b0dfdc145a97e27325`
 **Repository commit cited for tests and benchmarks:** `1937c8e338ecad011c16cdd7098082c4a9d2b429` (reproducibility baseline—not the current GitHub tip)
@@ -54,18 +54,34 @@ Details: [classifier_evaluation.md](validation/classifier_evaluation.md), [accur
 
 Participant inventory and permission detail: team-held / gitignored (`interview_inventory.md`).
 
-Qualitative input informed **design only**—not a formal usability study or efficacy trial. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—separate from all interviews.
+Qualitative input describes **student-reported perceptions** only—not a formal usability study, efficacy trial, or proof that interviews **caused** specific commits. The **same coach** later performed **synthetic** Wave-1 label review (**2026-12-20**)—separate from all interviews.
+
+### Qualitative research timeline (S01–S07 and related)
+
+| When | What | Notes |
+|------|------|--------|
+| **2026-12-07** | Coach interview | Separate from S01–S07 ([COACH_INTERVIEW_*](../research/COACH_INTERVIEW_METHODOLOGY.md)) |
+| **2026-12-14** | One student post-use interview (field date) | **Not** S01–S07; public themes **E-INT-03** / assembly [3] |
+| **2026-12-14 17:45 PT** | Coach interview public docs in Git | Commit **`4293b82`** — `COACH_INTERVIEW_*` only (**not** Dec 14 student) |
+| **2026-12-17 17:35 PT** | `claims_and_evidence.md` links **E-INT-03** → assembly [3] | Commit **`5f28f30`** (same commit documents S01–S07 pack) |
+| **2026-12-22 23:08 PT** | `Pip_PSIC_11page_Assembly.md` (incl. ref **[3]**) first in Git | Commit **`358320f`** |
+| **2026-12-20 ~13:56 PT** | Guest Series Circuit Lab shipped | Commit **`edf3281`** — prerequisite for S01–S07 activity; **not** a response to S01–S07 |
+| **After 2026-12-20** | Seven post-use interviews (**S01–S07**) | Session dates and completion date **not** in available records |
+| **2026-12-23** | A–F findings, methodology, protocol prepared | Public synthesis date only |
+| **2026-12-23 ~08:52 / ~09:55 PT** | Circuit Lab engineering commits **`5633802`**, **`00ce01b`** | Aligned with some feedback themes (especially **D**); commit messages do **not** cite S01–S07 |
 
 ### S01–S07 themes → Pip areas (interpretive; excludes Dec 14 student)
 
-| Theme (findings doc) | Student IDs | Pip area (current or planned) | Limitation |
-|----------------------|-------------|-------------------------------|------------|
-| A — Interactive experimentation | S01, S02, S04, S05, S06, S07 | Resistor/switch UI + `calculateCurrent` in `public/diagram.js` | Self-report only |
-| B — Visual explanations | S01, S04, S06 | Feedback copy + diagram UX | Not full animation suite |
-| C — Layered difficulty / vocabulary | S02, S03, S04, S07 | Catalog MCQs; guest Series prompts | No adaptive engine proven |
-| D — Feedback specificity | S01, S03, S05 | `grading.mjs` + `public/app.js` branches | Rule-based; partial credit limited |
-| E — Input friction | S01, S02, S03 | Text predict stage; voice gated on full server | Guest text-only spot-check |
-| F — Challenge / real-world | S03, S05, S06, S07 | 23-event catalog; Switches lesson (server) | Guest interact = Series only |
+**Read with care:** Several themes describe features students **already used** before interviews. Git history does **not** establish that S01–S07 interviews caused a given change unless separately documented.
+
+| Theme | Student IDs | Student feedback (summary) | Implementation status | Evidence / notes |
+|-------|-------------|------------------------------|----------------------|------------------|
+| **A** — Interactive experimentation | S01, S02, S04, S05, S06, S07 | Praised changing resistors/switches and checking predictions | **Predated interviews** — core guest lab | `public/diagram.js`, guest flow in **`edf3281`** and earlier |
+| **B** — Visual explanations | S01, S04, S06 | Wanted richer visuals beyond numbers | **Partial** — static diagram + meters; animations **future** | Guest UI predates interviews; fuller visuals = potential direction |
+| **C** — Vocabulary / difficulty | S02, S03, S04, S07 | Too hard or too easy wording | **Partial** — fixed copy and MCQs; **no** adaptive engine | Catalog + guest prompts predate interviews; layered explanations = potential improvement |
+| **D** — Feedback specificity | S01, S03, S05 | Generic or incomplete feedback; want follow-up | **Iterated 2026-12-23** — consistent with theme, causation **not** established | **`5633802`**, **`00ce01b`** (`lib/local-diagnose-feedback.mjs`, `grading.mjs`); earlier Dec 20 grading work was synthetic-driven |
+| **E** — Input friction | S01, S02, S03 | Typing hard; interest in voice/choices | **Guest text-first predated interviews**; voice on **full server** before S01–S07 window | Do **not** imply guest voice was added because of S01–S07 |
+| **F** — Challenge / real-world | S03, S05, S06, S07 | Want harder problems, more circuit layouts | **Partial** — transfer stage + catalog predated interviews; more guest scenarios **future** | Guest interact = Series only |
 
 ## Accuracy work
 
